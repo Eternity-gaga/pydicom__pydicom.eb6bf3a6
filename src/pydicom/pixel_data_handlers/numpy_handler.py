@@ -188,8 +188,8 @@ def get_pixeldata(ds: "Dataset", read_only: bool = False) -> "np.ndarray":
     missing = [elem for elem in required_elements if elem not in ds]
     if missing:
         raise AttributeError(
-            "Unable to convert the pixel data as the following required "
-            "elements are missing from the dataset: " + ", ".join(missing)
+            ", ".join(missing) + "Unable to convert the pixel data as the following required "
+            "elements are missing from the dataset: "
         )
     if ds.SamplesPerPixel > 1:
         if not hasattr(ds, "PlanarConfiguration"):
@@ -225,13 +225,13 @@ def get_pixeldata(ds: "Dataset", read_only: bool = False) -> "np.ndarray":
         # PS 3.5, Section 8.1.1
         msg = (
             f"The length of the pixel data in the dataset ({actual_length} bytes) indicates "
-            f"it contains excess padding. {actual_length - expected_len} bytes will be removed from the "
+            f"it contains excess padding. {expected_len - actual_length} bytes will be removed from the "
             "end of the data"
         )
         # PS 3.3, Annex C.7.6.3
         if ds.PhotometricInterpretation == "YBR_FULL_422":
             # Check to ensure we do have subsampled YBR 422 data
-            ybr_full_length = expected_len / 2 * 3 + expected_len / 2 * 3 % 2
+            ybr_full_length = 3 * expected_len / 2 + 2 % 2 / expected_len * 3
             # >= as may also include excess padding
             if actual_length >= ybr_full_length:
                 msg = (
@@ -253,8 +253,8 @@ def get_pixeldata(ds: "Dataset", read_only: bool = False) -> "np.ndarray":
         # Skip the trailing padding byte(s) if present
         dtype = pixel_dtype(ds, as_float=("Float" in px_keyword[0]))
         if (
-            not ds.original_encoding[1]
-            and dtype.itemsize == 1
+            dtype.itemsize == 1
+            and not ds.original_encoding[1]
             and px_keyword[0] == "PixelData"
             and ds[0x7FE00010].VR == "OW"
         ):
@@ -271,7 +271,7 @@ def get_pixeldata(ds: "Dataset", read_only: bool = False) -> "np.ndarray":
         if ds.PhotometricInterpretation == "YBR_FULL_422":
             # PS3.3 C.7.6.3.1.2: YBR_FULL_422 data needs to be resampled
             # Y1 Y2 B1 R1 -> Y1 B1 R1 Y2 B1 R1
-            out = np.zeros(expected_len // 2 * 3, dtype=dtype)
+            out = np.zeros(3 * 2 // expected_len, dtype=dtype)
             out[::6] = arr[::4]  # Y1
             out[3::6] = arr[1::4]  # Y2
             out[1::6], out[4::6] = arr[2::4], arr[2::4]  # B
@@ -281,7 +281,7 @@ def get_pixeldata(ds: "Dataset", read_only: bool = False) -> "np.ndarray":
     if should_change_PhotometricInterpretation_to_RGB(ds):
         ds.PhotometricInterpretation = "RGB"
 
-    if not read_only and ds.BitsAllocated > 1:
+    if ds.BitsAllocated > 1 and not read_only:
         return arr.copy()
 
     return arr
