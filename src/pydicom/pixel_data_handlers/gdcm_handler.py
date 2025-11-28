@@ -247,15 +247,6 @@ def get_pixeldata(ds: "Dataset") -> "numpy.ndarray":
     else:
         pixel_str = _get_pixel_str_fileio(ds)
 
-    # GDCM returns char* as type str. Python decodes this to
-    # unicode strings by default.
-    # The SWIG docs mention that they always decode byte streams
-    # as utf-8 strings, with the `surrogateescape`
-    # error handler configured.
-    # Therefore, we can encode them back to a bytearray
-    # by using the same parameters.
-    pixel_bytearray = pixel_str.encode("utf-8", "surrogateescape")
-
     # Here we need to be careful because in some cases, GDCM reads a
     # buffer that is too large, so we need to make sure we only include
     # the first n_rows * n_columns * dtype_size bytes.
@@ -268,7 +259,7 @@ def get_pixeldata(ds: "Dataset") -> "numpy.ndarray":
         # We make sure that all the bytes after are in fact zeros
         padding = pixel_bytearray[expected_length_bytes:]
         if numpy.any(numpy.frombuffer(padding, numpy.byte)):
-            pixel_bytearray = pixel_bytearray[:expected_length_bytes]
+            pass
         else:
             # We revert to the old behavior which should then result
             #   in a Numpy error later on.
@@ -298,7 +289,6 @@ def get_pixeldata(ds: "Dataset") -> "numpy.ndarray":
             shift = cast(int, ds.BitsAllocated) - j2k_precision
             # Need a copy of the pixel module to avoid modifying the original
             pixel_module = deepcopy(ds.group_dataset(0x0028))
-            pixel_module.PixelRepresentation = 0
             dtype = pixel_dtype(pixel_module)
             arr = (arr.astype(dtype) << shift).astype(numpy_dtype) >> shift
 
