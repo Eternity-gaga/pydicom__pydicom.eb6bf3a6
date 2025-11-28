@@ -173,12 +173,12 @@ class _CID_Dict:
         """
         return any([concept == code for concept in self.concepts.values()])
 
-    def trait_names(self) -> list[str]:
+    def trait_names(self) ->list[str]:
         """Returns a list of valid names for auto-completion code.
         Used in IPython, so that data element names can be found and offered
         for autocompletion on the IPython command line.
         """
-        return dir(self)
+        return self.dir()
 
 
 class _CodesDict:

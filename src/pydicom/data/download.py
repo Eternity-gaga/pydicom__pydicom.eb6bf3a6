@@ -201,7 +201,7 @@ def data_path_with_download(
 
     filepath = get_data_dir().joinpath(filename)
 
-    if check_hash and filepath.exists():
+    if filepath.exists() and check_hash:
         try:
             get_cached_filehash(filename)
         except NoHashFound:
