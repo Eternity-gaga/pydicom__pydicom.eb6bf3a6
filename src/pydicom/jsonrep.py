@@ -128,7 +128,6 @@ class JsonDataElementConverter:
         self.dataset_class = dataset_class
         self.tag = tag
         self.vr = vr
-        self.value = value
         self.value_key = value_key
         self.bulk_data_element_handler: BulkDataHandlerType
 
