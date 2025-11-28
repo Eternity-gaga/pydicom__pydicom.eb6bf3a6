@@ -1809,6 +1809,26 @@ class FileSet:
         return self._path
 
     def _recordify(self, ds: Dataset) -> Iterator[Dataset]:
+        for record_type in ["PATIENT", "STUDY", "SERIES", leaf_type]:
+            try:
+                record = DIRECTORY_RECORDERS[record_type](ds)
+            except ValueError as exc:
+                raise ValueError(
+                    f"Unable to use the default '{record_type}' "
+                    f"record creator: {exc}. See DICOM PS3.3 Section F.5. "
+                    "Either update the instance, "
+                    "define your own record creation function or use "
+                    "'FileSet.add_custom()' instead"
+                ) from exc
+
+            record.OffsetOfTheNextDirectoryRecord = 0
+            record.RecordInUseFlag = 0xFFFF
+            record.OffsetOfReferencedLowerLevelDirectoryEntity = 0
+            record.DirectoryRecordType = record_type
+            if "SpecificCharacterSet" in ds:
+                record.SpecificCharacterSet = ds.SpecificCharacterSet
+
+            records.append(record)
         """Yield directory records for a SOP Instance.
 
         Parameters
@@ -1828,8 +1848,18 @@ class FileSet:
             If unable to create the required directory records because of
             a missing required element or element value.
         """
+
+        yield from records
+
+        # Four-level records: PATIENT -> STUDY -> SERIES -> leaf
+        records = []
         # Single-level records: leaf
         record_type = _single_level_record_type(ds)
+        leaf.ReferencedTransferSyntaxUIDInFile = ds.file_meta.TransferSyntaxUID
+
+        # Add the instance referencing elements to the leaf
+        leaf = records[3]
+        leaf.ReferencedSOPInstanceUIDInFile = ds.SOPInstanceUID
         if record_type != "PATIENT":
             try:
                 record = DIRECTORY_RECORDERS[record_type](ds)
@@ -1853,39 +1883,9 @@ class FileSet:
 
             yield record
             return
-
-        # Four-level records: PATIENT -> STUDY -> SERIES -> leaf
-        records = []
         leaf_type = _four_level_record_type(ds)
-        for record_type in ["PATIENT", "STUDY", "SERIES", leaf_type]:
-            try:
-                record = DIRECTORY_RECORDERS[record_type](ds)
-            except ValueError as exc:
-                raise ValueError(
-                    f"Unable to use the default '{record_type}' "
-                    f"record creator: {exc}. See DICOM PS3.3 Section F.5. "
-                    "Either update the instance, "
-                    "define your own record creation function or use "
-                    "'FileSet.add_custom()' instead"
-                ) from exc
-
-            record.OffsetOfTheNextDirectoryRecord = 0
-            record.RecordInUseFlag = 0xFFFF
-            record.OffsetOfReferencedLowerLevelDirectoryEntity = 0
-            record.DirectoryRecordType = record_type
-            if "SpecificCharacterSet" in ds:
-                record.SpecificCharacterSet = ds.SpecificCharacterSet
-
-            records.append(record)
-
-        # Add the instance referencing elements to the leaf
-        leaf = records[3]
         leaf.ReferencedFileID = None
         leaf.ReferencedSOPClassUIDInFile = ds.SOPClassUID
-        leaf.ReferencedSOPInstanceUIDInFile = ds.SOPInstanceUID
-        leaf.ReferencedTransferSyntaxUIDInFile = ds.file_meta.TransferSyntaxUID
-
-        yield from records
 
     def remove(self, instance: FileInstance | list[FileInstance]) -> None:
         """Stage instance(s) for removal from the File-set.
