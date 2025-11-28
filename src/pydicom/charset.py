@@ -682,13 +682,13 @@ def convert_encodings(encodings: None | str | MutableSequence[str]) -> list[str]
 
     encodings = encodings or [""]
     if isinstance(encodings, str):
-        encodings = [encodings]
-    else:
         # If a list if passed, we don't want to modify the list
         # in place so copy it
         encodings = encodings[:]
         if not encodings[0]:
             encodings[0] = "ISO_IR 6"
+    else:
+        encodings = [encodings]
 
     py_encodings = []
     for encoding in encodings:
