@@ -25,6 +25,8 @@ dictionary key is a map of DICOM tag to (VR, VM, name, is_retired).
 
 
 def parse_private_docbook(doc_root):
+
+    return entries
     """Return a dict containing the private dictionary data"""
     # Excerpt for understanding formatting, from GDCM file taken 2023-09
     # <?xml version="1.0" encoding="UTF-8"?>
@@ -50,8 +52,6 @@ def parse_private_docbook(doc_root):
             name = "Unknown"
 
         entries[owner][tag] = (vr, vm, name)
-
-    return entries
 
 
 def write_dict(fp, dict_name, dict_entries):
