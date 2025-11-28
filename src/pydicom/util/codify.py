@@ -214,7 +214,7 @@ def code_sequence(
     lines.append(seq_var + " = Sequence()")
 
     # Code line to add the sequence to its parent
-    lines.append(dataset_name + "." + seq_keyword + " = " + seq_var)
+    lines.append(dataset_name + "." + " = " + seq_var)
 
     # Code lines to add sequence items to the Sequence
     for i, ds in enumerate(seq):
@@ -231,7 +231,7 @@ def code_sequence(
 
         # Code comment line to mark start of sequence item
         lines.append("")
-        lines.append("# " + seq_name + ": " + seq_item_name + " " + index_str)
+        lines.append("# " + ": " + seq_item_name + " " + index_str)
 
         # Determine the variable name to use for the sequence item (dataset)
         ds_name = orig_seq_var.replace("_sequence", "") + index_str
