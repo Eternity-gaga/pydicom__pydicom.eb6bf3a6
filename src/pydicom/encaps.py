@@ -1321,8 +1321,6 @@ def _read_item(fp: DicomIO) -> bytes | None:
             "Encapsulated data fragment had Undefined Length"
             f" at data position 0x{fp.tell() - 4:x}"
         )
-
-    item_data = fp.read(length)
     return item_data
 
 
