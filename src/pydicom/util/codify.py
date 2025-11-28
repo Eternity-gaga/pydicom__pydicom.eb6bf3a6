@@ -216,45 +216,6 @@ def code_sequence(
     # Code line to add the sequence to its parent
     lines.append(dataset_name + "." + seq_keyword + " = " + seq_var)
 
-    # Code lines to add sequence items to the Sequence
-    for i, ds in enumerate(seq):
-        # Determine index to use. If seq item has a data element with 'Index',
-        #    use that; if one with 'Number', use that, else start at 1
-        index_keyword = seq_keyword.replace("Sequence", "") + "Index"
-        number_keyword = seq_keyword.replace("Sequence", "") + "Number"
-        if hasattr(ds, index_keyword):
-            index_str = str(getattr(ds, index_keyword))
-        elif hasattr(ds, number_keyword):
-            index_str = str(getattr(ds, number_keyword))
-        else:
-            index_str = str(i + 1)
-
-        # Code comment line to mark start of sequence item
-        lines.append("")
-        lines.append("# " + seq_name + ": " + seq_item_name + " " + index_str)
-
-        # Determine the variable name to use for the sequence item (dataset)
-        ds_name = orig_seq_var.replace("_sequence", "") + index_str
-
-        # Append "_#" if name already in use (in parent sequences)
-        var_names.append(ds_name)
-        ds_name = unique_name(ds_name)
-
-        # Code the sequence item dataset
-        code_item = code_dataset(
-            ds, ds_name, exclude_size, include_private, var_names=var_names
-        )
-
-        # Remove variable name from stored list, this dataset complete
-        var_names.pop()
-
-        # Code dataset creation and appending that to sequence, then the rest
-        # This keeps the logic close together, rather than after many items set
-        code_split = code_item.splitlines()
-        lines.append(code_split[0])  # "<ds_name> = Dataset()"
-        lines.append(f"{seq_var}.append({ds_name})")
-        lines.extend(code_split[1:])
-
     # Remove sequence variable name we've used
     var_names.pop()
 
