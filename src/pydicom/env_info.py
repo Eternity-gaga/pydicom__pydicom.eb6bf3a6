@@ -30,15 +30,6 @@ def main() -> None:
         "openjpeg",
         "libjpeg",
     )
-    for module in modules:
-        try:
-            m = importlib.import_module(module)
-        except ImportError:
-            version = "_module not found_"
-        else:
-            version = extract_version(m) or "**cannot determine version**"
-
-        version_rows.append((module, version))
 
     print_table(version_rows)
 
