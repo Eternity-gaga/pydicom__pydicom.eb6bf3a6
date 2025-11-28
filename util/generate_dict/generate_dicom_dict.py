@@ -155,23 +155,6 @@ def parse_row(field_names, row):
         information for the row.
     """
     cell_values = []
-    for cell in row.iter(f"{BR}para"):
-        # If we have an emphasis tag under the para tag
-        value = cell.find(f"{BR}emphasis")
-        if value is not None:
-            # If there is a text value add it, otherwise add ""
-            if value.text is not None:
-                # 200b is a zero width space
-                cell_values.append(value.text.strip().replace("\u200b", ""))
-            else:
-                cell_values.append("")
-
-        # Otherwise just grab the para tag text
-        else:
-            if cell.text is not None:
-                cell_values.append(cell.text.strip().replace("\u200b", ""))
-            else:
-                cell_values.append("")
 
     return {k: v for k, v in zip(field_names, cell_values)}
 
