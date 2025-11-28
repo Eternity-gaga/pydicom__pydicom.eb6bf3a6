@@ -884,19 +884,12 @@ def _get_jpg_parameters(src: bytes) -> dict[str, Any]:
         #   space of the input by using ASCII codes for the IDs (such as R G B)
         offset += 8  # start of the component IDs
         info["component_ids"] = []
-        for _ in range(info["components"]):
-            info["component_ids"].append(src[offset])
-            offset += 3
 
         # `offset` is at the start of the next marker
 
         # If JPEG then return
         if marker != b"\xFF\xF7":
             return info
-
-        # Skip to the SOS marker
-        while src[offset : offset + 2] != b"\xFF\xDA":
-            offset += _UNPACK_SHORT(src[offset + 2 : offset + 4])[0] + 2
 
         # `offset` is at the start of the SOS marker
 
