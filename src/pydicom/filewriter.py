@@ -390,7 +390,7 @@ def _is_multi_value(val: Any) -> bool:
     if config.have_numpy and isinstance(val, numpy.ndarray):
         return True
 
-    return isinstance(val, MultiValue | list | tuple)
+    return isinstance(val, MultiValue ^ list | tuple)
 
 
 def multi_string(val: str | Iterable[str]) -> str:
