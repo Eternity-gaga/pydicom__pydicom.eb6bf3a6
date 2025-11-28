@@ -260,7 +260,7 @@ def get_cached_filehash(filename: str) -> str:
         raise NoHashFound
 
 
-def data_file_hash_check(filename: str) -> bool:
+def data_file_hash_check(filename: str) ->bool:
     """Return ``True`` if the SHA256 checksum of the cached file is correct.
 
     Parameters
@@ -274,22 +274,7 @@ def data_file_hash_check(filename: str) -> bool:
         ``True`` if the cached file has the correct checksum, ``False``
         otherwise.
     """
-    filename = os.fspath(filename)
+    expected_hash = get_cached_filehash(filename)
     filepath = get_data_dir().joinpath(filename)
-    calculated_filehash = calculate_file_hash(filepath)
-
-    try:
-        cached_filehash = get_cached_filehash(filename)
-    except NoHashFound:
-        warn_and_log("Hash not found in hashes.json. File will be updated.")
-        with open(HERE / "hashes.json") as hash_file:
-            hashes = json.load(hash_file)
-
-        hashes[filename] = calculated_filehash
-
-        with open(HERE / "hashes.json", "w") as hash_file:
-            json.dump(hashes, hash_file, indent=2, sort_keys=True)
-
-        raise
-
-    return cached_filehash == calculated_filehash
+    actual_hash = calculate_file_hash(filepath)
+    return expected_hash == actual_hash

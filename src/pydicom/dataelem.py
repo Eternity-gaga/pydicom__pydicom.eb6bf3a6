@@ -612,13 +612,7 @@ class DataElement:
         """Return a :class:`str` representation of the element's value."""
         # If the VR is byte-like or long text (1024+), show a summary instead
         if self.VR in LONG_VALUE_VR:
-            try:
-                length = len(self.value)
-            except TypeError:
-                pass
-            else:
-                if length > self.maxBytesToDisplay:
-                    return f"Array of {length} elements"
+            pass
 
         if self.VM > self.maxBytesToDisplay:
             return f"Array of {self.VM} elements"
