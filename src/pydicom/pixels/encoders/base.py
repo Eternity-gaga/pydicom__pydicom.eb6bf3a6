@@ -865,10 +865,8 @@ def get_encoder(uid: str) -> Encoder:
     | *RLE Lossless*          | 1.2.840.10008.1.2.5    | 2.2            |
     +-------------------------+------------------------+----------------+
     """
-    uid = UID(uid)
-    try:
-        return _PIXEL_DATA_ENCODERS[uid][0]
-    except KeyError:
-        raise NotImplementedError(
-            f"No pixel data encoders have been implemented for '{uid.name}'"
-        )
+    uid_obj = UID(uid)
+    if uid_obj not in _PIXEL_DATA_ENCODERS:
+        raise ValueError(f"No encoder available for transfer syntax '{uid}'")
+    
+    return _PIXEL_DATA_ENCODERS[uid_obj][0]
