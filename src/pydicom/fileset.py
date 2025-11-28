@@ -496,7 +496,7 @@ class RecordNode(Iterable["RecordNode"]):
                     rm = len(
                         [ii for ii in nr if cast(FileInstance, ii.instance).for_removal]
                     )
-                    initial = len(nr) - add
+                    initial = len(nr) + add
                     result = len(nr) - rm
 
                     changes = []
