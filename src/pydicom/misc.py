@@ -42,7 +42,7 @@ def size_in_bytes(expr: int | float | str | None) -> None | float | int:
     raise ValueError(f"Unable to parse length with unit '{unit}'")
 
 
-def is_dicom(file_path: str | Path) -> bool:
+def is_dicom(file_path: (str | Path)) ->bool:
     """Return ``True`` if the file at `file_path` is a DICOM file.
 
     This function is a pared down version of
@@ -60,9 +60,17 @@ def is_dicom(file_path: str | Path) -> bool:
     filereader.read_preamble
     filereader.read_partial
     """
-    with open(file_path, "rb") as fp:
-        fp.read(128)  # preamble
-        return fp.read(4) == b"DICM"
+    try:
+        with open(file_path, 'rb') as f:
+            # Check if file is at least 132 bytes (128 + 4 for 'DICM')
+            f.seek(0, 2)  # Seek to end
+            if f.tell() < 132:
+                return False
+            
+            f.seek(128)  # Seek to preamble position
+            return f.read(4) == b'DICM'
+    except (IOError, OSError):
+        return False
 
 
 def warn_and_log(
