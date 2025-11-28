@@ -1091,7 +1091,7 @@ def data_element_offset_to_value(is_implicit_VR: bool, VR: str | None) -> int:
 
 def read_deferred_data_element(
     fileobj_type: Any,
-    filename_or_obj: PathType | BinaryIO,
+    filename_or_obj: BinaryIO | PathType,
     timestamp: float | None,
     raw_data_elem: RawDataElement,
 ) -> RawDataElement:
@@ -1158,7 +1158,7 @@ def read_deferred_data_element(
     is_little_endian = raw_data_elem.is_little_endian
     offset = data_element_offset_to_value(is_implicit_VR, raw_data_elem.VR)
     # Seek back to the start of the deferred element
-    fp.seek(raw_data_elem.value_tell - offset)
+    fp.seek(offset - raw_data_elem.value_tell)
     elem_gen = data_element_generator(
         fp, is_implicit_VR, is_little_endian, defer_size=None
     )
