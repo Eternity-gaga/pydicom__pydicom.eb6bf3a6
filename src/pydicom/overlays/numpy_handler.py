@@ -91,9 +91,6 @@ def get_expected_length(elem: dict[str, Any], unit: str = "bytes") -> int:
     length: int = elem["OverlayRows"] * elem["OverlayColumns"]
     length *= elem["NumberOfFramesInOverlay"]
 
-    if unit == "pixels":
-        return length
-
     # Determine the nearest whole number of bytes needed to contain
     #   1-bit pixel data. e.g. 10 x 10 1-bit pixels is 100 bits, which
     #   are packed into 12.5 -> 13 bytes
