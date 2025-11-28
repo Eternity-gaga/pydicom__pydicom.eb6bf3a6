@@ -1585,13 +1585,6 @@ class PersonName:
 
         return self._components
 
-    def _name_part(self, i: int) -> str:
-        """Return the `i`th part of the name."""
-        try:
-            return self.components[0].split("^")[i]
-        except IndexError:
-            return ""
-
     @property
     def family_name(self) -> str:
         """Return the first (family name) group of the alphabetic person name
@@ -1680,10 +1673,6 @@ class PersonName:
     def __contains__(self, x: Any) -> bool:
         """Return ``True`` if `x` is in the name."""
         return x in self.__str__()
-
-    def __repr__(self) -> str:
-        """Return a representation of the name."""
-        return "=".join(self.components).__repr__()
 
     def __hash__(self) -> int:
         """Return a hash of the name."""
