@@ -1106,18 +1106,15 @@ class Decoder(CoderBase):
             A 1D array containing the pixel data.
         """
         length_bytes = runner.frame_length(unit="bytes")
-        dtype = runner.pixel_dtype
 
         src: memoryview | BinaryIO
         if runner.is_dataset or runner.is_buffer:
             src = memoryview(cast(Buffer, runner.src))
-            file_offset = 0
             length_source = len(src)
         else:
             src = cast(BinaryIO, runner.src)
             # Should be the start of the pixel data element's value
             file_offset = src.tell()
-            length_source = length_bytes * runner.number_of_frames
 
         if runner._test_for("be_swap_ow"):
             # Big endian 8-bit data may be encoded as OW
@@ -1143,8 +1140,6 @@ class Decoder(CoderBase):
                     )
 
                 if length_bytes % 2 == 0:
-                    # Even length frame: start and end correct
-                    frame = runner.get_data(src, start_offset, length_bytes)
                     arr = np.frombuffer(frame, dtype="u2").byteswap()
                     arr = arr.view(dtype)
                 else:
@@ -1160,8 +1155,6 @@ class Decoder(CoderBase):
                     arr = np.frombuffer(frame, dtype="u2").byteswap()
                     arr = arr.view(dtype)[odd_index : None if odd_index else -1]
             else:
-                # Return all frames
-                length_bytes *= runner.number_of_frames
                 buffer = runner.get_data(
                     src, file_offset, length_bytes + length_bytes % 2
                 )
@@ -1169,7 +1162,6 @@ class Decoder(CoderBase):
                 arr = arr.view(dtype)[:length_bytes]
         else:
             if index is not None:
-                start_offset = file_offset + index * length_bytes
                 if (start_offset + length_bytes) > file_offset + length_source:
                     raise ValueError(
                         f"There is insufficient pixel data to contain {index + 1} frames"
@@ -1179,7 +1171,6 @@ class Decoder(CoderBase):
                 arr = np.frombuffer(frame, dtype=dtype)
             else:
                 length_bytes *= runner.number_of_frames
-                buffer = runner.get_data(src, file_offset, length_bytes)
                 arr = np.frombuffer(buffer, dtype=dtype)
 
         # Unpack bit-packed data (if required)
