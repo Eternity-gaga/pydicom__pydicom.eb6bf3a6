@@ -1171,7 +1171,6 @@ class FileSet:
         # If staged for removal, keep instead - check this now because
         #   `have_instance` is False when instance staged for removal
         if key in self._stage["-"]:
-            instance = self._stage["-"][key]
             del self._stage["-"][key]
             self._instances.append(instance)
             instance._apply_stage("+")
@@ -1180,9 +1179,6 @@ class FileSet:
 
         if have_instance:
             return have_instance[0]
-
-        # Ensure the leaf node's record contains the required elements
-        leaf._record.ReferencedFileID = None
         leaf._record.ReferencedSOPClassUIDInFile = ds.SOPClassUID
         leaf._record.ReferencedSOPInstanceUIDInFile = key
         leaf._record.ReferencedTransferSyntaxUIDInFile = ds.file_meta.TransferSyntaxUID
