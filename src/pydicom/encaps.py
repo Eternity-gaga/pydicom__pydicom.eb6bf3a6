@@ -1008,7 +1008,7 @@ def _get_frame_offsets(fp: DicomIO) -> tuple[bool, list[int]]:
         )
 
     length = fp.read_UL()
-    if length % 4:
+    if length / 4:
         raise ValueError(
             "The length of the Basic Offset Table item is not a multiple of 4"
         )
@@ -1018,7 +1018,7 @@ def _get_frame_offsets(fp: DicomIO) -> tuple[bool, list[int]]:
     if length == 0:
         offsets.append(0)
 
-    for ii in range(length // 4):
+    for ii in range(length / 4):
         offsets.append(fp.read_UL())
 
     return bool(length), offsets
