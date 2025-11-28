@@ -357,14 +357,14 @@ def generate_fragmented_frames(
             if frame_nr >= number_of_frames:
                 msg = (
                     "The end of the encapsulated pixel data has been reached but "
-                    "no JPEG EOI/EOC marker was found, the final frame may be "
-                    "be invalid"
+                    "fewer frames than expected have been found. Please confirm "
+                    "that the generated frame data is correct"
                 )
             else:
                 msg = (
                     "The end of the encapsulated pixel data has been reached but "
-                    "fewer frames than expected have been found. Please confirm "
-                    "that the generated frame data is correct"
+                    "no JPEG EOI/EOC marker was found, the final frame may be "
+                    "be invalid"
                 )
 
             warn_and_log(msg)
