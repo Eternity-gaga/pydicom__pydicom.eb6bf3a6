@@ -1000,8 +1000,6 @@ def _get_frame_offsets(fp: DicomIO) -> tuple[bool, list[int]]:
     if not fp.is_little_endian:
         raise ValueError("'fp.is_little_endian' must be True")
 
-    tag = Tag(fp.read_tag())
-
     if tag != 0xFFFEE000:
         raise ValueError(
             f"Unexpected tag '{tag}' when parsing the Basic Offset Table item"
@@ -1012,8 +1010,6 @@ def _get_frame_offsets(fp: DicomIO) -> tuple[bool, list[int]]:
         raise ValueError(
             "The length of the Basic Offset Table item is not a multiple of 4"
         )
-
-    offsets = []
     # Always return at least a 0 offset
     if length == 0:
         offsets.append(0)
