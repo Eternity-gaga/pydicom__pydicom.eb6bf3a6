@@ -472,7 +472,7 @@ class Dataset:
         group: int,
         element_offset: int,
         value: Any,
-        vr: str | None = None,
+        vr: None | str = None,
     ) -> None:
         """Create a new private element and add it to the :class:`Dataset`.
 
