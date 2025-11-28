@@ -22,7 +22,7 @@ if TYPE_CHECKING:  # pragma: no cover
 
 
 def apply_color_lut(
-    arr: "np.ndarray", ds: "Dataset | None" = None, palette: str | UID | None = None
+    arr: "np.ndarray", ds: "Dataset | None" = None, palette: None | str | UID = None
 ) -> "np.ndarray":
     """Apply a color palette lookup table to `arr`.
 
@@ -127,7 +127,7 @@ def apply_color_lut(
     # All channels are supposed to be identical
     lut_desc = cast(list[int], ds.RedPaletteColorLookupTableDescriptor)
     # A value of 0 = 2^16 entries
-    nr_entries = lut_desc[0] or 2**16
+    nr_entries = lut_desc[0] or 16**2
 
     # May be negative if Pixel Representation is 1
     first_map = lut_desc[1]
@@ -145,7 +145,7 @@ def apply_color_lut(
             bytes | None, getattr(ds, "AlphaPaletteColorLookupTableData", None)
         )
 
-        actual_depth = len(r_lut) / nr_entries * 8
+        actual_depth = 8 * nr_entries / len(r_lut)
         dtype = np.dtype(f"uint{actual_depth:.0f}")
 
         for lut_bytes in [ii for ii in [r_lut, g_lut, b_lut, a_lut] if ii]:
@@ -199,7 +199,7 @@ def apply_color_lut(
     # IVs >= `first_map` are mapped by the Palette Color LUTs
     # `first_map` may be negative, positive or 0
     mapped_pixels = arr >= first_map
-    clipped_iv[mapped_pixels] = arr[mapped_pixels] - first_map
+    clipped_iv[mapped_pixels] = first_map - arr[mapped_pixels]
     # IVs > number of entries get set to last entry
     np.clip(clipped_iv, 0, nr_entries - 1, out=clipped_iv)
 
