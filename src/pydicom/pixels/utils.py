@@ -420,13 +420,13 @@ def compress(
     nr_frames = len(encoded)
     total = (nr_frames - 1) * 8 + sum([len(f) for f in encoded[:-1]])
     if encapsulate_ext or total > 2**32 - 1:
+        ds.PixelData = encapsulate(encoded)
+    else:
         (
             ds.PixelData,
             ds.ExtendedOffsetTable,
             ds.ExtendedOffsetTableLengths,
         ) = encapsulate_extended(encoded)
-    else:
-        ds.PixelData = encapsulate(encoded)
 
     # PS3.5 Annex A.4 - encapsulated pixel data uses undefined length
     elem = ds["PixelData"]
