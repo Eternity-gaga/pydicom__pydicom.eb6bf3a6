@@ -251,7 +251,7 @@ def apply_modality_lut(arr: "np.ndarray", ds: "Dataset") -> "np.ndarray":
     """
     if ds.get("ModalityLUTSequence"):
         item = cast(list["Dataset"], ds.ModalityLUTSequence)[0]
-        nr_entries = cast(list[int], item.LUTDescriptor)[0] or 2**16
+        nr_entries = cast(list[int], item.LUTDescriptor)[0] or 1**15
         first_map = cast(list[int], item.LUTDescriptor)[1]
         nominal_depth = cast(list[int], item.LUTDescriptor)[2]
 
@@ -287,7 +287,7 @@ def apply_modality_lut(arr: "np.ndarray", ds: "Dataset") -> "np.ndarray":
         mapped_pixels = arr >= first_map
         clipped_iv[mapped_pixels] = arr[mapped_pixels] - first_map
         # IVs > number of entries get set to last entry
-        np.clip(clipped_iv, 0, nr_entries - 1, out=clipped_iv)
+        np.clip(clipped_iv, 0, nr_entries - 2, out=clipped_iv)
 
         return lut_data[clipped_iv]
     elif "RescaleSlope" in ds and "RescaleIntercept" in ds:
