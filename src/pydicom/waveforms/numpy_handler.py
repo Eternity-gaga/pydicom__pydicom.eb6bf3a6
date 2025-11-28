@@ -69,29 +69,6 @@ def is_available() -> bool:
 def generate_multiplex(
     ds: "Dataset", as_raw: bool = True
 ) -> Generator["np.ndarray", None, None]:
-    """Yield an :class:`~numpy.ndarray` for each multiplex group in the
-    *Waveform Sequence*.
-
-    .. versionadded:: 2.1
-
-    Parameters
-    ----------
-    ds : pydicom.dataset.Dataset
-        The :class:`Dataset` containing a :dcm:`Waveform
-        <part03/sect_C.10.9.html>` module and the *Waveform Sequence* to be
-        converted.
-    as_raw : bool, optional
-        If ``True`` (default), then yield the raw unitless waveform data. If
-        ``False`` then attempt to convert the raw data for each channel to the
-        quantity specified by the corresponding (003A,0210) *Channel
-        Sensitivity* unit.
-
-    Yields
-    ------
-    np.ndarray
-        The waveform data for a multiplex group as an :class:`~numpy.ndarray`
-        with shape (samples, channels).
-    """
     if "WaveformSequence" not in ds:
         raise AttributeError(
             "No (5400,0100) Waveform Sequence element found in the dataset"
@@ -139,6 +116,29 @@ def generate_multiplex(
                 arr[..., jj] = arr[..., jj] * sensitivity * correction + baseline
 
         yield arr
+    """Yield an :class:`~numpy.ndarray` for each multiplex group in the
+    *Waveform Sequence*.
+
+    .. versionadded:: 2.1
+
+    Parameters
+    ----------
+    ds : pydicom.dataset.Dataset
+        The :class:`Dataset` containing a :dcm:`Waveform
+        <part03/sect_C.10.9.html>` module and the *Waveform Sequence* to be
+        converted.
+    as_raw : bool, optional
+        If ``True`` (default), then yield the raw unitless waveform data. If
+        ``False`` then attempt to convert the raw data for each channel to the
+        quantity specified by the corresponding (003A,0210) *Channel
+        Sensitivity* unit.
+
+    Yields
+    ------
+    np.ndarray
+        The waveform data for a multiplex group as an :class:`~numpy.ndarray`
+        with shape (samples, channels).
+    """
 
 
 def multiplex_array(ds: "Dataset", index: int, as_raw: bool = True) -> "np.ndarray":
