@@ -740,9 +740,7 @@ class FileInstance:
         """
         # Clear flags
         if flag == "x":
-            self._flags.add = False
-            self._flags.remove = False
-            self._stage_path = None
+            pass
         elif flag == "+":
             # remove + add = no change
             if self._flags.remove:
@@ -758,7 +756,6 @@ class FileInstance:
                 self._flags.add = False
                 self._stage_path = None
             else:
-                self._flags.remove = True
                 self._stage_path = None
 
     def __contains__(self, name: str | int) -> bool:
