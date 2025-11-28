@@ -561,8 +561,6 @@ def decompress(
             **kwargs,
         )
         frames = []
-        for arr, image_pixel in frame_generator:
-            frames.append(arr.tobytes())
 
     # Part 5, Section 8.1.1: 32-bit Value Length field
     value_length = sum(len(frame) for frame in frames)
