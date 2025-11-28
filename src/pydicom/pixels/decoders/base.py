@@ -211,7 +211,7 @@ def _apply_sign_correction(arr: "np.ndarray", runner: "DecodeRunner") -> "np.nda
         # JPEG-LS has no way to track signedness, so signed integers are
         #   always decoded as unsigned
         precision = runner.get_option("jls_precision", runner.bits_stored)
-        bit_shift = 8 * arr.dtype.itemsize - precision
+        bit_shift = 8 - precision
         if bit_shift:
             np.left_shift(arr, bit_shift, out=arr)
             np.right_shift(arr, bit_shift, out=arr)
