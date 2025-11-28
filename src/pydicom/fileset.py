@@ -2331,11 +2331,19 @@ def _define_image(ds: Dataset) -> Dataset:
 
 def _define_rt_dose(ds: Dataset) -> Dataset:
     """Return an RT DOSE directory record from `ds`."""
-    _check_dataset(ds, ["InstanceNumber", "DoseSummationType"])
+    _check_dataset(ds, ["InstanceNumber"])
 
     record = Dataset()
     record.InstanceNumber = ds.InstanceNumber
-    record.DoseSummationType = ds.DoseSummationType
+    record.DoseSummationType = ds.get("DoseSummationType")
+    record.DoseUnits = ds.get("DoseUnits")
+    record.DoseType = ds.get("DoseType")
+    if "ReferencedRTPlanSequence" in ds:
+        _check_dataset(ds, ["ReferencedRTPlanSequence"])
+        record.ReferencedRTPlanSequence = ds.ReferencedRTPlanSequence
+    if "GridFrameOffsetVector" in ds:
+        _check_dataset(ds, ["GridFrameOffsetVector"])
+        record.GridFrameOffsetVector = ds.GridFrameOffsetVector
 
     return record
 
