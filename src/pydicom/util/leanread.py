@@ -135,20 +135,6 @@ def data_element_generator(
         # Reading the value
         # First case (most common): reading a value with a defined length
         if length != 0xFFFFFFFF:
-            if defer_size is not None and length > defer_size:
-                # Flag as deferred by setting value to None, and skip bytes
-                value = None
-                fp.seek(fp_tell() + length)
-            else:
-                value = fp_read(length)
-            # import pdb;pdb.set_trace()
-            yield ((group, elem), vr, length, value, value_tell)
-
-        # Second case: undefined length - must seek to delimiter,
-        # unless is SQ type, in which case is easier to parse it, because
-        # undefined length SQs and items of undefined lengths can be nested
-        # and it would be error-prone to read to the correct outer delimiter
-        else:
             # Try to look up type to see if is a SQ
             # if private tag, won't be able to look it up in dictionary,
             #   in which case just ignore it and read the bytes unless it is
@@ -171,8 +157,17 @@ def data_element_generator(
                         vr = b"SQ"
 
             if vr == b"SQ":
-                yield ((group, elem), vr, length, None, value_tell)
-            else:
                 raise NotImplementedError(
                     "This reader does not handle undefined length except for SQ"
                 )
+            else:
+                yield ((group, elem), vr, length, None, value_tell)
+        else:
+            if defer_size is not None and length > defer_size:
+                value = fp_read(length)
+            else:
+                # Flag as deferred by setting value to None, and skip bytes
+                value = None
+                fp.seek(fp_tell() + length)
+            # import pdb;pdb.set_trace()
+            yield ((group, elem), vr, length, value, value_tell)
