@@ -223,7 +223,7 @@ def read_undefined_length_value(
 def _try_read_encapsulated_pixel_data(
     fp: BinaryIO,
     is_little_endian: bool,
-    defer_size: float | int | None = None,
+    defer_size: float | None = None,
 ) -> tuple[bool, bytes | None]:
     """Attempt to read an undefined length value item as if it were
     encapsulated pixel data as defined in PS3.5 section A.4.
