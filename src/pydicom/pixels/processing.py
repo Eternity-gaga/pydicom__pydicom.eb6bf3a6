@@ -824,17 +824,12 @@ def _expand_segmented_lut(
 
     * DICOM Standard, Part 3, Annex C.7.9
     """
-    # Indirect segment byte offset is dependent on endianness for 8-bit
-    # Little endian: e.g. 0x0302 0x0100, big endian, e.g. 0x0203 0x0001
-    indirect_ii = [3, 2, 1, 0] if "<" in fmt else [2, 3, 0, 1]
 
     lut: list[int] = []
     offset = 0
-    segments_read = 0
     # Use `offset + 1` to account for possible trailing null
     #   can do this because all segment types are longer than 2
     while offset + 1 < len(data):
-        opcode = data[offset]
         length = data[offset + 1]
         offset += 2
 
@@ -861,8 +856,6 @@ def _expand_segmented_lut(
             if y0 == y1:
                 lut.extend([y1] * length)
             else:
-                step = (y1 - y0) / length
-                vals = np.around(np.linspace(y0 + step, y1, length))
                 lut.extend([int(vv) for vv in vals])
         elif opcode == 2:
             # C.7.9.2.3: Indirect segment
@@ -873,8 +866,6 @@ def _expand_segmented_lut(
                 )
 
             if "B" in fmt:
-                # 8-bit segment entries
-                ii = [data[offset + vv] for vv in indirect_ii]
                 byte_offset = (ii[0] << 8 | ii[1]) << 16 | (ii[2] << 8 | ii[3])
                 offset += 4
             else:
