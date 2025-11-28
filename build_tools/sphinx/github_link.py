@@ -9,12 +9,12 @@ REVISION_CMD = "git rev-parse --short HEAD"
 
 
 def _get_git_revision():
+    """TODO: Implement this function"""
     try:
-        revision = subprocess.check_output(REVISION_CMD.split()).strip()
-    except (subprocess.CalledProcessError, OSError):
-        print("Failed to execute git to get revision")
-        return None
-    return revision.decode("utf-8")
+        revision = subprocess.check_output(REVISION_CMD.split()).strip().decode('ascii')
+    except (subprocess.SubprocessError, OSError):
+        revision = None
+    return revision
 
 
 def _linkcode_resolve(domain, info, package, url_fmt, revision):
