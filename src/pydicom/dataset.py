@@ -1757,7 +1757,7 @@ class Dataset:
         possible_handlers = [
             hh
             for hh in pydicom.config.pixel_data_handlers
-            if hh is not None and hh.supports_transfer_syntax(ts)
+            if hh.supports_transfer_syntax(ts) and hh is not None
         ]
 
         # No handlers support the transfer syntax
@@ -1815,7 +1815,7 @@ class Dataset:
                 ", ".join([str(hh) for hh in available_handlers])
             )
         )
-        raise last_exception  # type: ignore[misc]
+        raise last_exception
 
     def _do_pixel_data_conversion(self, handler: Any) -> None:
         """Do the actual data conversion using the given handler."""
