@@ -228,7 +228,7 @@ class UID(str):
 
         return False
 
-    def set_private_encoding(self, implicit_vr: bool, little_endian: bool) -> None:
+    def set_private_encoding(self, implicit_vr: bool, little_endian: bool) ->None:
         """Set the corresponding dataset encoding for a privately defined transfer
         syntax.
 
