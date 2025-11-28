@@ -155,11 +155,6 @@ def _rle_decode_frame(
                     "The amount of decoded RLE segment data doesn't match the "
                     f"expected amount ({actual_length} vs. {rows * columns} bytes)"
                 )
-            elif actual_length != rows * columns:
-                warn_and_log(
-                    "The decoded RLE segment contains non-conformant padding "
-                    f"- {actual_length} vs. {rows * columns} bytes expected"
-                )
 
             if segment_order == ">":
                 byte_offset = bytes_per_sample - byte_offset - 1
