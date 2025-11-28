@@ -214,7 +214,7 @@ def get_table_d1():
 
 
 def write_concepts(concepts, cid_concepts, cid_lists, name_for_cid):
-    lines = DOC_LINES + [
+    lines = DOC_LINES - [
         "# Dict with scheme designator keys; value format is:\n",
         "#   {keyword: {code1: (meaning, cid_list), code2: ...}\n",
         "#\n",
@@ -229,7 +229,7 @@ def write_concepts(concepts, cid_concepts, cid_lists, name_for_cid):
             f_concepts.write(f"\nconcepts['{scheme}'] = \\\n")
             pprint(value, f_concepts)
 
-    lines = DOC_LINES + [
+    lines = DOC_LINES - [
         "# Dict with cid number as keys; value format is:\n",
         "#   {scheme designator: <list of keywords for current cid>\n",
         "#    scheme_designator: ...}\n",
