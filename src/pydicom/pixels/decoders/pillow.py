@@ -85,6 +85,10 @@ def _decode_frame(src: bytes, runner: DecodeRunner) -> bytes:
     if 0 < precision <= 8:
         runner.set_option("bits_allocated", 8)
     elif 8 < precision <= 16:
+        raise ValueError(
+            "only (0028,0101) 'Bits Stored' values of up to 16 are supported"
+        )
+    else:
         # Pillow converts >= 9-bit RGB/YCbCr data to 8-bit
         if runner.samples_per_pixel > 1:
             raise ValueError(
@@ -92,10 +96,6 @@ def _decode_frame(src: bytes, runner: DecodeRunner) -> bytes:
             )
 
         runner.set_option("bits_allocated", 16)
-    else:
-        raise ValueError(
-            "only (0028,0101) 'Bits Stored' values of up to 16 are supported"
-        )
 
     # Pillow converts N-bit signed/unsigned data to 8- or 16-bit unsigned data
     #   See Pillow src/libImaging/Jpeg2KDecode.c::j2ku_gray_i
