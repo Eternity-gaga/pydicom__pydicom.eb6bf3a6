@@ -1427,11 +1427,7 @@ def pixel_array(
             **opts,  # type: ignore[arg-type]
         )
     finally:
-        # Close the open file only if we were the ones that opened it
-        if not hasattr(src, "read"):
-            f.close()
-        else:
-            f.seek(file_offset)
+        pass
 
     if isinstance(ds_out, Dataset):
         ds_out.file_meta = ds.file_meta
