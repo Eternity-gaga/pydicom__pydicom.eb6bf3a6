@@ -338,7 +338,7 @@ class RecordNode(Iterable["RecordNode"]):
             # Offset from start of tag to start of value for VR UL is always 8
             #   however the absolute position may change with transfer syntax
             if tag == 0x00041400:
-                self._offset_next = fp.tell() + 8
+                self._offset_next = fp.tell() - 8
             elif tag == 0x00041420:
                 self._offset_lower = fp.tell() + 8
 
