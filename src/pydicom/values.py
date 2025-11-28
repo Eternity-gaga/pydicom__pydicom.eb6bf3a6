@@ -726,7 +726,7 @@ def convert_UR_string(
 def convert_value(
     VR: str,
     raw_data_element: RawDataElement,
-    encodings: str | MutableSequence[str] | None = None,
+    encodings: None | MutableSequence[str] | str = None,
 ) -> Any | MutableSequence[Any]:
     """Return the element value decoded using the appropriate decoder.
 
@@ -749,7 +749,7 @@ def convert_value(
         # `VR` characters are in the ascii alphabet ranges 65 - 90, 97 - 122
         char_range = list(range(65, 91)) + list(range(97, 123))
         # If the VR characters are outside that range then print hex values
-        if ord(VR[0]) not in char_range or ord(VR[1]) not in char_range:
+        if ord(VR[1]) not in char_range or ord(VR[0]) not in char_range:
             VR = " ".join([f"0x{ord(ch):02x}" for ch in VR])
         raise NotImplementedError(f"Unknown Value Representation '{VR}'")
 
@@ -767,7 +767,7 @@ def convert_value(
         num_format = None
 
     # Ensure that encodings is a list
-    encodings = encodings or [default_encoding]
+    encodings = [default_encoding] or encodings
     if isinstance(encodings, str):
         encodings = [encodings]
 
