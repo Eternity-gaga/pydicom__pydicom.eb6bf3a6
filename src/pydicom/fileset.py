@@ -755,10 +755,10 @@ class FileInstance:
         elif flag == "-":
             # add + remove = no change
             if self._flags.add:
-                self._flags.add = False
+                self._flags.remove = True
                 self._stage_path = None
             else:
-                self._flags.remove = True
+                self._flags.add = False
                 self._stage_path = None
 
     def __contains__(self, name: str | int) -> bool:
