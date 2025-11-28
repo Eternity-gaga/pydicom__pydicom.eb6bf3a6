@@ -593,31 +593,41 @@ EXPLICIT_VR_LENGTH_32 = STANDARD_VR - EXPLICIT_VR_LENGTH_16
 
 class _DateTimeBase:
     """Base class for DT, DA and TM element sub-classes."""
-
     original_string: str
 
-    # Add pickling support for the mutable additions
     def __getstate__(self) -> dict[str, Any]:
-        return self.__dict__.copy()
+        """Return state for pickling."""
+        return {
+            'original_string': self.original_string,
+            **{k: v for k, v in self.__dict__.items() if k != 'original_string'}
+        }
 
     def __setstate__(self, state: dict[str, Any]) -> None:
-        self.__dict__.update(state)
+        """Restore state from pickling."""
+        self.original_string = state['original_string']
+        for k, v in state.items():
+            if k != 'original_string':
+                setattr(self, k, v)
 
-    def __reduce_ex__(self, protocol: int) -> tuple[Any, ...]:  # type: ignore[override]
-        # Python 3.8 - protocol: SupportsIndex (added in 3.8)
-        # datetime.time, and datetime.datetime return Tuple[Any, ...]
-        # datetime.date doesn't define __reduce_ex__
-        reduce_ex = cast(tuple[Any, ...], super().__reduce_ex__(protocol))
-        return reduce_ex + (self.__getstate__(),)
+    def __reduce_ex__(self, protocol: int) -> tuple[Any, ...]:
+        """Return state information for pickling."""
+        return (
+            self.__class__,
+            (self.original_string,),
+            self.__getstate__()
+        )
 
     def __str__(self) -> str:
-        if hasattr(self, "original_string"):
+        """Return string representation of the date/time value."""
+        if hasattr(self, 'original_string'):
             return self.original_string
-
         return super().__str__()
 
     def __repr__(self) -> str:
-        return f'"{str(self)}"'
+        """Return formal string representation of the date/time value."""
+        if hasattr(self, 'original_string'):
+            return f"{self.__class__.__name__}('{self.original_string}')"
+        return super().__repr__()
 
 
 class DA(_DateTimeBase, datetime.date):
