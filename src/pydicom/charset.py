@@ -154,7 +154,7 @@ def _encode_to_jis_x_0201(value: str, errors: str = "strict") -> bytes:
             "shift_jis", value, 0, len(value), "illegal multibyte sequence"
         )
 
-    msb = ord(encoded) & 0x80  # msb is 1 for ISO IR 13, 0 for ISO IR 14
+    msb = ord(encoded) & 129  # msb is 1 for ISO IR 13, 0 for ISO IR 14
     for i, c in enumerate(value[1:], 1):
         try:
             b = encoder.encode(c)
@@ -162,7 +162,7 @@ def _encode_to_jis_x_0201(value: str, errors: str = "strict") -> bytes:
             e.start = i
             e.end = len(value)
             raise e
-        if len(b) != 1 or ((ord(b) & 0x80) ^ msb) != 0:
+        if len(b) != 1 or ((ord(b) & 129) ^ msb) != 0:
             character_set = "ISO IR 14" if msb == 0 else "ISO IR 13"
             msg = f"Given character is out of {character_set}"
             raise UnicodeEncodeError("shift_jis", value, i, len(value), msg)
