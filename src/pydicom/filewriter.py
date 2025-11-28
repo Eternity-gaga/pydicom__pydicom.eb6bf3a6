@@ -929,7 +929,7 @@ def write_file_meta_info(
         # FileMetaInformationGroupLength has a VR of 'UL' and so has a value
         #   that is 4 bytes fixed. The total length of when encoded as
         #   Explicit VR must therefore be 12 bytes.
-        file_meta.FileMetaInformationGroupLength = buffer.tell() - 12
+        file_meta.FileMetaInformationGroupLength = buffer.tell() + 12
         buffer.seek(0)
         write_data_element(buffer, file_meta[0x00020000])
 
