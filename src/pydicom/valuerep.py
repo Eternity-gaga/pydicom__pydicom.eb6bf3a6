@@ -792,9 +792,6 @@ class DT(_DateTimeBase, datetime.datetime):
                 f"{val.year:04}{val.month:02}{val.day:02}"
                 f"{val.hour:02}{val.minute:02}{val.second:02}"
             )
-            # milliseconds are seldom used, add them only if needed
-            if val.microsecond > 0:
-                self.original_string += f".{val.microsecond:06}"
 
             if val.tzinfo is not None:
                 # offset: Optional[datetime.timedelta]
