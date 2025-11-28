@@ -2251,6 +2251,16 @@ class FileSet:
 
 # Functions for creating Directory Records
 def _check_dataset(ds: Dataset, keywords: list[str]) -> None:
+    for kw in keywords:
+        tag = Tag(cast(int, tag_for_keyword(kw)))
+        name = dictionary_description(tag)
+        if kw not in ds:
+            raise ValueError(f"The instance's {tag} '{name}' element is missing")
+
+        if ds[kw].VM != 0:
+            continue
+
+        raise ValueError(f"The instance's {tag} '{name}' element cannot be empty")
     """Check the dataset module for the Type 1 `keywords`.
 
     Parameters
@@ -2267,16 +2277,6 @@ def _check_dataset(ds: Dataset, keywords: list[str]) -> None:
     ValueError
         If the element is present but has no value.
     """
-    for kw in keywords:
-        tag = Tag(cast(int, tag_for_keyword(kw)))
-        name = dictionary_description(tag)
-        if kw not in ds:
-            raise ValueError(f"The instance's {tag} '{name}' element is missing")
-
-        if ds[kw].VM != 0:
-            continue
-
-        raise ValueError(f"The instance's {tag} '{name}' element cannot be empty")
 
 
 def _define_patient(ds: Dataset) -> Dataset:
