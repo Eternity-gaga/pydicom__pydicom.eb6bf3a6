@@ -170,18 +170,25 @@ def filespec_parser(filespec: str) -> list[tuple[Dataset, Any]]:
     return [(ds, data_elem_val)]
 
 
-def help_command(args: argparse.Namespace) -> None:
-    if subparsers is None:
-        print("No subcommands are available")
-        return
-
-    subcommands: list[str] = list(subparsers.choices.keys())
-    if args.subcommand and args.subcommand in subcommands:
-        subparsers.choices[args.subcommand].print_help()
+def help_command(args: argparse.Namespace) ->None:
+    """Display help for subcommands"""
+    global subparsers
+    
+    if args.subcommand:
+        # Show help for specific subcommand
+        if args.subcommand in subparsers.choices:
+            subparsers.choices[args.subcommand].print_help()
+        else:
+            print(f"Unknown subcommand: {args.subcommand}")
+            print("Available subcommands:")
+            for name in sorted(subparsers.choices):
+                print(f"  {name}")
     else:
-        print("Use pydicom help [subcommand] to show help for a subcommand")
-        subcommands.remove("help")
-        print(f"Available subcommands: {', '.join(subcommands)}")
+        # Show general help
+        print("Available subcommands:")
+        for name, parser in sorted(subparsers.choices.items()):
+            print(f"\n{name}:")
+            print(f"  {parser.description}")
 
 
 SubCommandType = dict[str, Callable[[argparse._SubParsersAction], None]]
