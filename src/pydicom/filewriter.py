@@ -547,7 +547,19 @@ def write_DT(fp: DicomIO, elem: DataElement) -> None:
         fp.write(val)
 
 
-def _format_TM(val: TM | None) -> str:
+def _format_TM(val: (TM | None)) ->str:
+    """Format a TM value for writing to DICOM file.
+    
+    Parameters
+    ----------
+    val : TM | None
+        The time value to format.
+        
+    Returns
+    -------
+    str
+        The formatted time string.
+    """
     if val is None:
         return ""
 
