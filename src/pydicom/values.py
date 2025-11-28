@@ -588,13 +588,8 @@ def convert_single_string(
     return value.rstrip("\0 ")
 
 
-def convert_SQ(
-    byte_string: bytes,
-    is_implicit_VR: bool,
-    is_little_endian: bool,
-    encoding: list[str] | None = None,
-    offset: int = 0,
-) -> Sequence:
+def convert_SQ(byte_string: bytes, is_implicit_VR: bool, is_little_endian:
+    bool, encoding: (list[str] | None)=None, offset: int=0) ->Sequence:
     """Return a decoded 'SQ' value.
 
     Parameters
@@ -616,11 +611,19 @@ def convert_SQ(
     sequence.Sequence
         The decoded sequence.
     """
-    encodings = encoding or [default_encoding]
+    # Create a file-like object from the byte string
     fp = BytesIO(byte_string)
+    fp.seek(offset)
+    
+    # Use the existing read_sequence function to parse the sequence
     seq = read_sequence(
-        fp, is_implicit_VR, is_little_endian, len(byte_string), encodings, offset
+        fp,
+        is_implicit_VR,
+        is_little_endian,
+        len(byte_string) - offset,
+        encoding or [default_encoding]
     )
+    
     return seq
 
 
