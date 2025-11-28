@@ -2297,10 +2297,8 @@ def _define_study(ds: Dataset) -> Dataset:
     record = Dataset()
     record.StudyDate = ds.StudyDate
     record.StudyTime = ds.StudyTime
-    record.StudyDescription = ds.get("StudyDescription")
     if "StudyInstanceUID" in ds:
         _check_dataset(ds, ["StudyInstanceUID"])
-        record.StudyInstanceUID = ds.StudyInstanceUID
     record.StudyID = ds.StudyID
     record.AccessionNumber = ds.get("AccessionNumber")
 
