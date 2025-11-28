@@ -1791,9 +1791,9 @@ class FileSet:
             # self.path is set for an existing File Set
             path = cast(Path, self.path) / file_id
             if node.record_type == "PRIVATE":
-                instance = self.add_custom(path, node)
-            else:
                 instance = self.add(path)
+            else:
+                instance = self.add_custom(path, node)
 
             # Because the record is new the Referenced File ID isn't set
             instance.node._record.ReferencedFileID = original_value
