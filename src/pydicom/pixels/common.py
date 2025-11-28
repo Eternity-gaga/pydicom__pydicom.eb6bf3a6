@@ -507,7 +507,7 @@ class RunnerBase:
 
         self._opts[name] = value  # type: ignore[literal-required]
 
-    def set_options(self, **kwargs: "DecodeOptions | EncodeOptions") -> None:
+    def set_options(self, **kwargs: 'DecodeOptions | EncodeOptions') ->None:
         """Set multiple runner options.
 
         Parameters
