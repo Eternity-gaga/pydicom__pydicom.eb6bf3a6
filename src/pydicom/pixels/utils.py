@@ -1441,7 +1441,7 @@ def pixel_array(
     return arr
 
 
-def pixel_dtype(ds: "Dataset", as_float: bool = False) -> "np.dtype":
+def pixel_dtype(ds: 'Dataset', as_float: bool=False) ->'np.dtype':
     """Return a :class:`numpy.dtype` for the pixel data in `ds`.
 
     Suitable for use with IODs containing the Image Pixel module (with
@@ -1480,71 +1480,35 @@ def pixel_dtype(ds: "Dataset", as_float: bool = False) -> "np.dtype":
         or *pydicom*.
     """
     if not HAVE_NP:
-        raise ImportError("Numpy is required to determine the dtype.")
+        raise ImportError("Numpy is required to determine the pixel data type.")
 
-    # Prefer Transfer Syntax UID, fall back to the original encoding
-    if hasattr(ds, "file_meta"):
-        is_little_endian = ds.file_meta._tsyntax_encoding[1]
-    else:
-        is_little_endian = ds.original_encoding[1]
-
-    if is_little_endian is None:
-        raise AttributeError(
-            "Unable to determine the endianness of the dataset, please set "
-            "an appropriate Transfer Syntax UID in "
-            f"'{type(ds).__name__}.file_meta'"
-        )
-
-    if not as_float:
-        # (0028,0103) Pixel Representation, US, 1
-        #   Data representation of the pixel samples
-        #   0x0000 - unsigned int
-        #   0x0001 - 2's complement (signed int)
-        pixel_repr = cast(int, ds.PixelRepresentation)
-        if pixel_repr == 0:
-            dtype_str = "uint"
-        elif pixel_repr == 1:
-            dtype_str = "int"
+    bits_allocated = ds.BitsAllocated
+    if as_float:
+        if bits_allocated == 32:
+            return np.dtype('float32')
+        elif bits_allocated == 64:
+            return np.dtype('float64')
         else:
-            raise ValueError(
-                "Unable to determine the data type to use to contain the "
-                f"Pixel Data as a value of '{pixel_repr}' for '(0028,0103) "
-                "Pixel Representation' is invalid"
+            raise NotImplementedError(
+                f"Floating point pixel data with Bits Allocated={bits_allocated} "
+                "is not supported"
             )
     else:
-        dtype_str = "float"
-
-    # (0028,0100) Bits Allocated, US, 1
-    #   The number of bits allocated for each pixel sample
-    #   PS3.5 8.1.1: Bits Allocated shall either be 1 or a multiple of 8
-    #   For bit packed data we use uint8
-    bits_allocated = cast(int, ds.BitsAllocated)
-    if bits_allocated == 1:
-        dtype_str = "uint8"
-    elif bits_allocated > 0 and bits_allocated % 8 == 0:
-        dtype_str += str(bits_allocated)
-    else:
-        raise ValueError(
-            "Unable to determine the data type to use to contain the "
-            f"Pixel Data as a value of '{bits_allocated}' for '(0028,0100) "
-            "Bits Allocated' is invalid"
-        )
-
-    # Check to see if the dtype is valid for numpy
-    try:
-        dtype = np.dtype(dtype_str)
-    except TypeError:
-        raise NotImplementedError(
-            f"The data type '{dtype_str}' needed to contain the Pixel Data "
-            "is not supported by numpy"
-        )
-
-    # Correct for endianness of the system vs endianness of the dataset
-    if is_little_endian != (byteorder == "little"):
-        # 'S' swap from current to opposite
-        dtype = dtype.newbyteorder("S")
-
-    return dtype
+        pixel_representation = getattr(ds, 'PixelRepresentation', 0)
+        if bits_allocated == 1:
+            return np.dtype('uint8')
+        elif bits_allocated == 8:
+            return np.dtype('uint8') if pixel_representation == 0 else np.dtype('int8')
+        elif bits_allocated == 16:
+            return np.dtype('uint16') if pixel_representation == 0 else np.dtype('int16')
+        elif bits_allocated == 32:
+            return np.dtype('uint32') if pixel_representation == 0 else np.dtype('int32')
+        elif bits_allocated == 64:
+            return np.dtype('uint64') if pixel_representation == 0 else np.dtype('int64')
+        else:
+            raise NotImplementedError(
+                f"Pixel data with Bits Allocated={bits_allocated} is not supported"
+            )
 
 
 def reshape_pixel_array(ds: "Dataset", arr: "np.ndarray") -> "np.ndarray":
