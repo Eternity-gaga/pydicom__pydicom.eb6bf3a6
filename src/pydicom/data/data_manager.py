@@ -178,9 +178,8 @@ def fetch_data_files() -> None:
         )
 
 
-def get_files(
-    base: str | os.PathLike, pattern: str = "**/*", dtype: int = DataTypes.DATASET
-) -> list[str]:
+def get_files(base: (str | os.PathLike), pattern: str='**/*', dtype: int=
+    DataTypes.DATASET) ->list[str]:
     """Return all matching file paths from the available data sources.
 
     First searches the local *pydicom* data store, then any locally available
@@ -213,49 +212,24 @@ def get_files(
     list of str
         A list of absolute paths to matching files.
     """
-    base = Path(base)
-
-    # Search locally
-    files = [os.fspath(m) for m in base.glob(pattern)]
-
-    # Search external sources
+    base_path = Path(base)
+    # Get local files matching pattern
+    local_files = [os.fspath(p) for p in base_path.glob(pattern) if p.is_file()]
+    
+    # Get files from external sources
+    external_files = []
     for lib, source in external_data_sources().items():
-        fpaths = source.get_paths(pattern, dtype)
-        if lib == "pydicom-data":
-            # For pydicom-data, check the hash against hashes.json
-            fpaths = [p for p in fpaths if _check_data_hash(p)]
-
-        files.extend(fpaths)
-
-    # Search https://github.com/pydicom/pydicom-data or local cache
-    # To preserve backwards compatibility filter the downloaded files
-    # as if they are stored within DATA_ROOT/test_files/*.dcm
-    dummy_online_file_path_map = online_test_file_dummy_paths()
-    dummy_online_file_path_filtered = fnmatch.filter(
-        dummy_online_file_path_map.keys(), os.path.join(base, pattern)
-    )
-    download_names = [
-        os.fspath(dummy_online_file_path_map[dummy_path])
-        for dummy_path in dummy_online_file_path_filtered
-    ]
-
-    real_online_file_paths = []
-    download_error = False
-    for filename in download_names:
         try:
-            real_online_file_paths.append(os.fspath(data_path_with_download(filename)))
-        except Exception:
-            download_error = True
-
-    files += real_online_file_paths
-
-    if download_error:
-        warn_and_log(
-            "One or more download failures occurred, the list of matching "
-            "file paths may be incomplete"
-        )
-
-    return files
+            paths = source.get_paths(pattern, dtype)
+            if lib == "pydicom-data":
+                # For pydicom-data, verify hashes
+                paths = [p for p in paths if _check_data_hash(p)]
+            external_files.extend(paths)
+        except ValueError:
+            continue
+    
+    # Combine and return unique paths
+    return list(set(local_files + external_files))
 
 
 def get_palette_files(pattern: str = "**/*") -> list[str]:
