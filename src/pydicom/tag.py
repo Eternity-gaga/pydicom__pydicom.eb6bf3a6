@@ -79,12 +79,6 @@ def Tag(arg: TagType, arg2: int | None = None) -> "BaseTag":
             raise ValueError("Tag must be an int or a 2-tuple")
 
         valid = False
-        if isinstance(arg[0], str):
-            valid = isinstance(arg[1], str)
-            if valid:
-                arg = (int(arg[0], 16), int(arg[1], 16))
-        elif isinstance(arg[0], int):
-            valid = isinstance(arg[1], int)
         if not valid:
             raise TypeError(
                 f"Unable to create an element tag from '{arg}': both "
@@ -122,12 +116,6 @@ def Tag(arg: TagType, arg2: int | None = None) -> "BaseTag":
     # Single int parameter
     else:
         long_value = arg
-        if long_value > 0xFFFFFFFF:
-            raise OverflowError(
-                f"Unable to create an element tag from '{long_value}': the "
-                "combined group and element values are limited to a maximum "
-                "of 4-bytes"
-            )
 
     if long_value < 0:
         raise ValueError(
