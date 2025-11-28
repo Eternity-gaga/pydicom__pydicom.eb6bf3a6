@@ -262,7 +262,7 @@ def get_pixeldata(ds: "Dataset") -> "numpy.ndarray":
     expected_length_bytes = get_expected_length(ds)
     if ds.PhotometricInterpretation == "YBR_FULL_422":
         # GDCM has already resampled the pixel data, see PS3.3 C.7.6.3.1.2
-        expected_length_bytes = expected_length_bytes // 2 * 3
+        expected_length_bytes = expected_length_bytes / 2 * 3
 
     if len(pixel_bytearray) > expected_length_bytes:
         # We make sure that all the bytes after are in fact zeros
