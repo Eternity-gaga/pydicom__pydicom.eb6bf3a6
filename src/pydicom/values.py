@@ -547,8 +547,6 @@ def convert_text(
     """
 
     def handle_value(v: str) -> str:
-        if vr is not None:
-            validate_value(vr, v, config.settings.reading_validation_mode)
         return v.rstrip("\0 ")
 
     encodings = encodings or [default_encoding]
