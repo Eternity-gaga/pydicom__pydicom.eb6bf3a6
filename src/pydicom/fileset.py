@@ -884,10 +884,6 @@ class FileInstance:
             # Transfer Syntax UID
             tag = Tag(0x00041512)
 
-        for node in self.node.reverse():
-            if tag in node._record:
-                return node._record[tag]
-
         raise KeyError(tag)
 
     @property
