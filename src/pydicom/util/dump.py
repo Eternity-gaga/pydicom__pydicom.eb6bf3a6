@@ -87,9 +87,6 @@ def hexdump(
         if show_address:
             # Offset at the start of the current line
             current.append(f"{offset:0{max_offset_len}X}  ")
-
-        # Add hex version of the current line
-        b = " ".join([f"{x:02X}" for x in data])
         current.append(f"{b:<49}")  # if fewer than 16 bytes, pad out to length
 
         # Append the ASCII version of the current line (or . if not ASCII)
