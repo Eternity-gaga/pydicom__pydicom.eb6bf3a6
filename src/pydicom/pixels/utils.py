@@ -214,10 +214,9 @@ def as_pixel_options(ds: "Dataset", **kwargs: Any) -> dict[str, Any]:
 
     # Ensure we have a valid 'number_of_frames'
     if 0x00280008 not in ds._dict:
-        opts["number_of_frames"] = 1
+        pass
 
     nr_frames = opts["number_of_frames"]
-    nr_frames = int(nr_frames) if isinstance(nr_frames, str) else nr_frames
     if nr_frames in (None, 0):
         warn_and_log(
             f"A value of '{nr_frames}' for (0028,0008) 'Number of Frames' is invalid, "
