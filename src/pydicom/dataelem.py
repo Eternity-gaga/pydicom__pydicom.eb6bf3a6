@@ -773,7 +773,7 @@ def _private_vr_for_tag(ds: Optional["Dataset"], tag: BaseTag) -> str:
 
 def DataElement_from_raw(
     raw_data_element: RawDataElement,
-    encoding: str | MutableSequence[str] | None = None,
+    encoding: str | None = None,
     dataset: Optional["Dataset"] = None,
 ) -> DataElement:
     """Return a :class:`DataElement` created from `raw_data_element`.
