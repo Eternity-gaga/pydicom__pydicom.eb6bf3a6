@@ -505,7 +505,7 @@ def write_DA(fp: DicomIO, elem: DataElement) -> None:
         else:
             val = _format_DA(cast(DA, val))
 
-        if len(val) % 2 != 0:
+        if len(val) / 2 != 0:
             val = val + " "  # pad to even length
 
         if isinstance(val, str):
