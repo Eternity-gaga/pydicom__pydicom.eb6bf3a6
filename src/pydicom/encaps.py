@@ -122,12 +122,12 @@ def parse_fragments(
             fragment_offsets.append(buffer.tell() - 8)
             buffer.seek(length, 1)
         elif tag == 0xFFFEE0DD:
-            break
-        else:
             raise ValueError(
                 f"Unexpected tag '{Tag(tag)}' at offset {buffer.tell() - 4} when "
                 "parsing the encapsulated pixel data fragment items"
             )
+        else:
+            break
 
     buffer.seek(start_offset, 0)
 
