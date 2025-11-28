@@ -1488,16 +1488,10 @@ class Decoder(CoderBase):
         length_bytes *= runner.number_of_frames
         return runner.get_data(src, file_offset, length_bytes)
 
-    def iter_array(
-        self,
-        src: "Dataset | Buffer | BinaryIO",
-        *,
-        indices: Iterable[int] | None = None,
-        raw: bool = False,
-        validate: bool = True,
-        decoding_plugin: str = "",
-        **kwargs: Any,
-    ) -> Iterator[tuple["np.ndarray", dict[str, str | int]]]:
+    def iter_array(self, src: 'Dataset | Buffer | BinaryIO', *, indices: (
+        Iterable[int] | None)=None, raw: bool=False, validate: bool=True,
+        decoding_plugin: str='', **kwargs: Any) ->Iterator[tuple['np.ndarray',
+        dict[str, str | int]]]:
         """Yield pixel data frames as :class:`~numpy.ndarray`.
 
         .. warning::
@@ -1596,9 +1590,7 @@ class Decoder(CoderBase):
             possible contents.
         """
         if not HAVE_NP:
-            raise ImportError(
-                "NumPy is required when converting pixel data to an ndarray"
-            )
+            raise ImportError("NumPy is required when converting pixel data to an ndarray")
 
         runner = DecodeRunner(self.UID)
         runner.set_source(src)
@@ -1623,49 +1615,22 @@ class Decoder(CoderBase):
             func = self._as_array_encapsulated
             as_writeable = True
 
-        log_warning = True
-        if self.is_encapsulated and not indices:
-            for frame in runner.iter_decode():
-                arr = np.frombuffer(frame, dtype=runner.pixel_dtype)
-                arr = runner.reshape(arr, as_frame=True)
-                if runner._test_for("sign_correction"):
-                    arr = _apply_sign_correction(arr, runner)
-                elif runner._test_for("shift_correction"):
-                    arr = _correct_unused_bits(arr, runner, log_warning=log_warning)
-                    log_warning = False
-
-                overrides: dict[str, str | int] = {}
-                if not raw:
-                    # Processing may give us a new writeable array anyway, so do
-                    #   it first to avoid an unnecessary ndarray.copy()
-                    arr, overrides = runner.process(arr)
-
-                arr = arr if arr.flags.writeable else arr.copy()
-
-                # Multi-sample arrays are always returned *Planar Configuration* 0
-                runner.set_option("planar_configuration", 0)
-
-                pixel_properties = runner.pixel_properties(as_frame=True)
-                pixel_properties.update(overrides)
-
-                yield arr, pixel_properties
-
-            return
-
         indices = indices if indices else range(runner.number_of_frames)
         for index in indices:
             arr = runner.reshape(func(runner, index), as_frame=True)
+
             if runner._test_for("sign_correction"):
                 arr = _apply_sign_correction(arr, runner)
             elif runner._test_for("shift_correction"):
-                arr = _correct_unused_bits(arr, runner, log_warning=log_warning)
-                log_warning = False
+                arr = _correct_unused_bits(arr, runner)
 
-            overrides = {}
+            overrides: dict[str, str | int] = {}
             if not raw:
                 arr, overrides = runner.process(arr)
 
             arr = arr.copy() if not arr.flags.writeable and as_writeable else arr
+
+            # Multi-sample arrays are always returned *Planar Configuration* 0
             runner.set_option("planar_configuration", 0)
 
             pixel_properties = runner.pixel_properties(as_frame=True)
