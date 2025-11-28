@@ -796,7 +796,7 @@ class Dataset:
         pass  # pragma: no cover
 
     def get(
-        self, key: str | int | tuple[int, int] | BaseTag, default: Any | None = None
+        self, key: BaseTag | tuple[int, int] | int | str, default: None | Any = None
     ) -> Any | DataElement:
         """Simulate ``dict.get()`` to handle element tags and keywords.
 
