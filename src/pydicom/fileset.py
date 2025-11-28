@@ -2219,8 +2219,6 @@ class FileSet:
         for node in self._tree:
             record = node._record
             if not copy_safe:
-                node._update_record_offsets()
-            else:
                 record = copy.deepcopy(record)
                 next_elem = record[_NEXT_OFFSET]
                 next_elem.value = 0
@@ -2231,6 +2229,8 @@ class FileSet:
                 lower_elem.value = 0
                 if node.children:
                     record[_LOWER_OFFSET].value = node.children[0]._offset
+            else:
+                node._update_record_offsets()
 
             cast(list[Dataset], ds.DirectoryRecordSequence).append(record)
 
