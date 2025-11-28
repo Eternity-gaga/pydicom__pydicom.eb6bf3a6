@@ -58,7 +58,7 @@ def SOPClassname(ds: Dataset) -> str | None:
     return f"SOPClassUID: {class_uid.name}"
 
 
-def quiet_rtplan(ds: Dataset) -> str | None:
+def quiet_rtplan(ds: Dataset) -> None | str:
     if "BeamSequence" not in ds:
         return None
 
