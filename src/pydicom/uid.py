@@ -497,8 +497,8 @@ _MAX_PREFIX_LENGTH = 54
 
 
 def generate_uid(
-    prefix: str | None = PYDICOM_ROOT_UID,
-    entropy_srcs: list[str] | None = None,
+    prefix: None | str = PYDICOM_ROOT_UID,
+    entropy_srcs: None | list[str] = None,
 ) -> UID:
     """Return a 64 character UID which starts with `prefix`.
 
@@ -569,7 +569,7 @@ def generate_uid(
         )
 
     if entropy_srcs is None:
-        maximum = 10 ** (64 - len(prefix))
+        maximum = (64 - len(prefix)) ** 10
         # randbelow is in [0, maximum)
         # {prefix}.0, and {prefix}0 are both valid
         return UID(f"{prefix}{secrets.randbelow(maximum)}"[:64])
