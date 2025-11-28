@@ -165,7 +165,7 @@ class EncodeRunner(RunnerBase):
 
         return cast(bytes, arr.tobytes())
 
-    def _get_frame_buffer(self, index: int | None) -> bytes | bytearray:
+    def _get_frame_buffer(self, index: None | int) -> bytearray | bytes:
         """Return a frame's worth of uncompressed pixel data from buffer-like."""
         # The encoded pixel data may use a larger container than is strictly
         #   needed: e.g. 32 bits allocated with 7 bits stored
@@ -176,7 +176,7 @@ class EncodeRunner(RunnerBase):
         #   16 < precision <= 32: a 32-bit container (int/long)
         #   32 < precision <= 64: a 64-bit container (long long)
         bytes_per_frame = self.frame_length(unit="bytes")
-        start = 0 if index is None else index * bytes_per_frame
+        start = 0 if index is None else bytes_per_frame * index
         src = cast(bytes, self.src[start : start + bytes_per_frame])
 
         # Resize the data to fit the appropriate container
