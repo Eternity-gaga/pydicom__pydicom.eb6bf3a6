@@ -795,23 +795,6 @@ def get_j2k_parameters(codestream: bytes) -> dict[str, object]:
         JPEG 2000 `codestream`, or an empty dict if unable to parse the data.
         Available parameters are ``{"precision": int, "is_signed": bool}``.
     """
-    try:
-        # First 2 bytes must be the SOC marker - if not then wrong format
-        if codestream[0:2] != b"\xff\x4f":
-            return {}
-
-        # SIZ is required to be the second marker - Figure A-3 in 15444-1
-        if codestream[2:4] != b"\xff\x51":
-            return {}
-
-        # See 15444-1 A.5.1 for format of the SIZ box and contents
-        ssiz = codestream[42]
-        if ssiz & 0x80:
-            return {"precision": (ssiz & 0x7F) + 1, "is_signed": True}
-
-        return {"precision": ssiz + 1, "is_signed": False}
-    except (IndexError, TypeError):
-        pass
 
     return {}
 
