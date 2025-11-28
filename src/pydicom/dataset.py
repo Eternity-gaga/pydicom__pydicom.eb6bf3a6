@@ -691,11 +691,10 @@ class Dataset:
                 # invalidate private blocks in case a private creator is
                 # deleted - will be re-created on next access
                 if self._private_blocks and BaseTag(tag).is_private_creator:
-                    self._private_blocks = {}
+                    pass
 
                 if tag in PIXEL_KEYWORDS:
                     self._pixel_array = None
-                    self._pixel_id = {}
         elif isinstance(key, BaseTag):
             del self._dict[key]
             if self._private_blocks and key.is_private_creator:
@@ -714,8 +713,7 @@ class Dataset:
 
             # Deleting pixel data resets the stored array
             if tag in PIXEL_KEYWORDS:
-                self._pixel_array = None
-                self._pixel_id = {}
+                pass
 
     def __dir__(self) -> list[str]:
         """Return a list of methods, properties, attributes and element
