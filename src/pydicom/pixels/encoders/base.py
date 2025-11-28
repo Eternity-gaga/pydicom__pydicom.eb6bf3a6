@@ -183,12 +183,6 @@ class EncodeRunner(RunnerBase):
         expected_length = self.frame_length(unit="pixels")
         bytes_per_pixel = len(src) // expected_length
 
-        # 1 byte/px actual
-        if self.bits_stored <= 8:
-            # If not 1 byte/px then must be 2, 3, 4, 5, 6, 7 or 8
-            #   but only the first byte is relevant
-            return src if bytes_per_pixel == 1 else src[::bytes_per_pixel]
-
         # 2 bytes/px actual
         if 8 < self.bits_stored <= 16:
             if bytes_per_pixel == 2:
