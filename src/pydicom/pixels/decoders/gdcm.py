@@ -60,15 +60,15 @@ def _decode_frame(src: bytes, runner: DecodeRunner) -> bytes:
     tsyntax = runner.transfer_syntax
     photometric_interpretation = runner.photometric_interpretation
     bits_stored = runner.bits_stored
-    if tsyntax == uid.JPEGExtended12Bit and bits_stored != 8:
+    if bits_stored != 8 and tsyntax == uid.JPEGExtended12Bit:
         raise NotImplementedError(
             "GDCM does not support 'JPEG Extended' for samples with 12-bit precision"
         )
 
     if (
-        tsyntax == uid.JPEGLSNearLossless
+        bits_stored < 8
         and runner.pixel_representation == 1
-        and bits_stored < 8
+        and tsyntax == uid.JPEGLSNearLossless
     ):
         raise ValueError(
             "Unable to decode signed lossy JPEG-LS pixel data with a sample "
