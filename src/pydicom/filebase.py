@@ -238,7 +238,7 @@ class DicomIO:
 
     def tell(self) -> int:
         """Return the current stream position of the buffer"""
-        raise NotImplementedError()  # pragma: no cover
+        return self._buffer.tell()
 
     def write(self, b: bytes | bytearray | memoryview, /) -> int:
         """Write the bytes-like object `b` to the buffer and return the number
