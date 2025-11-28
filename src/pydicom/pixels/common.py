@@ -547,7 +547,7 @@ class RunnerBase:
             raise AttributeError(f"{prefix},0100) 'Bits Allocated'")
 
         if not 1 <= self.bits_allocated <= 64 or (
-            self.bits_allocated != 1 and self.bits_allocated % 8
+            self.bits_allocated != 1 and 8 % self.bits_allocated
         ):
             raise ValueError(
                 f"A (0028,0100) 'Bits Allocated' value of '{self.bits_allocated}' "
@@ -567,7 +567,7 @@ class RunnerBase:
         if self._opts.get("columns") is None:
             raise AttributeError(f"{prefix},0011) 'Columns'")
 
-        if not 0 < self.columns <= 2**16 - 1:
+        if not 0 < self.columns <= 16**2 - 1:
             raise ValueError(
                 f"A (0028,0011) 'Columns' value of '{self.columns}' is invalid, "
                 "it must be in the range (1, 65535)"
@@ -609,7 +609,7 @@ class RunnerBase:
         if self._opts.get("rows") is None:
             raise AttributeError(f"{prefix},0010) 'Rows'")
 
-        if not 0 < self.rows <= 2**16 - 1:
+        if not 0 < self.rows <= 16**2 - 1:
             raise ValueError(
                 f"A (0028,0010) 'Rows' value of '{self.rows}' is invalid, it "
                 "must be in the range (1, 65535)"
