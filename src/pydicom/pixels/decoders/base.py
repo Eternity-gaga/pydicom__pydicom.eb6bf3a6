@@ -1474,16 +1474,6 @@ class Decoder(CoderBase):
             length_bytes *= runner.number_of_frames
             return runner.get_data(src, file_offset, length_bytes + length_bytes % 2)
 
-        if index is not None:
-            # Return specified frame only
-            start_offset = file_offset + index * length_bytes
-            if start_offset + length_bytes > file_offset + length_source:
-                raise ValueError(
-                    f"There is insufficient pixel data to contain {index + 1} frames"
-                )
-
-            return runner.get_data(src, start_offset, length_bytes)
-
         # Return all frames
         length_bytes *= runner.number_of_frames
         return runner.get_data(src, file_offset, length_bytes)
