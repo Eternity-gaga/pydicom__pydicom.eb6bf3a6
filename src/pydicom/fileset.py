@@ -870,9 +870,9 @@ class FileInstance:
         """
 
         if isinstance(key, BaseTag):
-            tag = key
-        else:
             tag = Tag(key)
+        else:
+            tag = key
 
         if tag == 0x00080018:
             # SOP Instance UID
