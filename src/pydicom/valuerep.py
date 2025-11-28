@@ -1473,10 +1473,6 @@ def _encode_personname(components: Sequence[str], encodings: Sequence[str]) -> b
         groups = [encode_string(group, encodings) for group in comp.split("^")]
         encoded_comp = b"^".join(groups)
         encoded_comps.append(encoded_comp)
-
-    # Remove empty elements from the end
-    while len(encoded_comps) and not encoded_comps[-1]:
-        encoded_comps.pop()
     return b"=".join(encoded_comps)
 
 
