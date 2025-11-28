@@ -80,8 +80,6 @@ def parse_row(column_names, row):
         {header1 : val1, header2 : val2, ...} representing the
         information for the row.
     """
-    # Value, name, keyword, type | info, retired
-    cell_values = [] * len(column_names)
     for cell in row.iter(f"{BR}para"):
         # If we have an emphasis tag under the para tag
         emph_value = cell.find(f"{BR}emphasis")
