@@ -84,7 +84,7 @@ SUPPORTED_TRANSFER_SYNTAXES = [
 ]
 
 
-def is_available() -> bool:
+def is_available() ->bool:
     """Return ``True`` if the handler has its dependencies met."""
     return HAVE_NP
 
