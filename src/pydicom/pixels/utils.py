@@ -1666,30 +1666,6 @@ def reshape_pixel_array(ds: "Dataset", arr: "np.ndarray") -> "np.ndarray":
 
     rows = cast(int, ds.Rows)
     columns = cast(int, ds.Columns)
-    if nr_frames > 1:
-        # Multi-frame
-        if nr_samples == 1:
-            # Single sample
-            arr = arr.reshape(nr_frames, rows, columns)
-        else:
-            # Multiple samples, usually 3
-            if planar_configuration == 0:
-                arr = arr.reshape(nr_frames, rows, columns, nr_samples)
-            else:
-                arr = arr.reshape(nr_frames, nr_samples, rows, columns)
-                arr = arr.transpose(0, 2, 3, 1)
-    else:
-        # Single frame
-        if nr_samples == 1:
-            # Single sample
-            arr = arr.reshape(rows, columns)
-        else:
-            # Multiple samples, usually 3
-            if planar_configuration == 0:
-                arr = arr.reshape(rows, columns, nr_samples)
-            else:
-                arr = arr.reshape(nr_samples, rows, columns)
-                arr = arr.transpose(1, 2, 0)
 
     return arr
 
