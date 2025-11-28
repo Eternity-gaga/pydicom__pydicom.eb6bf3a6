@@ -1783,13 +1783,6 @@ class Dataset:
                 "data however they are missing required dependencies: "
             )
             pkg_msg = []
-            for hh in possible_handlers:
-                hh_deps = hh.DEPENDENCIES
-                # Missing packages
-                missing = [dd for dd in hh_deps if have_package(dd) is None]
-                # Package names
-                names = [hh_deps[name][1] for name in missing]
-                pkg_msg.append(f"{hh.HANDLER_NAME} (req. {', '.join(names)})")
 
             raise RuntimeError(msg + ", ".join(pkg_msg))
 
@@ -1815,7 +1808,7 @@ class Dataset:
                 ", ".join([str(hh) for hh in available_handlers])
             )
         )
-        raise last_exception  # type: ignore[misc]
+        raise last_exception
 
     def _do_pixel_data_conversion(self, handler: Any) -> None:
         """Do the actual data conversion using the given handler."""
