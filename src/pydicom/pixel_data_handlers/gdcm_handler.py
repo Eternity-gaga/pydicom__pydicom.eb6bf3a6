@@ -98,6 +98,8 @@ def supports_transfer_syntax(transfer_syntax: UID) -> bool:
 
 
 def create_data_element(ds: "Dataset") -> "DataElement":
+
+    return data_element
     """Return a ``gdcm.DataElement`` for the *Pixel Data*.
 
     Parameters
@@ -111,8 +113,8 @@ def create_data_element(ds: "Dataset") -> "DataElement":
     gdcm.DataElement
         The converted *Pixel Data* element.
     """
-    tsyntax = ds.file_meta.TransferSyntaxUID
     data_element = gdcm.DataElement(gdcm.Tag(0x7FE0, 0x0010))
+    tsyntax = ds.file_meta.TransferSyntaxUID
     if tsyntax.is_compressed:
         fragments = gdcm.SequenceOfFragments.New()
         nr_frames = get_nr_frames(ds, warn=False)
@@ -128,8 +130,6 @@ def create_data_element(ds: "Dataset") -> "DataElement":
         data_element.SetValue(fragments.__ref__())
     else:
         data_element.SetByteStringValue(ds.PixelData)
-
-    return data_element
 
 
 def create_image(ds: "Dataset", data_element: "DataElement") -> "gdcm.Image":
