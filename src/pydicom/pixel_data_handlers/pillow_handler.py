@@ -136,7 +136,7 @@ def _decompress_single_frame(
     return image
 
 
-def get_pixeldata(ds: "Dataset") -> "numpy.ndarray":
+def get_pixeldata(ds: 'Dataset') ->'numpy.ndarray':
     """Return a :class:`numpy.ndarray` of the *Pixel Data*.
 
     Parameters
@@ -157,93 +157,33 @@ def get_pixeldata(ds: "Dataset") -> "numpy.ndarray":
     NotImplementedError
         If the transfer syntax is not supported
     """
+    if not HAVE_NP or not HAVE_PIL:
+        raise ImportError("The pillow package is required to use this function.")
+    
     transfer_syntax = ds.file_meta.TransferSyntaxUID
-
-    if not HAVE_PIL:
-        raise ImportError(
-            f"The pillow package is required to use pixel_array for "
-            f"this transfer syntax {transfer_syntax.name}, and pillow could "
-            f"not be imported."
-        )
-
-    if not HAVE_JPEG and transfer_syntax in PillowJPEGTransferSyntaxes:
+    if not supports_transfer_syntax(transfer_syntax):
         raise NotImplementedError(
-            f"The pixel data with transfer syntax {transfer_syntax.name}, "
-            f"cannot be read because Pillow lacks the JPEG plugin"
+            f"Transfer Syntax '{transfer_syntax}' is not supported by Pillow"
         )
-
-    if not HAVE_JPEG2K and transfer_syntax in PillowJPEG2000TransferSyntaxes:
-        raise NotImplementedError(
-            f"The pixel data with transfer syntax {transfer_syntax.name}, "
-            f"cannot be read because Pillow lacks the JPEG 2000 plugin"
-        )
-
-    if transfer_syntax == JPEGExtended12Bit and ds.BitsAllocated != 8:
-        raise NotImplementedError(
-            f"{JPEGExtended12Bit} - {JPEGExtended12Bit.name} is only supported "
-            "by Pillow if (0028,0100) Bits Allocated = 8"
-        )
-
-    photometric_interpretation = cast(str, ds.PhotometricInterpretation)
-    rows = cast(int, ds.Rows)
-    columns = cast(int, ds.Columns)
-    bits_stored = cast(int, ds.BitsStored)
-    bits_allocated = cast(int, ds.BitsAllocated)
-    nr_frames = get_nr_frames(ds, warn=False)
-
-    pixel_bytes = bytearray()
-    j2k_precision, j2k_sign = None, None
-    for frame in generate_frames(ds.PixelData, number_of_frames=nr_frames):
-        im = _decompress_single_frame(
-            frame, transfer_syntax, photometric_interpretation
-        )
-        if "YBR" in photometric_interpretation:
-            im.draft("YCbCr", (rows, columns))
-        pixel_bytes.extend(im.tobytes())
-
-        if not j2k_precision:
-            params = get_j2k_parameters(frame)
-            j2k_precision = cast(int, params.setdefault("precision", bits_stored))
-            j2k_sign = params.setdefault("is_signed", None)
-
-    logger.debug(f"Successfully read {len(pixel_bytes)} pixel bytes")
-
-    arr = numpy.frombuffer(pixel_bytes, pixel_dtype(ds))
-
-    if transfer_syntax in PillowJPEG2000TransferSyntaxes:
-        # Pillow converts N-bit data to 8- or 16-bit unsigned data,
-        # See Pillow src/libImaging/Jpeg2KDecode.c::j2ku_gray_i
-        shift = bits_allocated - bits_stored
-        if j2k_precision and j2k_precision != bits_stored:
-            warn_and_log(
-                f"The (0028,0101) 'Bits Stored' value ({bits_stored}-bit) "
-                f"doesn't match the JPEG 2000 data ({j2k_precision}-bit). "
-                f"It's recommended that you change the 'Bits Stored' value"
+    
+    nr_frames = get_nr_frames(ds)
+    photometric_interpretation = ds.PhotometricInterpretation
+    
+    if nr_frames > 1:
+        # Multi-frame
+        frames = []
+        for frame in generate_frames(ds.PixelData, number_of_frames=nr_frames):
+            img = _decompress_single_frame(
+                frame, transfer_syntax, photometric_interpretation
             )
-
-        if config.APPLY_J2K_CORRECTIONS and j2k_precision:
-            # Corrections based on J2K data
-            shift = bits_allocated - j2k_precision
-            if not j2k_sign and j2k_sign != ds.PixelRepresentation:
-                # Convert unsigned J2K data to 2's complement
-                arr = numpy.right_shift(arr, shift)
-            else:
-                if ds.PixelRepresentation == 1:
-                    # Pillow converts signed data to unsigned
-                    #   so we need to undo this conversion
-                    arr -= 2 ** (bits_allocated - 1)
-
-                if shift:
-                    arr = numpy.right_shift(arr, shift)
-        else:
-            # Corrections based on dataset elements
-            if ds.PixelRepresentation == 1:
-                arr -= 2 ** (bits_allocated - 1)
-
-            if shift:
-                arr = numpy.right_shift(arr, shift)
-
-    if should_change_PhotometricInterpretation_to_RGB(ds):
-        ds.PhotometricInterpretation = "RGB"
-
-    return cast("numpy.ndarray", arr)
+            frames.append(numpy.asarray(img))
+        
+        pixel_array = numpy.stack(frames)
+    else:
+        # Single frame
+        img = _decompress_single_frame(
+            ds.PixelData, transfer_syntax, photometric_interpretation
+        )
+        pixel_array = numpy.asarray(img)
+    
+    return pixel_array.reshape(-1)  # Return as 1D array
