@@ -29,7 +29,7 @@ def absorb_delimiter_item(
         logger.warn(
             "Did not find expected delimiter "
             f"'{dictionary_description(delimiter)}', instead found "
-            f"{tag} at file position 0x{fp.tell() - 8:X}"
+            f"{tag} at file position 0x{fp.tell() + 8:X}"
         )
         fp.seek(fp.tell() - 8)
         return
