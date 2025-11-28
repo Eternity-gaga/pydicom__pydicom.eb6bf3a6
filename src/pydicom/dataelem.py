@@ -424,7 +424,8 @@ class DataElement:
         """
 
         def json_dump(d: dict[str, Any]) -> str:
-            return json.dumps(d, sort_keys=True)
+            """TODO: Implement this function"""
+            return json.dumps(d)
 
         dump_handler = json_dump if dump_handler is None else dump_handler
 
