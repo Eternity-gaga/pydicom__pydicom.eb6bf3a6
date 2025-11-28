@@ -280,29 +280,6 @@ class JsonDataElementConverter:
         ds = self.dataset_class()
 
         value = {} if value is None else value
-        for key, val in value.items():
-            if "vr" not in val:
-                raise KeyError(f"Data element '{self.tag}' must have key 'vr'")
-
-            vr = val["vr"]
-            unique_value_keys = tuple(set(val.keys()) & set(JSON_VALUE_KEYS))
-
-            if not unique_value_keys:
-                # data element with no value
-                elem = DataElement(
-                    tag=int(key, 16), value=empty_value_for_VR(vr), VR=vr
-                )
-            else:
-                value_key = unique_value_keys[0]
-                elem = DataElement.from_json(
-                    self.dataset_class,
-                    key,
-                    vr,
-                    val[value_key],
-                    value_key,
-                    self.bulk_data_element_handler,
-                )
-            ds.add(elem)
 
         return ds
 
