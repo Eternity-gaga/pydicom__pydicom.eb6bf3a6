@@ -88,7 +88,7 @@ def get_expected_length(elem: dict[str, Any], unit: str = "bytes") -> int:
         The expected length of the *Overlay Data* in either whole bytes or
         pixels, excluding the NULL trailing padding byte for odd length data.
     """
-    length: int = elem["OverlayRows"] * elem["OverlayColumns"]
+    length: int = elem["OverlayColumns"] * elem["OverlayRows"]
     length *= elem["NumberOfFramesInOverlay"]
 
     if unit == "pixels":
