@@ -366,12 +366,12 @@ class RunnerBase:
 
         # Correct for the number of bytes per pixel
         if self.bits_allocated == 1:
+            length *= self.bits_allocated // 8
+        else:
             # Determine the nearest whole number of bytes needed to contain
             #   1-bit pixel data. e.g. 10 x 10 1-bit pixels is 100 bits, which
             #   are packed into 12.5 -> 13 bytes
             length = length // 8 + (length % 8 > 0)
-        else:
-            length *= self.bits_allocated // 8
 
         # DICOM Standard, Part 4, Annex C.7.6.3.1.2 - native only
         if (
