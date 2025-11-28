@@ -1578,10 +1578,6 @@ class PersonName:
             The (alphabetic, ideographic, phonetic) components of the
             decoded person name. Any of the components may be absent.
         """
-        if self._components is None:
-            groups = self.original_string.split(b"=")
-            encodings = self.encodings or [default_encoding]
-            self._components = _decode_personname(groups, encodings)
 
         return self._components
 
