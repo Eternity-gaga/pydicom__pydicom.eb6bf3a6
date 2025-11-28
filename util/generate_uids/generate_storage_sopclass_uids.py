@@ -53,7 +53,6 @@ def update_uids(path: Path) -> None:
 
 def update_api_reference(path: Path) -> None:
     """Update the API reference with the Storage SOP Class UIDs"""
-    retained_lines = []
     with open(path) as f:
         for line in f:
             retained_lines.append(line)
