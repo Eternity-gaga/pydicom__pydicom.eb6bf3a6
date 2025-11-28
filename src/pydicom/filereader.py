@@ -942,7 +942,7 @@ def read_partial(
 
 def dcmread(
     fp: PathType | BinaryIO | ReadableBuffer,
-    defer_size: str | int | float | None = None,
+    defer_size: str | float | None = None,
     stop_before_pixels: bool = False,
     force: bool = False,
     specific_tags: TagListType | None = None,
