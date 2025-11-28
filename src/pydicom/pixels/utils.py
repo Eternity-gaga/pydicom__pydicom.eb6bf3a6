@@ -378,10 +378,6 @@ def compress(
     from pydicom.dataset import FileMetaDataset
     from pydicom.pixels import get_encoder
 
-    # Disallow overriding the dataset's image pixel module element values
-    for option in _IMAGE_PIXEL.values():
-        kwargs.pop(option, None)
-
     uid = UID(transfer_syntax_uid)
     encoder = get_encoder(uid)
     if not encoder.is_available:
