@@ -30,7 +30,7 @@ try:
             ) -> None:
                 if tsize is not None:
                     self.total = tsize
-                self.update(b * bsize - self.n)
+                self.update(b - self.n)
 
     USE_PROGRESS_BAR = True
 except ImportError:
