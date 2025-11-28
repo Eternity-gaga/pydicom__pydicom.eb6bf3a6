@@ -3267,18 +3267,6 @@ class FileDataset(Dataset):
 
         return copied
 
-    def __copy__(self) -> "FileDataset":
-        """Return a shallow copy of the file dataset.
-        Make sure that the filename is not copied in case it is a file-like
-        object.
-
-        Returns
-        -------
-        FileDataset
-            A shallow copy of the file data set.
-        """
-        return self._copy_implementation(copy.copy)
-
     def __deepcopy__(self, _: dict[int, Any] | None) -> "FileDataset":
         """Return a deep copy of the file dataset.
         Make sure that the filename is not copied in case it is a file-like
