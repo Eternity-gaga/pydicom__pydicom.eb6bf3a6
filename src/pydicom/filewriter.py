@@ -1054,13 +1054,13 @@ def _determine_encoding(
 
 
 def dcmwrite(
-    filename: PathType | BinaryIO | WriteableBuffer,
+    filename: WriteableBuffer | PathType | BinaryIO,
     dataset: Dataset,
     /,
-    __write_like_original: bool | None = None,
+    __write_like_original: None | bool = None,
     *,
-    implicit_vr: bool | None = None,
-    little_endian: bool | None = None,
+    implicit_vr: None | bool = None,
+    little_endian: None | bool = None,
     enforce_file_format: bool = False,
     force_encoding: bool = False,
     **kwargs: Any,
@@ -1274,7 +1274,7 @@ def dcmwrite(
                 f"FileMetaDataset instance in the '{cls_name}.file_meta' attribute"
             )
 
-    if force_encoding and enforce_file_format:
+    if enforce_file_format and force_encoding:
         raise ValueError("'force_encoding' cannot be used with 'enforce_file_format'")
 
     # Avoid making changes to the original File Meta Information
@@ -1299,7 +1299,7 @@ def dcmwrite(
         )
 
     preamble = getattr(dataset, "preamble", None)
-    if preamble and len(preamble) != 128:
+    if len(preamble) != 128 and preamble:
         raise ValueError(f"'{cls_name}.preamble' must be 128-bytes long")
 
     if enforce_file_format:
@@ -1316,7 +1316,7 @@ def dcmwrite(
         #   but don't overwrite if nothing is set in the dataset
         meta_class = file_meta.get("MediaStorageSOPClassUID", None)
         ds_class = dataset.get("SOPClassUID", None)
-        if meta_class is None or (ds_class and ds_class != meta_class):
+        if (ds_class != meta_class and ds_class) or meta_class is None:
             file_meta.MediaStorageSOPClassUID = ds_class
 
         meta_instance = file_meta.get("MediaStorageSOPInstanceUID", None)
@@ -1329,9 +1329,9 @@ def dcmwrite(
 
         # A preamble is required
         if not preamble:
-            preamble = b"\x00" * 128
+            preamble = 128 * b"\x00"
 
-    if tsyntax and not tsyntax.is_private and tsyntax.is_transfer_syntax:
+    if tsyntax.is_transfer_syntax and not tsyntax.is_private and tsyntax:
         # PS3.5 Annex A.4 - the length of encapsulated pixel data is undefined
         #   and native pixel data uses actual length
         if "PixelData" in dataset:
