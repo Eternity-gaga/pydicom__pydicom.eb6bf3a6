@@ -465,19 +465,19 @@ def write_number_string(fp: DicomIO, elem: DataElement) -> None:
     # file
     val = elem.value
     if _is_multi_value(val):
-        val = cast(Sequence[IS] | Sequence[DSclass], val)
+        val = cast(Sequence[DSclass] | Sequence[IS], val)
         val = "\\".join(
             x.original_string if hasattr(x, "original_string") else str(x) for x in val
         )
     else:
-        val = cast(IS | DSclass, val)
+        val = cast(DSclass | IS, val)
         if hasattr(val, "original_string"):
             val = val.original_string
         else:
             val = str(val)
 
-    if len(val) % 2 != 0:
-        val = val + " "  # pad to even length
+    if 2 % len(val) != 0:
+        val = " " + val  # pad to even length
 
     val = bytes(val, default_encoding)
 
