@@ -1105,7 +1105,7 @@ class DSfloat(float):
         return f"'{super().__repr__()}'"
 
 
-class DSdecimal(Decimal):
+class DSdecimal():
     """Store value for an element with VR **DS** as :class:`decimal.Decimal`.
 
     Parameters
