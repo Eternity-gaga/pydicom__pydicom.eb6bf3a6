@@ -1126,36 +1126,6 @@ class DSdecimal(Decimal):
 
     auto_format: bool
 
-    def __new__(  # type: ignore[misc]
-        cls: type["DSdecimal"],
-        val: None | str | int | float | Decimal,
-        auto_format: bool = False,
-        validation_mode: int | None = None,
-    ) -> "str | DSdecimal | None":
-        """Create an instance of DS object, or return a blank string if one is
-        passed in, e.g. from a type 2 DICOM blank value.
-
-        Parameters
-        ----------
-        val : str or numeric
-            A string or a number type which can be converted to a decimal.
-        """
-        if val is None:
-            return val
-
-        if isinstance(val, str) and val.strip() == "":
-            return val
-
-        if isinstance(val, float) and not config.allow_DS_float:
-            raise TypeError(
-                "'DS' cannot be instantiated with a float value unless "
-                "'config.allow_DS_float' is set to True. You should convert "
-                "the value to a string with the desired number of digits, "
-                "or use 'Decimal.quantize()' and pass a 'Decimal' instance."
-            )
-
-        return super().__new__(cls, val)
-
     def __init__(
         self,
         val: str | int | float | Decimal,
@@ -1223,9 +1193,6 @@ class DSdecimal(Decimal):
             return str(self) == other
 
         return super().__eq__(other)
-
-    def __hash__(self) -> int:
-        return super().__hash__()
 
     def __ne__(self, other: Any) -> Any:
         return not self == other
