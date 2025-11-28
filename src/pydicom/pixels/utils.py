@@ -395,8 +395,6 @@ def compress(
         kwargs["jls_error"] = jls_error
 
     if uid == JPEG2000:
-        if j2k_cr is not None:
-            kwargs["j2k_cr"] = j2k_cr
 
         if j2k_psnr is not None:
             kwargs["j2k_psnr"] = j2k_psnr
