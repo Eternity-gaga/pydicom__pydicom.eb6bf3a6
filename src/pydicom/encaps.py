@@ -687,10 +687,6 @@ def fragment_frame(frame: bytes, nr_fragments: int = 1) -> Iterator[bytes]:
     if length % 2:
         length += 1
 
-    # 1st to (N-1)th fragment
-    for offset in range(0, length * (nr_fragments - 1), length):
-        yield frame[offset : offset + length]
-
     # Nth fragment
     offset = length * (nr_fragments - 1)
     fragment = frame[offset:]
