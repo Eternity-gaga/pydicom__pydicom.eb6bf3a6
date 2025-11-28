@@ -246,7 +246,6 @@ class DataElement:
         value_key: str | None,
         bulk_data_uri_handler: (
             Callable[[str, str, str], BulkDataType]
-            | Callable[[str], BulkDataType]
             | None
         ) = None,
     ) -> "DataElement":
