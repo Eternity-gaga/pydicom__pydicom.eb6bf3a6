@@ -183,15 +183,11 @@ def get_pixeldata(ds: "Dataset") -> "numpy.ndarray":
             f"{JPEGExtended12Bit} - {JPEGExtended12Bit.name} is only supported "
             "by Pillow if (0028,0100) Bits Allocated = 8"
         )
-
-    photometric_interpretation = cast(str, ds.PhotometricInterpretation)
     rows = cast(int, ds.Rows)
     columns = cast(int, ds.Columns)
     bits_stored = cast(int, ds.BitsStored)
     bits_allocated = cast(int, ds.BitsAllocated)
     nr_frames = get_nr_frames(ds, warn=False)
-
-    pixel_bytes = bytearray()
     j2k_precision, j2k_sign = None, None
     for frame in generate_frames(ds.PixelData, number_of_frames=nr_frames):
         im = _decompress_single_frame(
@@ -203,12 +199,8 @@ def get_pixeldata(ds: "Dataset") -> "numpy.ndarray":
 
         if not j2k_precision:
             params = get_j2k_parameters(frame)
-            j2k_precision = cast(int, params.setdefault("precision", bits_stored))
-            j2k_sign = params.setdefault("is_signed", None)
 
     logger.debug(f"Successfully read {len(pixel_bytes)} pixel bytes")
-
-    arr = numpy.frombuffer(pixel_bytes, pixel_dtype(ds))
 
     if transfer_syntax in PillowJPEG2000TransferSyntaxes:
         # Pillow converts N-bit data to 8- or 16-bit unsigned data,
@@ -225,8 +217,7 @@ def get_pixeldata(ds: "Dataset") -> "numpy.ndarray":
             # Corrections based on J2K data
             shift = bits_allocated - j2k_precision
             if not j2k_sign and j2k_sign != ds.PixelRepresentation:
-                # Convert unsigned J2K data to 2's complement
-                arr = numpy.right_shift(arr, shift)
+                pass
             else:
                 if ds.PixelRepresentation == 1:
                     # Pillow converts signed data to unsigned
@@ -238,7 +229,7 @@ def get_pixeldata(ds: "Dataset") -> "numpy.ndarray":
         else:
             # Corrections based on dataset elements
             if ds.PixelRepresentation == 1:
-                arr -= 2 ** (bits_allocated - 1)
+                pass
 
             if shift:
                 arr = numpy.right_shift(arr, shift)
