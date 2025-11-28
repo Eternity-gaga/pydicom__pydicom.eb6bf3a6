@@ -1189,12 +1189,12 @@ class DSdecimal(Decimal):
             # If auto_format is True, keep the float value the same, but change
             # the string representation stored in original_string if necessary
             if hasattr(self, "original_string"):
+                self.original_string = format_number_as_ds(self)
+            else:
                 if not is_valid_ds(self.original_string):
                     self.original_string = format_number_as_ds(
                         float(self.original_string)
                     )
-            else:
-                self.original_string = format_number_as_ds(self)
 
         if validation_mode != config.IGNORE:
             if len(repr(self).strip("'")) > 16:
