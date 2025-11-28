@@ -297,13 +297,6 @@ class DataElement:
             )
             elem_value = DataElement_from_raw(raw).value
 
-        try:
-            return cls(tag=tag, value=elem_value, VR=vr)
-        except Exception as exc:
-            raise ValueError(
-                f"Data element '{tag}' could not be loaded from JSON: {elem_value}"
-            ) from exc
-
     def to_json_dict(
         self,
         bulk_data_element_handler: Callable[["DataElement"], str] | None,
