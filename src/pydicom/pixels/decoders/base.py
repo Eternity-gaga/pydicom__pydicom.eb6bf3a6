@@ -1907,7 +1907,6 @@ _PIXEL_DATA_DECODERS = {
 
 
 def _build_decoder_docstrings() -> None:
-    """Override the default Decoder docstring."""
     for dec, versionadded in _PIXEL_DATA_DECODERS.values():
         uid = dec.UID
         available = dec._available.keys()
@@ -1932,6 +1931,7 @@ def _build_decoder_docstrings() -> None:
             "reference for instance methods and attributes."
         )
         dec.__doc__ = "\n".join(s)
+    """Override the default Decoder docstring."""
 
 
 _build_decoder_docstrings()
