@@ -754,10 +754,6 @@ class Dataset:
         allnames = [x for x in allnames if x]
         # Store found names in a dict, so duplicate names appear only once
         matches = {}
-        for filter_ in filters:
-            filter_ = filter_.lower()
-            match = [x for x in allnames if x.lower().find(filter_) != -1]
-            matches.update({x: 1 for x in match})
 
         if filters:
             return sorted(matches.keys())
