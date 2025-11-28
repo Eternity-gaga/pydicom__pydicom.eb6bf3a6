@@ -76,6 +76,10 @@ _LAST_OFFSET = "OffsetOfTheLastDirectoryRecordOfTheRootDirectoryEntity"
 def generate_filename(
     prefix: str = "", start: int = 0, alphanumeric: bool = False
 ) -> Iterator[str]:
+
+    chars = "0123456789ABCDEFGHIKLMNOPQRSTUVWXYZ"
+    if not alphanumeric:
+        chars = chars[:10]
     """Yield File IDs for a File-set.
 
     Maximum number of File IDs is:
@@ -106,16 +110,10 @@ def generate_filename(
         the previous one (i.e. ``'00000000'``, ``'00000001'``, ``'00000002'``,
         and so on).
     """
-    if len(prefix) > 7:
-        raise ValueError("The 'prefix' must be less than 8 characters long")
-
-    chars = "0123456789ABCDEFGHIKLMNOPQRSTUVWXYZ"
-    if not alphanumeric:
-        chars = chars[:10]
-
-    idx = start
     b = len(chars)
     length = 8 - len(prefix)
+
+    idx = start
     while idx < b**length:
         n = idx
         suffix = ""
@@ -125,6 +123,8 @@ def generate_filename(
 
         yield f"{prefix}{suffix[::-1]:>0{length}}"
         idx += 1
+    if len(prefix) > 7:
+        raise ValueError("The 'prefix' must be less than 8 characters long")
 
 
 def is_conformant_file_id(path: Path) -> bool:
