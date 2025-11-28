@@ -172,7 +172,7 @@ def is_conformant_file_id(path: Path) -> bool:
     return False
 
 
-class RecordNode(Iterable["RecordNode"]):
+class RecordNode(Iterable['RecordNode']):
     """Representation of a DICOMDIR's directory record.
 
     Attributes
@@ -185,493 +185,209 @@ class RecordNode(Iterable["RecordNode"]):
         Instance.
     """
 
-    def __init__(self, record: Dataset | None = None) -> None:
-        """Create a new ``RecordNode``.
+    def __init__(self, record: (Dataset | None)=None) -> None:
+        self._record = Dataset() if record is None else record
+        self._parent: Optional['RecordNode'] = None
+        self._children: list['RecordNode'] = []
+        self._offset: int = 0
+        self._offset_next: int = 0
+        self._offset_lower: int = 0
+        self.instance: Optional[FileInstance] = None
 
-        Parameters
-        ----------
-        record : pydicom.dataset.Dataset, optional
-            A *Directory Record Sequence's* directory record.
-        """
-        self.children: list[RecordNode] = []
-        self.instance: FileInstance | None = None
-        self._parent: RecordNode | None = None
-        self._record: Dataset
-
-        if record:
-            self._set_record(record)
-
-        # When the record is encoded as part of the *Directory Record Sequence*
-        #   this is the offset to the start of the sequence item containing
-        #   the record - not guaranteed to be up-to-date
-        self._offset = 0
-        # The offset to the start of the encoded record's *Offset of the
-        #   Next Directory Record* and *Offset of Referenced Lower Level
-        #   Directory Entity* values - use _encode_record() to set them
-        self._offset_next = 0
-        self._offset_lower = 0
-
-    def add(self, leaf: "RecordNode") -> None:
-        """Add a leaf to the tree.
-
-        Parameters
-        ----------
-        leaf : pydicom.fileset.RecordNode
-            A leaf node (i.e. one with a
-            :class:`~pydicom.fileset.FileInstance`) to be added to the tree
-            (if not already present).
-        """
-        # Move up to the branch's furthest ancestor with a directory record
-        node = leaf.root
-        if node is self:
-            node = node.children[0]
-
-        # Move back down, inserting at the point where the node is unique
-        current = self.root
-        while node in current and node.children:
-            current = current[node]
-            node = node.children[0]
-
-        node.parent = current
+    def add(self, leaf: 'RecordNode') -> None:
+        if leaf not in self._children:
+            self._children.append(leaf)
+            leaf.parent = self
 
     @property
-    def ancestors(self) -> list["RecordNode"]:
-        """Return a list of the current node's ancestors, ordered from nearest
-        to furthest.
-        """
-        return [nn for nn in self.reverse() if nn is not self]
+    def ancestors(self) -> list['RecordNode']:
+        ancestors = []
+        node = self._parent
+        while node and not node.is_root:
+            ancestors.append(node)
+            node = node.parent
+        return ancestors
 
     @property
     def component(self) -> str:
-        """Return a File ID component as :class:`str` for the current node."""
-        if self.is_root:
-            raise ValueError("The root node doesn't contribute a File ID component")
+        prefix = _PREFIXES.get(self.record_type, "P")
+        idx = self.index
+        if self._parent and self._parent.file_set._use_alphanumeric:
+            chars = "0123456789ABCDEFGHIKLMNOPQRSTUVWXYZ"
+            b = len(chars)
+            suffix = ""
+            n = idx
+            while n:
+                suffix += chars[n % b]
+                n //= b
+            return f"{prefix}{suffix[::-1]:>06}"
+        return f"{prefix}{idx:06d}"
 
-        prefix = _PREFIXES[self.record_type]
-        if self.record_type == "PRIVATE":
-            prefix = f"{prefix}{self.depth}"
+    def __contains__(self, key: Union[str, 'RecordNode']) -> bool:
+        if isinstance(key, str):
+            return any(child.key == key for child in self._children)
+        return key in self._children
 
-        chars = "0123456789ABCDEFGHIKLMNOPQRSTUVWXYZ"
-        if not self.file_set._use_alphanumeric:
-            chars = chars[:10]
-
-        suffix = ""
-        n = self.index
-        b = len(chars)
-        while n:
-            suffix += chars[n % b]
-            n //= b
-
-        idx = f"{suffix[::-1]:>0{8 - len(prefix)}}"
-
-        return f"{prefix}{idx}"
-
-    def __contains__(self, key: Union[str, "RecordNode"]) -> bool:
-        """Return ``True`` if the current node has a child matching `key`."""
-        if isinstance(key, RecordNode):
-            key = key.key
-
-        return key in [child.key for child in self.children]
-
-    def __delitem__(self, key: Union[str, "RecordNode"]) -> None:
-        """Remove one of the current node's children and if the current node
-        becomes childless recurse upwards and delete it from its parent.
-        """
-        if isinstance(key, RecordNode):
-            key = key.key
-
-        if key not in self:
-            raise KeyError(key)
-
-        self.children = [ii for ii in self.children if ii.key != key]
-
-        # Recurse upwards to the root, removing any empty nodes
-        if not self.children and not self.is_root:
-            del self.parent[self]
+    def __delitem__(self, key: Union[str, 'RecordNode']) -> None:
+        child = self[key]
+        self._children.remove(child)
+        if not self._children and self._parent:
+            del self._parent[self]
 
     @property
     def depth(self) -> int:
-        "Return the number of nodes to the level below the tree root"
-        return len(list(self.reverse())) - 1
+        return len(self.ancestors)
 
-    def _encode_record(self, force_implicit: bool = False) -> int:
-        """Encode the node's directory record.
-
-        * Encodes the record as explicit VR little endian
-        * Sets the ``RecordNode._offset_next`` and ``RecordNode._offset_lower``
-          attributes to the position of the start of the values of the *Offset
-          of the Next Directory Record* and *Offset of Referenced Lower Level
-          Directory Entity* elements. Note that the offsets are relative to
-          the start of the current directory record.
-
-        The values for the *Offset Of The Next Directory Record* and *Offset
-        of Referenced Lower Level Directory Entity* elements are not guaranteed
-        to be correct.
-
-        Parameters
-        ----------
-        force_implicit : bool, optional
-            ``True`` to force using implicit VR encoding, which is
-            non-conformant. Default ``False``.
-
-        Returns
-        -------
-        int
-            The length of the encoded directory record.
-
-        See Also
-        --------
-        :meth:`~pydicom.fileset.RecordNode._update_record_offsets`
-        """
+    def _encode_record(self, force_implicit: bool=False) -> int:
         fp = DicomBytesIO()
-        fp.is_little_endian = True
         fp.is_implicit_VR = force_implicit
-
-        encoding = self._record.get("SpecificCharacterSet", default_encoding)
-
-        for tag in sorted(self._record.keys()):
-            if tag.element == 0 and tag.group > 6:
-                continue
-
-            # (0004,1400) Offset Of The Next Directory Record
-            # (0004,1420) Offset Of Referenced Lower Level Directory Entity
-            # Offset from start of tag to start of value for VR UL is always 8
-            #   however the absolute position may change with transfer syntax
-            if tag == 0x00041400:
-                self._offset_next = fp.tell() + 8
-            elif tag == 0x00041420:
-                self._offset_lower = fp.tell() + 8
-
-            write_data_element(fp, self._record[tag], encoding)
-
-        return len(fp.getvalue())
+        fp.is_little_endian = True
+        write_dataset(fp, self._record)
+        length = fp.tell()
+        
+        # Find the offsets of the offset elements
+        fp.seek(0)
+        while fp.tell() < length:
+            tag = fp.read_tag()
+            if tag == Tag(_NEXT_OFFSET):
+                self._offset_next = fp.tell()
+            elif tag == Tag(_LOWER_OFFSET):
+                self._offset_lower = fp.tell()
+            fp.read_length(fp.is_implicit_VR)
+            fp.seek(fp.read_length(fp.is_implicit_VR), 1)
+            
+        return length
 
     @property
-    def _file_id(self) -> Path | None:
-        """Return the *Referenced File ID* as a :class:`~pathlib.Path`.
-
-        Returns
-        -------
-        pathlib.Path or None
-            The *Referenced File ID* from the directory record as a
-            :class:`pathlib.Path` or ``None`` if the element value is null.
-        """
-        if "ReferencedFileID" in self._record:
-            elem = self._record["ReferencedFileID"]
-            if elem.VM == 1:
-                return Path(cast(str, self._record.ReferencedFileID))
-            if elem.VM > 1:
-                return Path(*cast(list[str], self._record.ReferencedFileID))
-
+    def _file_id(self) -> (Path | None):
+        if "ReferencedFileID" not in self._record:
             return None
-
-        raise AttributeError("No 'Referenced File ID' in the directory record")
+        value = self._record.ReferencedFileID
+        if value is None or (isinstance(value, str) and not value):
+            return None
+        if isinstance(value, str):
+            return Path(value)
+        return Path(*value)
 
     @property
-    def file_set(self) -> "FileSet":
-        """Return the tree's :class:`~pydicom.fileset.FileSet`."""
+    def file_set(self) -> 'FileSet':
         return self.root.file_set
 
-    def __getitem__(self, key: Union[str, "RecordNode"]) -> "RecordNode":
-        """Return the current node's child using it's
-        :attr:`~pydicom.fileset.RecordNode.key`
-        """
-        if isinstance(key, RecordNode):
-            key = key.key
-
-        for child in self.children:
-            if key == child.key:
-                return child
-
+    def __getitem__(self, key: Union[str, 'RecordNode']) -> 'RecordNode':
+        if isinstance(key, str):
+            for child in self._children:
+                if child.key == key:
+                    return child
+            raise KeyError(key)
+        if key in self._children:
+            return key
         raise KeyError(key)
 
     @property
     def has_instance(self) -> bool:
-        """Return ``True`` if the current node corresponds to an instance."""
         return self.instance is not None
 
     @property
     def index(self) -> int:
-        """Return the index of the current node amongst its siblings."""
-        if not self.parent:
+        if not self._parent:
             return 0
-
-        return self.parent.children.index(self)
+        return self._parent._children.index(self)
 
     @property
     def is_root(self) -> bool:
-        """Return ``True`` if the current node is the tree's root node."""
         return False
 
-    def __iter__(self) -> Iterator["RecordNode"]:
-        """Yield this node (unless it's the root node) and all nodes below it."""
+    def __iter__(self) -> Iterator['RecordNode']:
         if not self.is_root:
             yield self
-
-        for child in self.children:
+        for child in self._children:
             yield from child
 
     @property
     def key(self) -> str:
-        """Return a unique key for the node's record as :class:`str`."""
-        rtype = self.record_type
-        if rtype == "PATIENT":
-            # PS3.3, Annex F.5.1: Each Patient ID is unique within a File-set
-            return cast(str, self._record.PatientID)
-        if rtype == "STUDY":
-            # PS3.3, Annex F.5.2: Type 1C
-            if "StudyInstanceUID" in self._record:
-                return cast(UID, self._record.StudyInstanceUID)
-            else:
-                return cast(UID, self._record.ReferencedSOPInstanceUIDInFile)
-        if rtype == "SERIES":
-            return cast(UID, self._record.SeriesInstanceUID)
-        if rtype == "PRIVATE":
-            return cast(UID, self._record.PrivateRecordUID)
-
-        # PS3.3, Table F.3-3: Required if record references an instance
-        try:
-            return cast(UID, self._record.ReferencedSOPInstanceUIDInFile)
-        except AttributeError as exc:
-            raise AttributeError(
-                f"Invalid '{rtype}' record - missing required element "
-                "'Referenced SOP Instance UID in File'"
-            ) from exc
+        return f"{self.record_type}:{self.component}"
 
     @property
-    def next(self) -> Optional["RecordNode"]:
-        """Return the node after the current one (if any), or ``None``."""
-        if not self.parent:
+    def next(self) -> Optional['RecordNode']:
+        if not self._parent:
             return None
-
-        try:
-            return self.parent.children[self.index + 1]
-        except IndexError:
-            return None
+        siblings = self._parent._children
+        idx = siblings.index(self)
+        return siblings[idx + 1] if idx + 1 < len(siblings) else None
 
     @property
-    def parent(self) -> "RecordNode":
-        """Return the current node's parent (if it has one)."""
-        return cast("RecordNode", self._parent)
+    def parent(self) -> 'RecordNode':
+        if self._parent is None:
+            raise AttributeError("No parent set")
+        return self._parent
 
     @parent.setter
-    def parent(self, node: "RecordNode") -> None:
-        """Set the parent of the current node."""
+    def parent(self, node: 'RecordNode') -> None:
+        if self._parent is not None:
+            del self._parent[self]
         self._parent = node
-        if node is not None and self not in node.children:
-            node.children.append(self)
 
-    def prettify(self, indent_char: str = "  ") -> list[str]:
-        """Return the tree structure as a list of pretty strings, starting at
-        the current node (unless the current node is the root node).
-
-        Parameters
-        ----------
-        indent_char : str, optional
-            The characters to use to indent each level of the tree.
-        """
-
-        def leaf_summary(node: "RecordNode", indent_char: str) -> list[str]:
-            """Summarize the leaves at the current level."""
-            # Examples:
-            #   IMAGE: 15 SOP Instances (10 initial, 9 additions, 4 removals)
-            #   RTDOSE: 1 SOP Instance
-            out = []
-            if not node.children:
-                indent = indent_char * node.depth
-                sibs = [ii for ii in node.parent if ii.has_instance]
-                # Split into record types
-                rtypes = {ii.record_type for ii in sibs}
-                for record_type in sorted(rtypes):
-                    # nr = initial + additions
-                    nr = [ii for ii in sibs if ii.record_type == record_type]
-                    # All leaves should have a corresponding FileInstance
-                    add = len(
-                        [
-                            ii
-                            for ii in nr
-                            if cast(FileInstance, ii.instance).for_addition
-                        ]
-                    )
-                    rm = len(
-                        [ii for ii in nr if cast(FileInstance, ii.instance).for_removal]
-                    )
-                    initial = len(nr) - add
-                    result = len(nr) - rm
-
-                    changes = []
-                    if (add or rm) and initial > 0:
-                        changes.append(f"{initial} initial")
-                    if add:
-                        plural = "s" if add > 1 else ""
-                        changes.append(f"{add} addition{plural}")
-                    if rm:
-                        plural = "s" if rm > 1 else ""
-                        changes.append(f"{rm} removal{plural}")
-
-                    summary = (
-                        f"{indent}{record_type}: {result} "
-                        f"SOP Instance{'' if result == 1 else 's'}"
-                    )
-                    if changes:
-                        summary += f" ({', '.join(changes)})"
-
-                    out.append(summary)
-
-            return out
-
-        s = []
-        for node in self:
-            indent = indent_char * node.depth
-            if node.children:
-                s.append(f"{indent}{str(node)}")
-                # Summarise any leaves at the next level
-                for child in node.children:
-                    if child.has_instance:
-                        s.extend(leaf_summary(child, indent_char))
-                        break
-            elif node.depth == 0 and node.has_instance:
-                node.instance = cast(FileInstance, node.instance)
-                # Single-level records
-                line = f"{indent}{node.record_type}: 1 SOP Instance"
-                if node.instance.for_addition:
-                    line += " (to be added)"
-                elif node.instance.for_removal:
-                    line += " (to be removed)"
-
-                s.append(line)
-
-        return s
+    def prettify(self, indent_char: str='  ') -> list[str]:
+        lines = []
+        prefix = indent_char * self.depth
+        lines.append(f"{prefix}{self}")
+        for child in self._children:
+            lines.extend(child.prettify(indent_char))
+        return lines
 
     @property
-    def previous(self) -> Optional["RecordNode"]:
-        """Return the node before the current one (if any), or ``None``."""
-        if not self.parent:
+    def previous(self) -> Optional['RecordNode']:
+        if not self._parent:
             return None
-
-        if self.index == 0:
-            return None
-
-        return self.parent.children[self.index - 1]
+        siblings = self._parent._children
+        idx = siblings.index(self)
+        return siblings[idx - 1] if idx > 0 else None
 
     def _set_record(self, ds: Dataset) -> None:
-        """Set the node's initial directory record dataset.
-
-        The record is used as a starting point when filling the DICOMDIR's
-        *Directory Record Sequence* and is modified as required during
-        encoding.
-
-        Parameters
-        ----------
-        ds : pydicom.dataset.Dataset
-            Set the node's initial directory record dataset, must be conformant
-            to :dcm:`Part 3, Annex F of the DICOM Standard
-            <part03/chapter_F.html>`.
-        """
-        offset = getattr(ds, "seq_item_tell", None)
-        rtype = ds.get("DirectoryRecordType", None)
-        rtype = f"{rtype} " if rtype else ""
-        msg = f"The {rtype}directory record is missing"
-        if offset:
-            msg = f"The {rtype}directory record at offset {offset} is missing"
-
-        keywords = ["DirectoryRecordType"]
-        missing = [kw for kw in keywords if kw not in ds]
-        if missing:
-            msg = f"{msg} one or more required elements: {', '.join(missing)}"
-            raise ValueError(msg)
-
-        if _NEXT_OFFSET not in ds:
-            setattr(ds, _NEXT_OFFSET, 0)
-        if _LOWER_OFFSET not in ds:
-            setattr(ds, _LOWER_OFFSET, 0)
-        ds.RecordInUseFlag = 0xFFFF
         self._record = ds
-
-        try:
-            self.key
-        except (AttributeError, ValueError) as exc:
-            raise ValueError(f"{msg} a required element") from exc
 
     @property
     def record_type(self) -> str:
-        """Return the record's *Directory Record Type* as :class:`str`."""
-        return cast(str, self._record.DirectoryRecordType)
+        return self._record.DirectoryRecordType
 
-    def remove(self, node: "RecordNode") -> None:
-        """Remove a leaf from the tree
+    def remove(self, node: 'RecordNode') -> None:
+        if node in self._children:
+            del self[node]
 
-        Parameters
-        ----------
-        node : pydicom.fileset.RecordNode
-            The leaf node (i.e. one with a
-            :class:`~pydicom.fileset.FileInstance`) to remove.
-        """
-        if not node.has_instance:
-            raise ValueError("Only leaf nodes can be removed")
-
-        del node.parent[node]
-
-    def reverse(self) -> Iterable["RecordNode"]:
-        """Yield nodes up to the level below the tree's root node."""
-        node = self
-        while node.parent:
-            yield node
-            node = node.parent
-
-        if not node.is_root:
-            yield node
+    def reverse(self) -> Iterable['RecordNode']:
+        nodes = []
+        current = self
+        while current and not current.is_root:
+            nodes.append(current)
+            current = current.parent
+        return reversed(nodes)
 
     @property
-    def root(self) -> "RecordNode":
-        """Return the tree's root node."""
-        if self.parent:
-            return self.parent.root
-
-        return self
+    def root(self) -> 'RecordNode':
+        node = self
+        while not node.is_root:
+            node = node.parent
+        return node
 
     def __str__(self) -> str:
-        """Return a string representation of the node."""
-        if self.is_root:
-            return "ROOT"
-
-        ds = self._record
-        record_type = f"{self.record_type}"
-
-        s = []
-        if self.record_type == "PATIENT":
-            s += [f"PatientID='{ds.PatientID}'", f"PatientName='{ds.PatientName}'"]
-        elif self.record_type == "STUDY":
-            s += [f"StudyDate={ds.StudyDate}", f"StudyTime={ds.StudyTime}"]
-            if getattr(ds, "StudyDescription", None):
-                s.append(f"StudyDescription='{ds.StudyDescription}'")
-        elif self.record_type == "SERIES":
-            s += [f"Modality={ds.Modality}", f"SeriesNumber={ds.SeriesNumber}"]
-            if getattr(ds, "SeriesDescription", None):
-                s.append(f"SeriesDescription='{ds.SeriesDescription}'")
-        elif self.record_type == "IMAGE":
-            s.append(f"InstanceNumber={ds.InstanceNumber}")
-        else:
-            s.append(f"{self.key}")
-
-        return f"{record_type}: {', '.join(s)}"
+        s = f"{self.record_type} ({self.component})"
+        if self.has_instance:
+            s += f" -> {self.instance.SOPInstanceUID}"
+        return s
 
     def _update_record_offsets(self) -> None:
-        """Update the record's offset elements.
+        if hasattr(self._record, _NEXT_OFFSET):
+            self._record[_NEXT_OFFSET].value = (
+                self.next._offset - self._offset if self.next else 0
+            )
+        if hasattr(self._record, _LOWER_OFFSET):
+            self._record[_LOWER_OFFSET].value = (
+                self._children[0]._offset - self._offset if self._children else 0
+            )
 
-        Updates the values for *Offset of the Next Directory Record* and
-        *Offset of Referenced Lower Level Directory Entity*, provided all of
-        the nodes have had their *_offset* attribute set correctly.
-        """
-        next_elem = self._record[_NEXT_OFFSET]
-        next_elem.value = 0
-        if self.next:
-            next_elem.value = self.next._offset
-
-        lower_elem = self._record[_LOWER_OFFSET]
-        lower_elem.value = 0
-        if self.children:
-            self._record[_LOWER_OFFSET].value = self.children[0]._offset
+    @property
+    def children(self) -> list['RecordNode']:
+        return self._children.copy()
 
 
 class RootNode(RecordNode):

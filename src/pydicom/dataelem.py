@@ -438,21 +438,12 @@ class DataElement:
         return self._value
 
     @value.setter
-    def value(self, val: Any) -> None:
+    def value(self, val: Any) ->None:
         """Convert (if necessary) and set the value of the element."""
-        # Check if is multiple values separated by backslash
-        #   If so, turn them into a list of separate values
-        # Exclude splitting values with backslash characters based on:
-        # * Which str-like VRs can have backslashes in Part 5, Section 6.2
-        # * All byte-like VRs
-        # * Ambiguous VRs that may be byte-like
-        if self.VR not in ALLOW_BACKSLASH:
-            if isinstance(val, str):
-                val = val.split("\\") if "\\" in val else val
-            elif isinstance(val, bytes):
-                val = val.split(b"\\") if b"\\" in val else val
-
-        self._value = self._convert_value(val)
+        if val is None or val == "":
+            self._value = self.empty_value
+        else:
+            self._value = self._convert_value(val)
 
     @property
     def VM(self) -> int:
