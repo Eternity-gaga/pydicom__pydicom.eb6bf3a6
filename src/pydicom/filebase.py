@@ -240,14 +240,16 @@ class DicomIO:
         """Return the current stream position of the buffer"""
         raise NotImplementedError()  # pragma: no cover
 
-    def write(self, b: bytes | bytearray | memoryview, /) -> int:
+    def write(self, b: (bytes | bytearray | memoryview), /) -> int:
         """Write the bytes-like object `b` to the buffer and return the number
         of bytes written.
         """
-        raise TypeError(
-            f"'{type(self).__name__}' cannot be used with "
-            f"'{type(self._buffer).__name__}': object has no write() method"
-        )
+        if not hasattr(self._buffer, 'write'):
+            raise TypeError(
+                f"'{type(self).__name__}' cannot be used with "
+                f"'{type(self._buffer).__name__}': object has no write() method"
+            )
+        return self._buffer.write(b)
 
     def write_tag(self, tag: int) -> None:
         """Write a DICOM tag to the buffer."""
