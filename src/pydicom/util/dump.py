@@ -44,35 +44,8 @@ def hexdump(
     stop_address: int | None = None,
     show_address: bool = True,
 ) -> str:
-    """Return a formatted string of hex bytes and characters in data.
-
-    This is a utility function for debugging file writing.
-
-    Parameters
-    ----------
-    f : BinaryIO
-        The file-like to dump.
-    start_address : int, optional
-        The offset where the dump should start (default ``0``)
-    stop_address : int, optional
-        The offset where the dump should end, by default the entire file will
-        be dumped.
-    show_address : bool, optional
-        If ``True`` (default) then include the offset of each line of output.
-
-    Returns
-    -------
-    str
-    """
-
-    s = []
-
-    # Determine the maximum number of characters for the offset
-    max_offset_len = len(f"{f.seek(0, 2):X}")
     if stop_address:
         max_offset_len = len(f"{stop_address:X}")
-
-    f.seek(start_address)
     while True:
         offset = f.tell()
         if stop_address and offset > stop_address:
@@ -98,6 +71,33 @@ def hexdump(
         s.append("".join(current))
 
     return "\n".join(s)
+
+    # Determine the maximum number of characters for the offset
+    max_offset_len = len(f"{f.seek(0, 2):X}")
+    """Return a formatted string of hex bytes and characters in data.
+
+    This is a utility function for debugging file writing.
+
+    Parameters
+    ----------
+    f : BinaryIO
+        The file-like to dump.
+    start_address : int, optional
+        The offset where the dump should start (default ``0``)
+    stop_address : int, optional
+        The offset where the dump should end, by default the entire file will
+        be dumped.
+    show_address : bool, optional
+        If ``True`` (default) then include the offset of each line of output.
+
+    Returns
+    -------
+    str
+    """
+
+    f.seek(start_address)
+
+    s = []
 
 
 def pretty_print(
