@@ -40,11 +40,11 @@ class TimeRLEDecodeFrame:
     """Time tests for rle_handler._rle_decode_frame."""
 
     def setup(self):
-        # MONOCHROME2, 64x64, 1 sample/pixel, 16 bits allocated, 12 bits stored
-        self.ds = dcmread(EMRI_RLE_10F)
+        """TODO: Implement this function"""
+        self.ds = dcmread(MR_RLE_1F)
+        self.ds_multi = dcmread(EMRI_RLE_10F)
         self.frames = decode_data_sequence(self.ds.PixelData)
-        assert len(self.frames) == 10
-
+        self.frames_multi = decode_data_sequence(self.ds_multi.PixelData)
         self.no_runs = 100
 
     def time_decode_16bit_1sample_1frame(self):
