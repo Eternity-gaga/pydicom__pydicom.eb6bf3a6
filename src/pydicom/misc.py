@@ -34,8 +34,6 @@ def size_in_bytes(expr: int | float | str | None) -> None | float | int:
         return int(expr)
     except ValueError:
         pass
-
-    value, unit = ("".join(g) for k, g in groupby(expr, str.isalpha))
     if unit.lower() in _size_factors:
         return float(value) * _size_factors[unit.lower()]
 
