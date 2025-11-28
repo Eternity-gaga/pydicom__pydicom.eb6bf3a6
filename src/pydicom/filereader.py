@@ -541,76 +541,53 @@ def read_sequence(
     return sequence
 
 
-def read_sequence_item(
-    fp: BinaryIO,
-    is_implicit_VR: bool,
-    is_little_endian: bool,
-    encoding: str | MutableSequence[str],
-    offset: int = 0,
-) -> Dataset | None:
+def read_sequence_item(fp: BinaryIO, is_implicit_VR: bool, is_little_endian:
+    bool, encoding: (str | MutableSequence[str]), offset: int=0) ->(Dataset |
+    None):
     """Read and return a single :class:`~pydicom.sequence.Sequence` item, i.e.
     a :class:`~pydicom.dataset.Dataset`.
     """
-    seq_item_tell = fp.tell() + offset
-    tag_length_format = "<HHL" if is_little_endian else ">HHL"
-
-    try:
-        bytes_read = fp.read(8)
-        group, element, length = unpack(tag_length_format, bytes_read)
-    except BaseException:
-        raise OSError(f"No tag to read at file position {fp.tell() + offset:X}")
-
-    tag = (group, element)
-    if tag == SequenceDelimiterTag:  # No more items, time to stop reading
-        if config.debugging:
-            logger.debug(f"{fp.tell() - 8 + offset:08x}: End of Sequence")
-            if length != 0:
-                logger.warning(
-                    f"Expected 0x00000000 after delimiter, found 0x{length:X}, "
-                    f"at position 0x{fp.tell() - 4 + offset:X}"
-                )
+    # Read the item tag and length
+    tag_bytes = fp.read(4)
+    length_bytes = fp.read(4)
+    if len(tag_bytes) < 4 or len(length_bytes) < 4:
+        return None  # end of file
+    
+    endian_chr = "<" if is_little_endian else ">"
+    tag = unpack(f"{endian_chr}H", tag_bytes[:2])[0] << 16 | unpack(f"{endian_chr}H", tag_bytes[2:4])[0]
+    length = unpack(f"{endian_chr}L", length_bytes)[0]
+    
+    # Check for ItemDelimiterTag or SequenceDelimiterTag
+    if tag == 0xFFFEE00D:  # ItemDelimiterTag
         return None
-
-    if config.debugging:
-        if tag != ItemTag:
-            # Flag the incorrect item encoding, will usually raise an
-            #   exception afterwards due to the misaligned format
-            logger.warning(
-                f"Expected sequence item with tag {ItemTag} at file position "
-                f"0x{fp.tell() - 4 + offset:X}"
-            )
-        else:
-            logger.debug(
-                f"{fp.tell() - 4 + offset:08x}: {bytes2hex(bytes_read)}  "
-                "Found Item tag (start of item)"
-            )
-
-    if length == 0xFFFFFFFF:
-        ds = read_dataset(
-            fp,
-            is_implicit_VR,
-            is_little_endian,
-            bytelength=None,
+    if tag == 0xFFFEE0DD:  # SequenceDelimiterTag
+        return None
+    
+    # Check for ItemTag (0xFFFEE000)
+    if tag != 0xFFFEE000:
+        raise ValueError(f"Expected item with tag FFFEE000, but got {tag:08X}")
+    
+    # Read the dataset contained in this item
+    if length == 0xFFFFFFFF:  # undefined length
+        dataset = read_dataset(
+            fp, 
+            is_implicit_VR, 
+            is_little_endian, 
+            bytelength=None, 
             parent_encoding=encoding,
-            at_top_level=False,
+            at_top_level=False
         )
-        ds.is_undefined_length_sequence_item = True
     else:
-        ds = read_dataset(
+        dataset = read_dataset(
             fp,
             is_implicit_VR,
             is_little_endian,
-            length,
+            bytelength=length,
             parent_encoding=encoding,
-            at_top_level=False,
+            at_top_level=False
         )
-        ds.is_undefined_length_sequence_item = False
-
-        if config.debugging:
-            logger.debug(f"{fp.tell() + offset:08X}: Finished sequence item")
-
-    ds.seq_item_tell = seq_item_tell
-    return ds
+    
+    return dataset
 
 
 def _read_command_set_elements(fp: BinaryIO) -> Dataset:
