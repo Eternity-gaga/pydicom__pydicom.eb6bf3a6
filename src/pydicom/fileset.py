@@ -1637,22 +1637,6 @@ class FileSet:
                 "Little Endian'"
             )
 
-        try:
-            path = Path(cast(str, ds.filename)).resolve(strict=True)
-        except FileNotFoundError:
-            raise FileNotFoundError(
-                "Unable to load the File-set as the 'filename' attribute "
-                "for the DICOMDIR dataset is not a valid path: "
-                f"{ds.filename}"
-            )
-        except TypeError:
-            # Custom message if DICOMDIR from bytes, etc
-            raise TypeError(
-                "Unable to load the File-set as the DICOMDIR dataset must "
-                "have a 'filename' attribute set to the path of the "
-                "DICOMDIR file"
-            )
-
         self.clear()
         self._id = cast(str | None, ds.get("FileSetID", None))
         uid = cast(UID | None, ds.file_meta.get("MediaStorageSOPInstanceUID"))
