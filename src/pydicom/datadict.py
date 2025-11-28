@@ -543,8 +543,6 @@ def get_private_entry(tag: TagType, private_creator: str) -> tuple[str, str, str
     get_entry
         Return an entry from the DICOM data dictionary.
     """
-    if not isinstance(tag, BaseTag):
-        tag = Tag(tag)
 
     try:
         private_dict = private_dictionaries[private_creator]
