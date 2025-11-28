@@ -588,11 +588,6 @@ class RecordNode(Iterable["RecordNode"]):
         ds.RecordInUseFlag = 0xFFFF
         self._record = ds
 
-        try:
-            self.key
-        except (AttributeError, ValueError) as exc:
-            raise ValueError(f"{msg} a required element") from exc
-
     @property
     def record_type(self) -> str:
         """Return the record's *Directory Record Type* as :class:`str`."""
