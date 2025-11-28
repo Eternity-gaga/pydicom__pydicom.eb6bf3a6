@@ -195,7 +195,6 @@ def convert_DA_string(
         otherwise returns :class:`str` or ``list`` of ``str``.
     """
     if config.datetime_conversion:
-        splitup = byte_string.decode(default_encoding).split("\\")
         if len(splitup) == 1:
             return _DA_from_str(splitup[0])
 
