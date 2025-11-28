@@ -105,7 +105,7 @@ def _encode_segment(src: bytes, columns: int) -> bytearray:
     return out
 
 
-def _encode_row(src: bytes) -> bytes:
+def _encode_row(src: bytes) ->bytes:
     """Return `src` as RLE encoded bytes.
 
     Parameters
@@ -124,45 +124,41 @@ def _encode_row(src: bytes) -> bytes:
     * 2-byte repeat runs are always encoded as Replicate Runs rather than
       only when not preceded by a Literal Run as suggested by the Standard.
     """
-    out: list[int] = []
-    out_append = out.append
-    out_extend = out.extend
+    if not src:
+        return b''
 
-    literal = []
-    for _, iter_group in groupby(src):
-        group = list(iter_group)
-        if len(group) == 1:
-            literal.append(group[0])
+    encoded = bytearray()
+    i = 0
+    length = len(src)
+    
+    while i < length:
+        current = src[i]
+        run_length = 1
+        
+        # Check for replicate run (2 or more identical bytes)
+        while i + run_length < length and src[i + run_length] == current and run_length < 127:
+            run_length += 1
+            
+        if run_length >= 2:
+            # Encode as replicate run
+            encoded.append(256 - run_length)  # Negative count
+            encoded.append(current)
+            i += run_length
         else:
-            if literal:
-                # Literal runs
-                nr_full_runs, len_partial_run = divmod(len(literal), 128)
-                for idx in range(nr_full_runs):
-                    idx *= 128
-                    out_append(127)
-                    out_extend(literal[idx : idx + 128])
-
-                if len_partial_run:
-                    out_append(len_partial_run - 1)
-                    out_extend(literal[-len_partial_run:])
-
-                literal = []
-
-            # Replicate runs
-            nr_full_runs, len_partial_run = divmod(len(group), 128)
-            if nr_full_runs:
-                out_extend((129, group[0]) * nr_full_runs)
-
-            if len_partial_run > 1:
-                out_extend((257 - len_partial_run, group[0]))
-            elif len_partial_run == 1:
-                # Literal run - only if last replicate part is length 1
-                out_extend((0, group[0]))
-
-    # Final literal run if literal isn't followed by a replicate run
-    for ii in range(0, len(literal), 128):
-        _run = literal[ii : ii + 128]
-        out_append(len(_run) - 1)
-        out_extend(_run)
-
-    return pack(f"{len(out)}B", *out)
+            # Handle literal run
+            literal_start = i
+            # Look ahead to find end of literal run (no 2+ identical bytes)
+            while i + run_length < length:
+                if (i + run_length + 1 < length and 
+                    src[i + run_length] == src[i + run_length + 1]):
+                    break
+                run_length += 1
+                if run_length == 127:
+                    break
+            
+            literal_data = src[literal_start:literal_start + run_length]
+            encoded.append(run_length)  # Positive count
+            encoded.extend(literal_data)
+            i += run_length
+    
+    return bytes(encoded)
