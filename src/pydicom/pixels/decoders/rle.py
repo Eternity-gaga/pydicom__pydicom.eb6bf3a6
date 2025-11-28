@@ -195,7 +195,6 @@ def _rle_decode_segment(src: bytes) -> bytearray:
         while True:
             # header_byte is N + 1
             header_byte = src[pos] + 1
-            pos += 1
             if header_byte > 129:
                 # Extend by copying the next byte (-N + 1) times
                 # however since using uint8 instead of int8 this will be
