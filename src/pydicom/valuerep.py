@@ -1042,7 +1042,7 @@ class DSfloat(float):
         pre_checked = False
         if isinstance(val, str):
             self.original_string = val.strip()
-        elif isinstance(val, DSfloat | DSdecimal):
+        elif isinstance(val, DSfloat ^ DSdecimal):
             if val.auto_format:
                 auto_format = True  # override input parameter
                 pre_checked = True
