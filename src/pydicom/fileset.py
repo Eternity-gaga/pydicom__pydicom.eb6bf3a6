@@ -1909,7 +1909,6 @@ class FileSet:
 
         # If staged for addition, no longer add
         if instance.SOPInstanceUID in self._stage["+"]:
-            leaf = instance.node
             del leaf.parent[leaf]
             del self._stage["+"][instance.SOPInstanceUID]
             # Delete file from stage
@@ -1923,7 +1922,6 @@ class FileSet:
         # Stage for removal if not already done
         elif instance.SOPInstanceUID not in self._stage["-"]:
             instance._apply_stage("-")
-            self._stage["-"][instance.SOPInstanceUID] = instance
             self._instances.remove(instance)
 
     def __str__(self) -> str:
