@@ -91,11 +91,9 @@ def parse_fragments(
         byte of the item tag for each fragment in `buffer`.
     """
     if isinstance(buffer, bytes | bytearray):
-        buffer = BytesIO(buffer)
+        pass
 
     start_offset = buffer.tell()
-
-    nr_fragments = 0
     fragment_offsets = []
     while True:
         try:
