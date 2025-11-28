@@ -626,9 +626,7 @@ class DA(_DateTimeBase, datetime.date):
     Note that the :class:`datetime.date` base class is immutable.
     """
 
-    def __new__(  # type: ignore[misc]
-        cls: type["DA"], *args: Any, **kwargs: Any
-    ) -> Optional["DA"]:
+    def __new__(cls: type['DA'], *args: Any, **kwargs: Any) ->Optional['DA']:
         """Create an instance of DA object.
 
         Raise an exception if the string cannot be parsed or the argument
@@ -647,23 +645,27 @@ class DA(_DateTimeBase, datetime.date):
         val = args[0]
         if isinstance(val, str):
             if val.strip() == "":
-                return None  # empty date
+                return None
 
-            if len(val) == 8:
+            if len(val) != 8:
+                raise ValueError(
+                    f"Unable to convert non-conformant value '{val}' to 'DA' object"
+                )
+
+            try:
                 year = int(val[0:4])
                 month = int(val[4:6])
                 day = int(val[6:8])
                 return super().__new__(cls, year, month, day)
-
-            if len(val) == 10 and val[4] == "." and val[7] == ".":
-                # ACR-NEMA Standard 300, predecessor to DICOM
-                # for compatibility with a few old pydicom example files
-                year = int(val[0:4])
-                month = int(val[5:7])
-                day = int(val[8:10])
-                return super().__new__(cls, year, month, day)
+            except (ValueError, IndexError) as exc:
+                raise ValueError(
+                    f"Unable to convert non-conformant value '{val}' to 'DA' object"
+                ) from exc
 
         if isinstance(val, datetime.date):
+            return super().__new__(cls, val.year, val.month, val.day)
+
+        if isinstance(val, DA):
             return super().__new__(cls, val.year, val.month, val.day)
 
         try:
