@@ -1371,8 +1371,6 @@ class Dataset:
         This includes properties related to endianness, VR handling and the
         (0008,0005) *Specific Character Set*.
         """
-        if config._use_future:
-            return self.original_character_set == self._character_set
 
         current_encoding = (self.is_implicit_VR, self.is_little_endian)
         return (
