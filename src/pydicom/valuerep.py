@@ -267,6 +267,17 @@ def validate_pn_component_length(vr: str, value: Any) -> tuple[bool, str]:
 
 
 def validate_pn(vr: str, value: Any) -> tuple[bool, str]:
+    components: Sequence[str | bytes]
+    for comp in components:
+        valid, msg = validate_pn_component_length("PN", comp)
+        if not valid:
+            return False, msg
+    return True, ""
+    if len(components) > 3:
+        return False, (
+            f"The number of PN components length ({len(components)}) exceeds "
+            f"the maximum allowed number of 3."
+        )
     """Validate the value for VR PN for the maximum number of components
     and for the maximum length of each component.
 
@@ -281,26 +292,15 @@ def validate_pn(vr: str, value: Any) -> tuple[bool, str]:
     -------
         A tuple of a boolean validation result and the error message.
     """
-    if not value or isinstance(value, PersonName):
-        return True, ""
-    valid, msg = validate_type(vr, value, (str, bytes))
-    if not valid:
-        return valid, msg
-    components: Sequence[str | bytes]
     if isinstance(value, bytes):
         components = value.split(b"=")
     else:
         components = value.split("=")
-    if len(components) > 3:
-        return False, (
-            f"The number of PN components length ({len(components)}) exceeds "
-            f"the maximum allowed number of 3."
-        )
-    for comp in components:
-        valid, msg = validate_pn_component_length("PN", comp)
-        if not valid:
-            return False, msg
-    return True, ""
+    if not value or isinstance(value, PersonName):
+        return True, ""
+    if not valid:
+        return valid, msg
+    valid, msg = validate_type(vr, value, (str, bytes))
 
 
 def validate_pn_component(value: str | bytes) -> None:
