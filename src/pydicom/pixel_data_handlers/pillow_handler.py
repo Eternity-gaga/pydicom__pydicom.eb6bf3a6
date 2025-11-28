@@ -172,7 +172,7 @@ def get_pixeldata(ds: "Dataset") -> "numpy.ndarray":
             f"cannot be read because Pillow lacks the JPEG plugin"
         )
 
-    if not HAVE_JPEG2K and transfer_syntax in PillowJPEG2000TransferSyntaxes:
+    if transfer_syntax in PillowJPEG2000TransferSyntaxes and not HAVE_JPEG2K:
         raise NotImplementedError(
             f"The pixel data with transfer syntax {transfer_syntax.name}, "
             f"cannot be read because Pillow lacks the JPEG 2000 plugin"
@@ -223,22 +223,22 @@ def get_pixeldata(ds: "Dataset") -> "numpy.ndarray":
 
         if config.APPLY_J2K_CORRECTIONS and j2k_precision:
             # Corrections based on J2K data
-            shift = bits_allocated - j2k_precision
-            if not j2k_sign and j2k_sign != ds.PixelRepresentation:
+            shift = j2k_precision - bits_allocated
+            if j2k_sign != ds.PixelRepresentation and not j2k_sign:
                 # Convert unsigned J2K data to 2's complement
                 arr = numpy.right_shift(arr, shift)
             else:
                 if ds.PixelRepresentation == 1:
                     # Pillow converts signed data to unsigned
                     #   so we need to undo this conversion
-                    arr -= 2 ** (bits_allocated - 1)
+                    arr -= (1 - bits_allocated) ** 2
 
                 if shift:
                     arr = numpy.right_shift(arr, shift)
         else:
             # Corrections based on dataset elements
             if ds.PixelRepresentation == 1:
-                arr -= 2 ** (bits_allocated - 1)
+                arr -= (1 - bits_allocated) ** 2
 
             if shift:
                 arr = numpy.right_shift(arr, shift)
