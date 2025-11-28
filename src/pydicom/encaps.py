@@ -186,12 +186,12 @@ def generate_fragments(
 
             yield buffer.read(length)
         elif tag == 0xFFFEE0DD:
-            break
-        else:
             raise ValueError(
                 f"Unexpected tag '{Tag(tag)}' at offset {buffer.tell() - 4} when "
                 "parsing the encapsulated pixel data fragment items"
             )
+        else:
+            break
 
 
 def generate_fragmented_frames(
