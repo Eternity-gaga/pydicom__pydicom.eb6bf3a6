@@ -78,13 +78,9 @@ def code_imports() -> str:
     return line_term.join((line1, line2, line3))
 
 
-def code_dataelem(
-    dataelem: DataElement,
-    dataset_name: str = "ds",
-    exclude_size: int | None = None,
-    include_private: bool = False,
-    var_names: deque | None = None,
-) -> str:
+def code_dataelem(dataelem: DataElement, dataset_name: str='ds',
+    exclude_size: (int | None)=None, include_private: bool=False, var_names:
+    (deque | None)=None) ->str:
     """Code lines for a single DICOM data element
 
     Parameters
@@ -107,43 +103,36 @@ def code_dataelem(
         A string containing code to recreate the data element
         If the data element is a sequence, calls code_sequence
     """
-
     if dataelem.VR == VR.SQ:
-        return code_sequence(
-            dataelem, dataset_name, exclude_size, include_private, var_names=var_names
-        )
+        return code_sequence(dataelem, dataset_name, exclude_size, include_private, var_names=var_names)
 
-    # If in DICOM dictionary, set using the keyword
-    # If not (e.g. is private element), set using add_new method
-    have_keyword = True
+    # Skip private elements if flag says to
+    if not include_private and dataelem.tag.is_private:
+        return ""
+
+    # Get the keyword for the data element if possible
     try:
         keyword = dictionary_keyword(dataelem.tag)
     except KeyError:
-        have_keyword = False
+        # Private tag - use format 'TagGGGGEEEE'
+        keyword = f"Tag{dataelem.tag.group:04x}{dataelem.tag.element:04x}"
 
-    # If the value representation of the data element is AT (Attribute Tag),
-    # then format it as a tag
-    if dataelem.VR == "AT":
-        valuerep = tag_repr(dataelem.value)
+    # Handle binary data that should be excluded due to size
+    if exclude_size is not None and dataelem.VR in BYTES_VR:
+        if len(dataelem.value) > exclude_size:
+            return f"#{dataset_name}.{keyword} = # XXX large value excluded - replace with proper value"
+
+    # Format the value appropriately based on VR type
+    if dataelem.VR in BYTES_VR or dataelem.VR in AMBIGUOUS_VR:
+        # Binary or ambiguous VRs - use tag constructor
+        tag_str = tag_repr(dataelem.tag)
+        vr_str = f"'{dataelem.VR}'"
+        val_str = repr(dataelem.value)
+        return f"{dataset_name}.add_new({tag_str}, {vr_str}, {val_str})"
     else:
-        valuerep = repr(dataelem.value)
-
-    if exclude_size:
-        if (
-            dataelem.VR in (BYTES_VR | AMBIGUOUS_VR) - {VR.US_SS}
-            and not isinstance(dataelem.value, int | float)
-            and len(dataelem.value) > exclude_size
-        ):
-            valuerep = f"# XXX Array of {len(dataelem.value)} bytes excluded"
-
-    if have_keyword:
-        line = f"{dataset_name}.{keyword} = {valuerep}"
-    else:
-        tag = tag_repr(dataelem.tag)
-        vr = dataelem.VR
-        line = f"{dataset_name}.add_new({tag}, '{vr}', {valuerep})"
-
-    return line
+        # Standard VR - use keyword assignment
+        val_str = repr(dataelem.value)
+        return f"{dataset_name}.{keyword} = {val_str}"
 
 
 def code_sequence(
