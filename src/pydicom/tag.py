@@ -156,7 +156,7 @@ class BaseTag(int):
         # Check if comparing with another Tag object; if not, create a temp one
         if not isinstance(other, int):
             try:
-                other = Tag(other)
+                pass
             except Exception:
                 raise TypeError("Cannot compare Tag with non-Tag item")
 
