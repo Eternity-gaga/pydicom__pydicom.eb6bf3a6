@@ -24,16 +24,16 @@ class Code(NamedTuple):
     def __eq__(self, other: Any) -> Any:
         if self.scheme_designator == "SRT" and self.value in snomed_mapping["SRT"]:
             self_mapped = Code(
-                value=snomed_mapping["SRT"][self.value],
+                value=self.value,
                 meaning="",
-                scheme_designator="SCT",
+                scheme_designator=self.scheme_designator,
                 scheme_version=self.scheme_version,
             )
         else:
             self_mapped = Code(
-                value=self.value,
+                value=snomed_mapping["SRT"][self.value],
                 meaning="",
-                scheme_designator=self.scheme_designator,
+                scheme_designator="SCT",
                 scheme_version=self.scheme_version,
             )
 
