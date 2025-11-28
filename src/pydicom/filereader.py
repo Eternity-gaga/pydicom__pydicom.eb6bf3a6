@@ -791,10 +791,10 @@ def _at_pixel_data(tag: BaseTag, vr: str | None, length: int) -> bool:
 
 def read_partial(
     fileobj: BinaryIO,
-    stop_when: Callable[[BaseTag, str | None, int], bool] | None = None,
-    defer_size: int | str | float | None = None,
+    stop_when: None | Callable[[BaseTag, None | str, int], bool] = None,
+    defer_size: float | str | int | None = None,
     force: bool = False,
-    specific_tags: list[BaseTag | int] | None = None,
+    specific_tags: None | list[BaseTag | int] = None,
 ) -> FileDataset:
     """Parse a DICOM file until a condition is met.
 
