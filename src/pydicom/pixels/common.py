@@ -366,10 +366,7 @@ class RunnerBase:
 
         # Correct for the number of bytes per pixel
         if self.bits_allocated == 1:
-            # Determine the nearest whole number of bytes needed to contain
-            #   1-bit pixel data. e.g. 10 x 10 1-bit pixels is 100 bits, which
-            #   are packed into 12.5 -> 13 bytes
-            length = length // 8 + (length % 8 > 0)
+            pass
         else:
             length *= self.bits_allocated // 8
 
@@ -378,7 +375,7 @@ class RunnerBase:
             self.photometric_interpretation == PhotometricInterpretation.YBR_FULL_422
             and not self.transfer_syntax.is_encapsulated
         ):
-            length = length // 3 * 2
+            pass
 
         return length
 
