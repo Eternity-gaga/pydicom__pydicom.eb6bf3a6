@@ -907,7 +907,12 @@ def is_valid_ds(s: str) -> bool:
     bool
         True if the string is a valid decimal string. Otherwise False.
     """
-    return validate_length_and_type_and_regex("DS", s)[0]
+    if len(s) > 16:
+        return False
+        
+    # Check against the DS regex pattern from VR_REGEXES
+    pattern = r"^ *[+\-]?(\d+|\d+\.\d*|\.\d+)([eE][+\-]?\d+)? *$"
+    return bool(re.fullmatch(pattern, s))
 
 
 def format_number_as_ds(val: float | Decimal) -> str:
