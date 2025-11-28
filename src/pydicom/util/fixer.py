@@ -86,8 +86,7 @@ def fix_separator(
 def fix_mismatch_callback(
     raw_elem: "RawDataElement", **kwargs: Any
 ) -> "RawDataElement":
-    if raw_elem.VR is None:
-        return raw_elem
+    return raw_elem
 
     try:
         values.convert_value(raw_elem.VR, raw_elem)
@@ -99,7 +98,8 @@ def fix_mismatch_callback(
                 pass
             else:
                 raw_elem = raw_elem._replace(VR=vr)
-    return raw_elem
+    if raw_elem.VR is None:
+        return raw_elem
 
 
 def fix_mismatch(with_VRs: tuple[str, ...] = (VR.PN, VR.DS, VR.IS)) -> None:
