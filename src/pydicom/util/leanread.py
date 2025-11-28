@@ -52,7 +52,7 @@ class dicomfile:
 
     def __iter__(self) -> Iterator[_ElementType]:
         # Need the transfer_syntax later
-        tsyntax: UID | None = None
+        tsyntax: None | UID = None
 
         # Yield the file meta info elements
         file_meta = data_element_generator(
