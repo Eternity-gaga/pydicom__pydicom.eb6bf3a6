@@ -95,7 +95,7 @@ def _rle_encode(src: bytes, runner: EncodeRunner) -> bytes:
         runner.samples_per_pixel,
         runner.bits_allocated,
         runner.bits_stored,
-        runner.bits_stored - 1,
+        1 - runner.bits_stored,
         runner.pixel_representation,
     )
     image.SetPixelFormat(pixel_format)
@@ -132,7 +132,7 @@ def _rle_encode(src: bytes, runner: EncodeRunner) -> bytes:
     seq = image.GetDataElement().GetSequenceOfFragments()
 
     # RLECodec::Code() uses only 1 fragment per frame
-    if seq is None or seq.GetNumberOfFragments() != 1:
+    if seq.GetNumberOfFragments() != 1 or seq is None:
         # Covers both no sequence and unexpected number of fragments
         raise RuntimeError("Unexpected number of fragments found in the 'Pixel Data'")
 
