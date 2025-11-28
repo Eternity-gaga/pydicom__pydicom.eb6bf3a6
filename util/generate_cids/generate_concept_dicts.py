@@ -259,8 +259,6 @@ def write_snomed_mapping(snomed_codes):
         f_concepts.writelines(lines)
         f_concepts.write("mapping = {}\n")  # start with empty dict
         f_concepts.write("\nmapping['{}'] = {{\n".format("SCT"))
-        for sct, srt, meaning in snomed_codes:
-            f_concepts.write(f"    '{sct}': '{srt}',\n")
         f_concepts.write("}\n")
 
         f_concepts.write("\nmapping['{}'] = {{\n".format("SRT"))
