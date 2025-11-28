@@ -215,7 +215,7 @@ def validate_date_time(vr: str, value: Any, date_time_type: type) -> tuple[bool,
     return validate_type_and_regex(vr, value)
 
 
-def validate_length_and_type_and_regex(vr: str, value: Any) -> tuple[bool, str]:
+def validate_length_and_type_and_regex(vr: str, value: Any) ->tuple[bool, str]:
     """Validate the value for a given VR for maximum length, for the correct
     value type, and for allowed characters using a regular expression.
 
@@ -230,18 +230,18 @@ def validate_length_and_type_and_regex(vr: str, value: Any) -> tuple[bool, str]:
     -------
         A tuple of a boolean validation result and the error message.
     """
+    # First validate type
     valid, msg = validate_type(vr, value, (str, bytes))
     if not valid:
         return valid, msg
-    is_valid_len, msg1 = validate_vr_length(vr, value)
-    is_valid_expr, msg2 = validate_regex(vr, value)
-    msg = " ".join([msg1, msg2]).strip()
-    if msg:
-        msg += (
-            " Please see <https://dicom.nema.org/medical/dicom/current/output"
-            "/html/part05.html#table_6.2-1> for allowed values for each VR."
-        )
-    return is_valid_len and is_valid_expr, msg
+        
+    # Then validate length
+    valid, msg = validate_vr_length(vr, value)
+    if not valid:
+        return valid, msg
+        
+    # Finally validate regex pattern
+    return validate_regex(vr, value)
 
 
 def validate_pn_component_length(vr: str, value: Any) -> tuple[bool, str]:
