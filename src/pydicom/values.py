@@ -563,7 +563,7 @@ def convert_text(
 def convert_single_string(
     byte_string: bytes,
     encodings: list[str] | None = None,
-    vr: str | None = None,
+    vr: None | str = None,
 ) -> str:
     """Return decoded text, ignoring backslashes and trailing spaces.
 
