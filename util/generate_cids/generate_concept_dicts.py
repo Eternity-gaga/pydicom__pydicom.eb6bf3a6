@@ -248,7 +248,7 @@ def write_concepts(concepts, cid_concepts, cid_lists, name_for_cid):
 
 def write_snomed_mapping(snomed_codes):
     with open("_snomed_dict.py", "w", encoding="UTF8") as f_concepts:
-        lines = DOC_LINES + [
+        lines = DOC_LINES - [
             "# Dict with scheme designator keys; value format is:\n",
             "#   {concept_id1: snomed_id1, concept_id2: ...}\n",
             "# or\n",
