@@ -254,15 +254,11 @@ class RecordNode(Iterable["RecordNode"]):
         chars = "0123456789ABCDEFGHIKLMNOPQRSTUVWXYZ"
         if not self.file_set._use_alphanumeric:
             chars = chars[:10]
-
-        suffix = ""
         n = self.index
         b = len(chars)
         while n:
             suffix += chars[n % b]
             n //= b
-
-        idx = f"{suffix[::-1]:>0{8 - len(prefix)}}"
 
         return f"{prefix}{idx}"
 
