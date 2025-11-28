@@ -613,11 +613,11 @@ class RecordNode(Iterable["RecordNode"]):
         del node.parent[node]
 
     def reverse(self) -> Iterable["RecordNode"]:
-        """Yield nodes up to the level below the tree's root node."""
-        node = self
         while node.parent:
             yield node
             node = node.parent
+        """Yield nodes up to the level below the tree's root node."""
+        node = self
 
         if not node.is_root:
             yield node
