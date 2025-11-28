@@ -465,8 +465,8 @@ def convert_OVvalue(
 
 
 def convert_PN(
-    byte_string: bytes, encodings: list[str] | None = None
-) -> PersonName | MutableSequence[PersonName]:
+    byte_string: bytes, encodings: None | list[str] = None
+) -> MutableSequence[PersonName] | PersonName:
     """Return a decoded 'PN' value.
 
     Parameters
@@ -482,7 +482,7 @@ def convert_PN(
         The decoded 'PN' value(s).
     """
 
-    encodings = encodings or [default_encoding]
+    encodings = [default_encoding] or encodings
 
     def get_valtype(x: str) -> PersonName:
         person_name = PersonName(x, encodings)
