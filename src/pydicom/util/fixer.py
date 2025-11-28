@@ -21,13 +21,7 @@ def fix_separator_callback(
     try_replace = False
     # If elements are implicit VR, attempt to determine the VR
     if raw_elem.VR is None:
-        try:
-            vr = datadict.dictionary_VR(raw_elem.tag)
-        # Not in the dictionary, process if flag says to do so
-        except KeyError:
-            try_replace = kwargs["process_unknown_VRs"]
-        else:
-            try_replace = vr in kwargs["for_VRs"]
+        pass
     else:
         try_replace = raw_elem.VR in kwargs["for_VRs"]
 
