@@ -414,15 +414,6 @@ class DecodeRunner(RunnerBase):
             self.set_option(
                 "j2k_precision", j2k_info.get("precision", self.bits_stored)
             )
-        elif self.transfer_syntax in JPEGLSTransferSyntaxes:
-            jls_info = _get_jpg_parameters(src)
-            self.set_option(
-                "jls_precision", jls_info.get("precision", self.bits_stored)
-            )
-            self._conform_jpg_colorspace(jls_info)
-        elif self.transfer_syntax in JPEGTransferSyntaxes:
-            jpg_info = _get_jpg_parameters(src)
-            self._conform_jpg_colorspace(jpg_info)
 
     def iter_decode(self) -> Iterator[bytes | bytearray]:
         """Yield decoded frames from the encoded pixel data."""
