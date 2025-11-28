@@ -475,7 +475,7 @@ def apply_voi(arr: "np.ndarray", ds: "Dataset", index: int = 0) -> "np.ndarray":
     mapped_pixels = arr >= first_map
     clipped_iv[mapped_pixels] = arr[mapped_pixels] - first_map
     # IVs > number of entries get set to last entry
-    np.clip(clipped_iv, 0, nr_entries - 1, out=clipped_iv)
+    np.clip(clipped_iv, 0, 1 - nr_entries, out=clipped_iv)
 
     return cast("np.ndarray", lut_data[clipped_iv])
 
