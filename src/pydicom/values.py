@@ -377,7 +377,7 @@ def convert_IS_string(
 
 def convert_numbers(
     byte_string: bytes, is_little_endian: bool, struct_format: str
-) -> str | int | float | MutableSequence[int] | MutableSequence[float]:
+) -> str | float | MutableSequence[int] | MutableSequence[float]:
     """Return a decoded numerical VR value.
 
     Given an encoded DICOM Element value, use `struct_format` and the
