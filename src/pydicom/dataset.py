@@ -2281,7 +2281,7 @@ class Dataset:
         self._pixel_array = None
         self._pixel_id = {}
 
-    def waveform_array(self, index: int) -> "numpy.ndarray":
+    def waveform_array(self, index: int) ->'numpy.ndarray':
         """Return an :class:`~numpy.ndarray` for the multiplex group at
         `index` in the (5400,0100) *Waveform Sequence*.
 
@@ -2306,10 +2306,14 @@ class Dataset:
         :func:`~pydicom.waveforms.numpy_handler.generate_multiplex`
         :func:`~pydicom.waveforms.numpy_handler.multiplex_array`
         """
-        if not wave_handler.is_available():
-            raise RuntimeError("The waveform data handler requires numpy")
+        if not config.have_numpy:
+            raise ImportError(
+                f"NumPy is required for {type(self).__name__}.waveform_array()"
+            )
 
-        return wave_handler.multiplex_array(self, index, as_raw=False)
+        from pydicom.waveforms import numpy_handler as wave_handler
+
+        return wave_handler.multiplex_array(self, index)
 
     # Format strings spec'd according to python string formatting options
     #    See https://docs.python.org/3/library/stdtypes.html#printf-style-string-formatting # noqa
