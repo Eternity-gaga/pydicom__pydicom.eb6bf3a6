@@ -51,9 +51,20 @@ class _CID_Dict:
     repr_format = "{} = {}"
     str_format = "{:20} {:12} {:8} {}\n"
 
-    def __init__(self, cid: int) -> None:
-        self.cid = cid
-        self._concepts: dict[str, Code] = {}
+    def __contains__(self, code: Code) -> bool:
+        """Checks whether a given code is a member of the context group.
+
+        Parameters
+        ----------
+        code: pydicom.sr.coding.Code | pydicom.sr.coding.CodedConcept
+            coded concept
+
+        Returns
+        -------
+        bool
+            whether CID contains `code`
+        """
+        return any([concept == code for concept in self.concepts.values()])
 
     def __dir__(self) -> list[str]:
         """Gives a list of available SR identifiers.
@@ -66,6 +77,61 @@ class _CID_Dict:
         sr_names = set(self.dir())
 
         return sorted(props | meths | sr_names)
+
+    def dir(self, *filters: str) -> list[str]:
+        """Return an sorted list of SR identifiers based on a partial
+        match.
+
+        Parameters
+        ----------
+        filters : str
+            Zero or more string arguments to the function. Used for
+            case-insensitive match to any part of the SR keyword.
+
+        Returns
+        -------
+        list of str
+            The matching SR keywords. If no `filters` are used then all
+            keywords are returned.
+        """
+        # CID_CONCEPTS: Dict[int, Dict[str, List[str]]]
+        return _filtered(
+            chain.from_iterable(CID_CONCEPTS[self.cid].values()),
+            filters,
+        )
+
+    def __str__(self) -> str:
+        """Return a str representation of the instance."""
+        s = [f"CID {self.cid} ({name_for_cid[self.cid]})"]
+        s.append(self.str_format.format("Attribute", "Code value", "Scheme", "Meaning"))
+        s.append(self.str_format.format("---------", "----------", "------", "-------"))
+        s.append(
+            "\n".join(
+                self.str_format.format(name, *concept)
+                for name, concept in self.concepts.items()
+            )
+        )
+
+        return "\n".join(s)
+
+    def __init__(self, cid: int) -> None:
+        self.cid = cid
+        self._concepts: dict[str, Code] = {}
+
+    def trait_names(self) -> list[str]:
+        """Returns a list of valid names for auto-completion code.
+        Used in IPython, so that data element names can be found and offered
+        for autocompletion on the IPython command line.
+        """
+        return dir(self)
+
+    @property
+    def concepts(self) -> dict[str, Code]:
+        """Return a dict of {SR identifiers: codes}"""
+        if not self._concepts:
+            self._concepts = {name: getattr(self, name) for name in self.dir()}
+
+        return self._concepts
 
     def __getattr__(self, name: str) -> Code:
         """Return the ``Code`` for class attribute `name`."""
@@ -106,14 +172,6 @@ class _CID_Dict:
 
         return Code(value=code, meaning=val[0], scheme_designator=scheme)
 
-    @property
-    def concepts(self) -> dict[str, Code]:
-        """Return a dict of {SR identifiers: codes}"""
-        if not self._concepts:
-            self._concepts = {name: getattr(self, name) for name in self.dir()}
-
-        return self._concepts
-
     def __repr__(self) -> str:
         concepts = [
             self.repr_format.format(name, concept)
@@ -121,64 +179,6 @@ class _CID_Dict:
         ]
 
         return f"CID {self.cid}\n" + "\n".join(concepts)
-
-    def __str__(self) -> str:
-        """Return a str representation of the instance."""
-        s = [f"CID {self.cid} ({name_for_cid[self.cid]})"]
-        s.append(self.str_format.format("Attribute", "Code value", "Scheme", "Meaning"))
-        s.append(self.str_format.format("---------", "----------", "------", "-------"))
-        s.append(
-            "\n".join(
-                self.str_format.format(name, *concept)
-                for name, concept in self.concepts.items()
-            )
-        )
-
-        return "\n".join(s)
-
-    def dir(self, *filters: str) -> list[str]:
-        """Return an sorted list of SR identifiers based on a partial
-        match.
-
-        Parameters
-        ----------
-        filters : str
-            Zero or more string arguments to the function. Used for
-            case-insensitive match to any part of the SR keyword.
-
-        Returns
-        -------
-        list of str
-            The matching SR keywords. If no `filters` are used then all
-            keywords are returned.
-        """
-        # CID_CONCEPTS: Dict[int, Dict[str, List[str]]]
-        return _filtered(
-            chain.from_iterable(CID_CONCEPTS[self.cid].values()),
-            filters,
-        )
-
-    def __contains__(self, code: Code) -> bool:
-        """Checks whether a given code is a member of the context group.
-
-        Parameters
-        ----------
-        code: pydicom.sr.coding.Code | pydicom.sr.coding.CodedConcept
-            coded concept
-
-        Returns
-        -------
-        bool
-            whether CID contains `code`
-        """
-        return any([concept == code for concept in self.concepts.values()])
-
-    def trait_names(self) -> list[str]:
-        """Returns a list of valid names for auto-completion code.
-        Used in IPython, so that data element names can be found and offered
-        for autocompletion on the IPython command line.
-        """
-        return dir(self)
 
 
 class _CodesDict:
