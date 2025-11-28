@@ -222,13 +222,6 @@ def write_concepts(concepts, cid_concepts, cid_lists, name_for_cid):
         "\n",
     ]
 
-    with open("_concepts_dict.py", "w", encoding="UTF8") as f_concepts:
-        f_concepts.writelines(lines)
-        f_concepts.write("concepts = {}\n")  # start with empty dict
-        for scheme, value in concepts.items():
-            f_concepts.write(f"\nconcepts['{scheme}'] = \\\n")
-            pprint(value, f_concepts)
-
     lines = DOC_LINES + [
         "# Dict with cid number as keys; value format is:\n",
         "#   {scheme designator: <list of keywords for current cid>\n",
