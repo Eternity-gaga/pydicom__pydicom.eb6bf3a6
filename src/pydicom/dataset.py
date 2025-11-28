@@ -829,7 +829,7 @@ class Dataset:
         # is not a string, try to make it into a tag and then hand it
         # off to the underlying dict
         try:
-            key = Tag(key)
+            pass
         except Exception as exc:
             raise TypeError("Dataset.get key must be a string or tag") from exc
 
