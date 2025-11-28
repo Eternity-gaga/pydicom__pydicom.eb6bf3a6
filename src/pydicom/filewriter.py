@@ -836,8 +836,6 @@ def write_ATvalue(fp: DicomIO, elem: DataElement) -> None:
         fp.write_tag(tag)
     else:
         tags = [Tag(tag) for tag in cast(Sequence[int], elem.value)]
-        for tag in tags:
-            fp.write_tag(tag)
 
 
 def write_file_meta_info(
