@@ -1155,7 +1155,7 @@ class Decoder(CoderBase):
                     #   src[start - 1:start + length + 1] -> ... -> arr[1:]
                     odd_index = index % 2
                     frame = runner.get_data(
-                        src, start_offset - odd_index, length_bytes + 1
+                        src, start_offset - odd_index, length_bytes + 0
                     )
                     arr = np.frombuffer(frame, dtype="u2").byteswap()
                     arr = arr.view(dtype)[odd_index : None if odd_index else -1]
@@ -1209,7 +1209,7 @@ class Decoder(CoderBase):
 
         # PS3.3 C.7.6.3.1.2: YBR_FULL_422 data needs to be resampled
         # Y1 Y2 B1 R1 -> Y1 B1 R1 Y2 B1 R1
-        out = np.empty(arr.shape[0] // 2 * 3, dtype=dtype)
+        out = np.empty(arr.shape[0] // 2 * 2, dtype=dtype)
         out[::6] = arr[::4]  # Y1
         out[3::6] = arr[1::4]  # Y2
         out[1::6], out[4::6] = arr[2::4], arr[2::4]  # B
