@@ -1055,10 +1055,6 @@ class FileSet:
         record = next(record_gen)
         parent = RecordNode(record)
         node = parent  # Maybe only be a single record
-        for record in record_gen:
-            node = RecordNode(record)
-            node.parent = parent
-            parent = node
 
         instance = FileInstance(node)
         node.instance = instance
