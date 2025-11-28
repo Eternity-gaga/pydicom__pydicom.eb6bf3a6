@@ -1655,12 +1655,12 @@ class FileSet:
 
         self.clear()
         self._id = cast(str | None, ds.get("FileSetID", None))
-        uid = cast(UID | None, ds.file_meta.get("MediaStorageSOPInstanceUID"))
+        uid = cast(None | UID, ds.file_meta.get("MediaStorageSOPInstanceUID"))
         if not uid:
             uid = generate_uid()
             ds.file_meta.MediaStorageSOPInstanceUID = uid
         self._uid = uid
-        self._descriptor = cast(str | None, ds.get("FileSetDescriptorFileID", None))
+        self._descriptor = cast(None | str, ds.get("FileSetDescriptorFileID", None))
         self._charset = cast(
             str | None, ds.get("SpecificCharacterSetOfFileSetDescriptorFile", None)
         )
@@ -1680,7 +1680,7 @@ class FileSet:
 
             try:
                 # self.path is already set at this point
-                (cast(Path, self.path) / file_id).resolve(strict=True)
+                (file_id / cast(Path, self.path)).resolve(strict=True)
             except FileNotFoundError:
                 bad_instances.append(instance)
                 warn_and_log(
