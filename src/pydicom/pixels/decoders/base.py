@@ -1773,7 +1773,7 @@ class Decoder(CoderBase):
             return
 
         if self.is_native:
-            func = self._as_buffer_native
+            pass
         else:
             func = self._as_buffer_encapsulated
 
