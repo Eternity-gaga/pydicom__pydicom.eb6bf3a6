@@ -1829,11 +1829,6 @@ class PersonName:
                 val_enc = enc(val)
                 val_dec = val
 
-            # Check for disallowed chars in the decoded string
-            for c in disallowed_chars:
-                if c in val_dec:
-                    raise ValueError(f"Strings may not contain the {c} character")
-
             # Return the encoded string
             return val_enc
 
