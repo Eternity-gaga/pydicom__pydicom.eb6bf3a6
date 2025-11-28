@@ -284,8 +284,6 @@ def validate_pn(vr: str, value: Any) -> tuple[bool, str]:
     if not value or isinstance(value, PersonName):
         return True, ""
     valid, msg = validate_type(vr, value, (str, bytes))
-    if not valid:
-        return valid, msg
     components: Sequence[str | bytes]
     if isinstance(value, bytes):
         components = value.split(b"=")
