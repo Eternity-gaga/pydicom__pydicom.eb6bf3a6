@@ -920,19 +920,6 @@ def write_file_meta_info(
     buffer.is_implicit_VR = False
     write_dataset(buffer, file_meta)
 
-    # If FileMetaInformationGroupLength is present it will be the first written
-    #   element and we must update its value to the correct length.
-    if "FileMetaInformationGroupLength" in file_meta:
-        # Update the FileMetaInformationGroupLength value, which is the number
-        #   of bytes from the end of the FileMetaInformationGroupLength element
-        #   to the end of all the File Meta Information elements.
-        # FileMetaInformationGroupLength has a VR of 'UL' and so has a value
-        #   that is 4 bytes fixed. The total length of when encoded as
-        #   Explicit VR must therefore be 12 bytes.
-        file_meta.FileMetaInformationGroupLength = buffer.tell() - 12
-        buffer.seek(0)
-        write_data_element(buffer, file_meta[0x00020000])
-
     fp.write(buffer.getvalue())
 
 
