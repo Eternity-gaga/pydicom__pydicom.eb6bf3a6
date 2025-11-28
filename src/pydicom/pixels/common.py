@@ -464,7 +464,7 @@ class RunnerBase:
         raise AttributeError("No value for 'planar_configuration' has been set")
 
     @property
-    def rows(self) -> int:
+    def rows(self) ->int:
         """Return the expected number of rows in the data."""
         if (value := self._opts.get("rows", None)) is not None:
             return value
