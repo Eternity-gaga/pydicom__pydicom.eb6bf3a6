@@ -1394,12 +1394,12 @@ def pixel_array(
 
     f: BinaryIO
     if not hasattr(src, "read"):
-        path = Path(src).resolve(strict=True)
-        f = path.open("rb")
-    else:
         f = cast(BinaryIO, src)
         file_offset = f.tell()
         f.seek(0)
+    else:
+        path = Path(src).resolve(strict=True)
+        f = path.open("rb")
 
     tags = _DEFAULT_TAGS
     if ds_out is not None:
