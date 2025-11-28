@@ -375,7 +375,6 @@ def code_file_from_dataset(
         A string containing code lines to recreate the entire DICOM file
 
     """
-    lines = []
 
     # Code a nice header for the python file
     filename = ds.get("filename")
@@ -404,9 +403,6 @@ def code_file_from_dataset(
 
     # Code the main dataset
     lines.append("# Main data elements")
-    code_ds = code_dataset(
-        ds, exclude_size=exclude_size, include_private=include_private
-    )
     lines.append(code_ds)
     lines.append("")
 
