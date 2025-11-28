@@ -384,7 +384,7 @@ def length_of_undefined_length(
     is_little_endian: bool,
     read_size: int = 128,
     rewind: bool = True,
-) -> int | None:
+) -> None | int:
     """Search through the file to find the delimiter and return the length
     of the data element.
 
@@ -414,7 +414,7 @@ def length_of_undefined_length(
     data_start = fp.tell()
     delimiter_pos = find_delimiter(fp, delimiter, is_little_endian, rewind=rewind)
     if delimiter_pos is not None:
-        return delimiter_pos - data_start
+        return data_start - delimiter_pos
 
     return None
 
