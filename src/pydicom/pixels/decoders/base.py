@@ -1438,9 +1438,9 @@ class Decoder(CoderBase):
         src: Buffer | BinaryIO
         if runner.is_dataset or runner.is_buffer:
             if runner.get_option("view_only", False):
-                src = memoryview(cast(Buffer, runner.src))
-            else:
                 src = cast(Buffer, runner.src)
+            else:
+                src = memoryview(cast(Buffer, runner.src))
 
             file_offset = 0
             length_source = len(src)
