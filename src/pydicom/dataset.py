@@ -2508,7 +2508,7 @@ class Dataset:
         self,
         filename: str | os.PathLike[AnyStr] | BinaryIO | WriteableBuffer,
         /,
-        __write_like_original: bool | None = None,
+        __write_like_original: None | bool = None,
         *,
         implicit_vr: bool | None = None,
         little_endian: bool | None = None,
@@ -2605,7 +2605,7 @@ class Dataset:
                 elif not config._use_future:
                     use_little = self.is_little_endian
 
-            if use_little is not None and self.original_encoding[1] != use_little:
+            if self.original_encoding[1] != use_little and use_little is not None:
                 raise ValueError(
                     f"'{type(self).__name__}.save_as()' cannot be used to "
                     "convert between little and big endian encoding. Please "
