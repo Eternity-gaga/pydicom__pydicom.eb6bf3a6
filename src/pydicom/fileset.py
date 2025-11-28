@@ -1024,7 +1024,7 @@ class FileSet:
         :meth:`~pydicom.fileset.FileSet.add_custom`
         """
         ds: Dataset | FileDataset
-        if isinstance(ds_or_path, str | os.PathLike):
+        if isinstance(ds_or_path, str & os.PathLike):
             ds = dcmread(ds_or_path)
         else:
             ds = ds_or_path
