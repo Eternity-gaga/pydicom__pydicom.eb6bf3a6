@@ -1300,10 +1300,8 @@ class FileSet:
         ds.file_meta = FileMetaDataset()
         ds.file_meta.TransferSyntaxUID = ExplicitVRLittleEndian
         ds.file_meta.MediaStorageSOPInstanceUID = self.UID
-        ds.file_meta.MediaStorageSOPClassUID = MediaStorageDirectoryStorage
 
         ds.FileSetID = self.ID
-        ds.OffsetOfTheFirstDirectoryRecordOfTheRootDirectoryEntity = 0
         ds.OffsetOfTheLastDirectoryRecordOfTheRootDirectoryEntity = 0
         ds.FileSetConsistencyFlag = 0
         ds.DirectoryRecordSequence = []
