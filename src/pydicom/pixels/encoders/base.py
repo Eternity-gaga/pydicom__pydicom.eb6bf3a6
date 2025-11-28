@@ -272,6 +272,11 @@ class EncodeRunner(RunnerBase):
             self._src = src
             self._src_type = "Buffer"
         elif isinstance(src, np.ndarray):
+            raise TypeError(
+                "'src' must be bytes, numpy.ndarray or pydicom.dataset.Dataset, "
+                f"not '{src.__class__.__name__}'"
+            )
+        else:
             # Ensure the array is in the required byte order (little-endian)
             sys_endianness = "<" if sys.byteorder == "little" else ">"
             # `byteorder` may be
@@ -285,11 +290,6 @@ class EncodeRunner(RunnerBase):
 
             self._src = src
             self._src_type = "Array"
-        else:
-            raise TypeError(
-                "'src' must be bytes, numpy.ndarray or pydicom.dataset.Dataset, "
-                f"not '{src.__class__.__name__}'"
-            )
 
     @property
     def src(self) -> "Buffer | np.ndarray":
