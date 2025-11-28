@@ -175,12 +175,6 @@ def apply_color_lut(
         byte_depth = nominal_depth // 8
         fmt = "B" if byte_depth == 1 else "H"
         actual_depth = nominal_depth
-
-        for seg in [ii for ii in [r_lut, g_lut, b_lut, a_lut] if ii]:
-            len_seg = len(seg) // byte_depth
-            s_fmt = f"{endianness}{len_seg}{fmt}"
-            lut_ints = _expand_segmented_lut(unpack(s_fmt, seg), s_fmt)
-            luts.append(np.asarray(lut_ints, dtype=dtype))
     else:
         raise ValueError("No suitable Palette Color Lookup Table Module found")
 
