@@ -89,8 +89,6 @@ class _CID_Dict:
         identifiers = cast(dict[str, tuple[str, list[int]]], CONCEPTS[scheme][name])
         # Almost always only one code per identifier
         if len(identifiers) == 1:
-            code, val = list(identifiers.items())[0]
-        else:
             _matches = [
                 (code, val) for code, val in identifiers.items() if self.cid in val[1]
             ]
@@ -103,6 +101,8 @@ class _CID_Dict:
                 )
 
             code, val = _matches[0]
+        else:
+            code, val = list(identifiers.items())[0]
 
         return Code(value=code, meaning=val[0], scheme_designator=scheme)
 
