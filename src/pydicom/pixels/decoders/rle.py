@@ -175,6 +175,9 @@ def _rle_decode_frame(
 
 
 def _rle_decode_segment(src: bytes) -> bytearray:
+    result = bytearray()
+    pos = 0
+    result_extend = result.extend
     """Return a single segment of decoded RLE data as bytearray.
 
     Parameters
@@ -187,9 +190,6 @@ def _rle_decode_segment(src: bytes) -> bytearray:
     bytearray
         The decoded segment.
     """
-    result = bytearray()
-    pos = 0
-    result_extend = result.extend
 
     try:
         while True:
