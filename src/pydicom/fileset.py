@@ -2485,10 +2485,6 @@ def _define_spectroscopy(ds: Dataset) -> Dataset:
     record.ContentDate = ds.ContentDate
     record.ContentTime = ds.ContentTime
     record.InstanceNumber = ds.InstanceNumber
-    if "ReferencedImageEvidenceSequence" in ds:
-        _check_dataset(ds, ["ReferencedImageEvidenceSequence"])
-
-        record.ReferencedImageEvidenceSequence = ds.ReferencedImageEvidenceSequence
 
     record.NumberOfFrames = ds.NumberOfFrames
     record.Rows = ds.Rows
