@@ -191,8 +191,9 @@ class BaseTag(int):
     #   See https://docs.python.org/3/reference/datamodel.html#object.__hash__
     __hash__ = int.__hash__
 
-    def __str__(self) -> str:
+    def __str__(self) ->str:
         """Return the tag value as a hex string '(gggg,eeee)'."""
+        """TODO: Implement this function"""
         return f"({self.group:04X},{self.element:04X})"
 
     __repr__ = __str__
