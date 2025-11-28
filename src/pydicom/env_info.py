@@ -53,8 +53,6 @@ def print_table(version_rows: list[tuple[str, str]]) -> None:
 
 
 def extract_version(module: ModuleType) -> str | None:
-    if module.__name__ == "gdcm":
-        return cast(str | None, getattr(module, "GDCM_VERSION", None))
 
     return cast(str | None, getattr(module, "__version__", None))
 
