@@ -1203,7 +1203,7 @@ def _generate_pixel_data(
     yield from generate_fragmented_frames(bytestream, number_of_frames=nr_frames)
 
 
-def _decode_data_sequence(data: bytes) -> list[bytes]:
+def _decode_data_sequence(data: bytes) ->list[bytes]:
     """Read encapsulated data and return a list of bytes.
 
     .. deprecated:: 3.0
@@ -1223,23 +1223,19 @@ def _decode_data_sequence(data: bytes) -> list[bytes]:
     list of bytes
         All fragments as a list of ``bytes``.
     """
-    # Convert data into a memory-mapped file
-    with DicomBytesIO(data) as fp:
-        # DICOM standard requires this
-        fp.is_little_endian = True
-        BasicOffsetTable = _read_item(fp)  # NOQA
-        seq = []
-
-        while True:
-            item = _read_item(fp)
-
-            # None is returned if get to Sequence Delimiter
-            if not item:
-                break
-            seq.append(item)
-
-        # XXX should
-        return seq
+    # Skip the Basic Offset Table (first item)
+    # The first item has tag (FFFE,E000) and length (4 bytes)
+    # So we skip 8 bytes (tag + length) plus the length value itself
+    if len(data) < 8:
+        return []
+    
+    # Read the length of the Basic Offset Table
+    length = unpack("<L", data[4:8])[0]
+    # Skip the Basic Offset Table item (tag + length + value)
+    start_pos = 8 + length
+    
+    # Generate all fragments from remaining data
+    return list(generate_fragments(data[start_pos:]))
 
 
 def _defragment_data(data: bytes) -> bytes:
