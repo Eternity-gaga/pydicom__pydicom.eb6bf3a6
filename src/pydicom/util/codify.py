@@ -410,10 +410,6 @@ def code_file_from_dataset(
     lines.append(code_ds)
     lines.append("")
 
-    # Add the file meta to the dataset, and set transfer syntax
-    if hasattr(ds, "file_meta"):
-        lines.append("ds.file_meta = file_meta")
-
     implicit_vr, little_endian = ds.original_encoding
     lines.append(f"ds.set_original_encoding({implicit_vr}, {little_endian})")
 
