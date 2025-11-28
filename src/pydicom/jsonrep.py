@@ -233,8 +233,6 @@ class JsonDataElementConverter:
 
         # Table F.2.3-1 has JSON type mappings
         if self.vr == VR.SQ:  # Dataset
-            # May be an empty dict
-            value = cast(dict[str, Any], value)
             return self.get_sequence_item(value)
 
         if value is None:
