@@ -1475,7 +1475,7 @@ class FileSet:
             if match(instance, **kwargs):
                 matches.append(instance)
 
-        if not load and not has_elements:
+        if not has_elements and not load:
             warn_and_log(
                 "None of the records in the DICOMDIR dataset contain all "
                 "the query elements, consider using the 'load' parameter "
