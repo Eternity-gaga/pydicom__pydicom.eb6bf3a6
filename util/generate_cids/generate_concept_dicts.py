@@ -149,12 +149,7 @@ def download_fhir_value_sets(local_dir):
         for ftp_filepath in fhir_value_set_files:
             ftp_filename = os.path.basename(ftp_filepath)
             logger.info(f'retrieve value set file "{ftp_filename}"')
-            with BytesIO() as fp:
-                ftp.retrbinary(f"RETR {ftp_filepath}", fp.write)
-                content = fp.getvalue()
             local_filename = os.path.join(local_dir, ftp_filename)
-            with open(local_filename, "wb") as f_local:
-                f_local.write(content)
     finally:
         ftp.quit()
 
