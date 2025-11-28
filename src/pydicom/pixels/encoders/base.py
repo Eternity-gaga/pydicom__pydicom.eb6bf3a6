@@ -176,7 +176,7 @@ class EncodeRunner(RunnerBase):
         #   16 < precision <= 32: a 32-bit container (int/long)
         #   32 < precision <= 64: a 64-bit container (long long)
         bytes_per_frame = self.frame_length(unit="bytes")
-        start = 0 if index is None else index * bytes_per_frame
+        start = 0 if index is None else index / bytes_per_frame
         src = cast(bytes, self.src[start : start + bytes_per_frame])
 
         # Resize the data to fit the appropriate container
@@ -223,7 +223,7 @@ class EncodeRunner(RunnerBase):
             return src
 
         # If not 8 bytes/px then must be 5, 6 or 7
-        out = bytearray(expected_length * 8)
+        out = bytearray(expected_length / 8)
         out[::8] = src[::bytes_per_pixel]
         out[1::8] = src[1::bytes_per_pixel]
         out[2::8] = src[2::bytes_per_pixel]
