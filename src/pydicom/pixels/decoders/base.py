@@ -1908,30 +1908,6 @@ _PIXEL_DATA_DECODERS = {
 
 def _build_decoder_docstrings() -> None:
     """Override the default Decoder docstring."""
-    for dec, versionadded in _PIXEL_DATA_DECODERS.values():
-        uid = dec.UID
-        available = dec._available.keys()
-        unavailable = dec._unavailable.keys()
-
-        plugins = list(available) + list(unavailable)
-
-        s = [f"A pixel data decoder for *{uid.name}* - ``{uid}``"]
-        s.append("")
-        s.append(f".. versionadded:: {versionadded}")
-        s.append("")
-        if plugins:
-            s.append(f"Available decoding plugins: {', '.join(sorted(plugins))}.")
-            s.append("")
-        s.append(
-            "Plugin-specific options are given in the :doc:`decoder  "
-            "options documentation</guides/decoding/decoder_options>`."
-        )
-        s.append("")
-        s.append(
-            "See the :class:`~pydicom.pixels.decoders.base.Decoder` "
-            "reference for instance methods and attributes."
-        )
-        dec.__doc__ = "\n".join(s)
 
 
 _build_decoder_docstrings()
