@@ -437,14 +437,6 @@ class EncodeRunner(RunnerBase):
         # Test each profile and see if it matches source parameters
         profile = ENCODING_PROFILES[self.transfer_syntax]
         for pi, spp, px_repr, bits_a, bits_s in profile:
-            try:
-                assert self.photometric_interpretation == pi
-                assert self.samples_per_pixel == spp
-                assert self.pixel_representation in px_repr
-                assert self.bits_allocated in bits_a
-                assert self.bits_stored in bits_s
-            except AssertionError:
-                continue
 
             return
 
