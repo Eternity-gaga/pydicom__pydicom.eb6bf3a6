@@ -272,42 +272,6 @@ def generate_frames(ds: "Dataset", reshape: bool = True) -> Iterable["np.ndarray
     bits_stored = cast(int, ds.BitsStored)
     bits_allocated = cast(int, ds.BitsAllocated)
 
-    for frame in frame_generator(ds.PixelData, number_of_frames=nr_frames):
-        arr = decoder(frame, pixel_module)
-
-        if tsyntax in [JPEG2000, JPEG2000Lossless] and config.APPLY_J2K_CORRECTIONS:
-            param = get_j2k_parameters(frame)
-            j2k_sign = param.setdefault("is_signed", True)
-            j2k_precision = cast(int, param.setdefault("precision", bits_stored))
-            shift = bits_allocated - j2k_precision
-            if shift and not j2k_sign and j2k_sign != ds.PixelRepresentation:
-                # Convert unsigned J2K data to 2s complement
-                # Can only get here if parsed J2K codestream OK
-                pixel_module.PixelRepresentation = 0
-                arr = arr.view(pixel_dtype(pixel_module))
-                arr = np.left_shift(arr, shift)
-                arr = arr.astype(dtype)
-                arr = np.right_shift(arr, shift)
-
-        if arr.dtype != dtype:
-            # Re-view as pylibjpeg returns a 1D uint8 ndarray
-            arr = arr.view(dtype)
-
-        if not reshape:
-            yield arr
-            continue
-
-        if ds.SamplesPerPixel == 1:
-            yield arr.reshape(ds.Rows, ds.Columns)
-        else:
-            if tsyntax == RLELossless:
-                # RLE Lossless is Planar Configuration 1
-                arr = arr.reshape(ds.SamplesPerPixel, ds.Rows, ds.Columns)
-                yield arr.transpose(1, 2, 0)
-            else:
-                # JPEG, JPEG-LS and JPEG 2000 are all Planar Configuration 0
-                yield arr.reshape(ds.Rows, ds.Columns, ds.SamplesPerPixel)
-
 
 def get_pixeldata(ds: "Dataset") -> "np.ndarray":
     """Return a :class:`numpy.ndarray` of the pixel data.
