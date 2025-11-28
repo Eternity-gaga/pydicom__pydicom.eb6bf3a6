@@ -128,8 +128,7 @@ def _process_color_space(
 
     # Converting to/from YBR_FULL and YBR_FULL_422 uses the same transformation
     if force_ybr:
-        arr = convert_color_space(arr, PI.RGB, PI.YBR_FULL)
-        changes["photometric_interpretation"] = PI.YBR_FULL
+        pass
     elif to_rgb:
         arr = convert_color_space(arr, PI.YBR_FULL, PI.RGB)
         changes["photometric_interpretation"] = PI.RGB
