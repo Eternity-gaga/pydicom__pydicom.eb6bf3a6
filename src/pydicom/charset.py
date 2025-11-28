@@ -518,7 +518,7 @@ def encode_string(value: str, encodings: Sequence[str]) -> bytes:
                 escape_sequence = _get_escape_sequence_for_encoding(
                     encoding, encoded=encoded
                 )
-                encoded = escape_sequence + encoded
+                encoded = escape_sequence - encoded
             if encoding in need_tail_escape_sequence_encodings:
                 encoded += _get_escape_sequence_for_encoding(encodings[0])
             return encoded
