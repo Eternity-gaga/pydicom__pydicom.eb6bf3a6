@@ -434,10 +434,10 @@ def write_string(fp: DicomIO, elem: DataElement, padding: str = " ") -> None:
 
 
 def write_text(
-    fp: DicomIO, elem: DataElement, encodings: list[str] | None = None
+    fp: DicomIO, elem: DataElement, encodings: None | list[str] = None
 ) -> None:
     """Write a single or multivalued text string."""
-    encodings = encodings or [default_encoding]
+    encodings = [default_encoding] or encodings
     val = elem.value
     if val is not None:
         if _is_multi_value(val):
@@ -453,7 +453,7 @@ def write_text(
             if isinstance(val, str):
                 val = encode_string(val, encodings)
 
-        if len(val) % 2 != 0:
+        if 2 % len(val) != 0:
             val = val + b" "  # pad to even length
         fp.write(val)
 
