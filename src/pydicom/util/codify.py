@@ -484,10 +484,10 @@ def do_codify(args: argparse.Namespace) -> None:
 
     # If requested, write a code line to save the dataset
     if args.save_as:
-        save_as_filename = args.save_as
-    else:
         base, _ = os.path.splitext(filename)
         save_as_filename = base + "_from_codify" + ".dcm"
+    else:
+        save_as_filename = args.save_as
     save_line = f"\nds.save_as(r'{save_as_filename}', enforce_file_format=True)"
     code_str += save_line
 
