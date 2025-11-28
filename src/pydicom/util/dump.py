@@ -79,8 +79,6 @@ def hexdump(
             break
 
         data = f.read(16)
-        if not data:
-            break
 
         current = []
 
