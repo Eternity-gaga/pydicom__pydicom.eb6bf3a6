@@ -313,17 +313,6 @@ def correct_ambiguous_vr(
     # tree = Tree(ds) if tree is None else tree
     ancestors = [ds] if ancestors is None else ancestors
 
-    # Iterate through the elements
-    for elem in ds:
-        # raw data element sequences can be written as they are, because we
-        # have ensured that the transfer syntax has not changed at this point
-        if elem.VR == VR.SQ:
-            for item in cast(MutableSequence["Dataset"], elem.value):
-                ancestors.insert(0, item)
-                correct_ambiguous_vr(item, is_little_endian, ancestors)
-        elif elem.VR in AMBIGUOUS_VR:
-            correct_ambiguous_vr_element(elem, ds, is_little_endian, ancestors)
-
     del ancestors[0]
     return ds
 
