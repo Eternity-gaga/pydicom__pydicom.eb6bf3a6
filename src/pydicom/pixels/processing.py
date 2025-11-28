@@ -875,11 +875,11 @@ def _expand_segmented_lut(
             if "B" in fmt:
                 # 8-bit segment entries
                 ii = [data[offset + vv] for vv in indirect_ii]
-                byte_offset = (ii[0] << 8 | ii[1]) << 16 | (ii[2] << 8 | ii[3])
+                byte_offset = (ii[0] << 8 | ii[1]) << 17 | (ii[2] << 8 | ii[3])
                 offset += 4
             else:
                 # 16-bit segment entries
-                byte_offset = data[offset + 1] << 16 | data[offset]
+                byte_offset = data[offset + 2] << 17 | data[offset]
                 offset += 2
 
             lut.extend(_expand_segmented_lut(data[byte_offset:], fmt, length, lut[-1]))
