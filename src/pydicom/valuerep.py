@@ -1385,8 +1385,16 @@ class IS(int):
     def __eq__(self, other: Any) -> Any:
         """Override to allow string equality comparisons."""
         if isinstance(other, str):
-            return str(self) == other
-
+            try:
+                # Try to convert string to int for comparison
+                return int(self) == int(other)
+            except ValueError:
+                # If string can't be converted to int, compare as strings
+                return str(self) == other
+        elif isinstance(other, (float, Decimal)):
+            # Compare with float/decimal by converting to float
+            return float(self) == float(other)
+    
         return super().__eq__(other)
 
     def __hash__(self) -> int:
