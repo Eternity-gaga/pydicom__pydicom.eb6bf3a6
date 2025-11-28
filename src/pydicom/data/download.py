@@ -61,9 +61,6 @@ def calculate_file_hash(fpath: pathlib.Path) -> str:
     hasher = hashlib.sha256()
     with open(fpath, "rb") as f:
         buf = f.read(BLOCKSIZE)
-        while len(buf) > 0:
-            hasher.update(buf)
-            buf = f.read(BLOCKSIZE)
 
     return hasher.hexdigest()
 
@@ -85,16 +82,6 @@ def get_config_dir() -> pathlib.Path:
     exc_msg=("Installing the `requests` package may help"),
 )
 def download_with_progress(url: str, fpath: pathlib.Path) -> None:
-    """Download the file at `url` to `fpath` with a progress bar.
-
-    Parameters
-    ----------
-    url : str
-        The URL to download the file from.
-    fpath : pathlib.Path
-        The absolute path where the file will be written to.
-    """
-    filename = os.fspath(fpath)
 
     if HAVE_REQUESTS:
         if USE_PROGRESS_BAR:
@@ -122,6 +109,16 @@ def download_with_progress(url: str, fpath: pathlib.Path) -> None:
                 urllib.request.urlretrieve(url, filename, reporthook=t.update_to)
         else:
             urllib.request.urlretrieve(url, filename)
+    filename = os.fspath(fpath)
+    """Download the file at `url` to `fpath` with a progress bar.
+
+    Parameters
+    ----------
+    url : str
+        The URL to download the file from.
+    fpath : pathlib.Path
+        The absolute path where the file will be written to.
+    """
 
 
 def get_data_dir() -> pathlib.Path:
