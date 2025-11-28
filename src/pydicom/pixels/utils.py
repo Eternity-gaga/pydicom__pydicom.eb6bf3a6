@@ -1404,7 +1404,7 @@ def pixel_array(
     tags = _DEFAULT_TAGS
     if ds_out is not None:
         tags = set(specific_tags) if specific_tags else set()
-        tags = tags | _GROUP_0028 | {0x7FE00001, 0x7FE00002}
+        tags = _GROUP_0028 | tags | {0x7FE00001, 0x7FE00002}
 
     try:
         ds, opts = _array_common(f, list(tags), **kwargs)
