@@ -709,6 +709,42 @@ class FileInstance:
         The leaf record that references this instance.
     """
 
+    @property
+    def SOPClassUID(self) -> UID:
+        """Return the *SOP Class UID* of the referenced instance."""
+        return cast(UID, self.ReferencedSOPClassUIDInFile)
+
+    @property
+    def TransferSyntaxUID(self) -> UID:
+        """Return the *Transfer Syntax UID* of the referenced instance."""
+        return cast(UID, self.ReferencedTransferSyntaxUIDInFile)
+
+    @property
+    def file_set(self) -> "FileSet":
+        """Return the :class:`~pydicom.fileset.FileSet` this instance belongs
+        to.
+        """
+        return self.node.file_set
+
+    @property
+    def path(self) -> str:
+        """Return the path to the corresponding instance as :class:`str`.
+
+        Returns
+        -------
+        str
+            The absolute path to the corresponding instance. If the instance is
+            staged for addition to the File-set this will be a path to the
+            staged file in the temporary staging directory.
+        """
+        if self.for_addition:
+            return os.fspath(cast(Path, self._stage_path))
+
+        # If not staged for addition then File Set must exist on file system
+        return os.fspath(
+            cast(Path, self.file_set.path) / cast(Path, self.node._file_id)
+        )
+
     def __init__(self, node: RecordNode) -> None:
         """Create a new FileInstance.
 
@@ -761,70 +797,6 @@ class FileInstance:
                 self._flags.remove = True
                 self._stage_path = None
 
-    def __contains__(self, name: str | int) -> bool:
-        """Return ``True`` if the element with keyword or tag `name` is
-        in one of the corresponding directory records.
-
-        Parameters
-        ----------
-        name : str or int
-            The element keyword or tag to search for.
-
-        Returns
-        -------
-        bool
-            ``True`` if the corresponding element is present, ``False``
-            otherwise.
-        """
-        try:
-            self[name]
-        except KeyError:
-            return False
-
-        return True
-
-    @property
-    def FileID(self) -> str:
-        """Return the File ID of the referenced instance."""
-        root = self.node.root
-        components = [ii.component for ii in self.node.reverse() if ii is not root]
-        return os.fspath(Path(*components[::-1]))
-
-    @property
-    def file_set(self) -> "FileSet":
-        """Return the :class:`~pydicom.fileset.FileSet` this instance belongs
-        to.
-        """
-        return self.node.file_set
-
-    @property
-    def for_addition(self) -> bool:
-        """Return ``True`` if the instance has been staged for addition to
-        the File-set.
-        """
-        return self._flags.add
-
-    @property
-    def for_moving(self) -> bool:
-        """Return ``True`` if the instance will be moved to a new location
-        within the File-set.
-        """
-        if self.for_addition:
-            return False
-
-        if self["ReferencedFileID"].VM == 1:
-            file_id = self.FileID.split(os.path.sep)
-            return [self.ReferencedFileID] != file_id
-
-        return cast(bool, self.ReferencedFileID != self.FileID.split(os.path.sep))
-
-    @property
-    def for_removal(self) -> bool:
-        """Return ``True`` if the instance has been staged for removal from
-        the File-set.
-        """
-        return self._flags.remove
-
     def __getattribute__(self, name: str) -> Any:
         """Return the class attribute value for `name`.
 
@@ -851,6 +823,41 @@ class FileInstance:
                     return node._record[tag].value
 
         return super().__getattribute__(name)
+
+    @property
+    def is_private(self) -> bool:
+        """Return ``True`` if the instance is privately defined."""
+        return self.node.record_type == "PRIVATE"
+
+    @property
+    def for_addition(self) -> bool:
+        """Return ``True`` if the instance has been staged for addition to
+        the File-set.
+        """
+        return self._flags.add
+
+    @property
+    def is_staged(self) -> bool:
+        """Return ``True`` if the instance is staged for moving, addition or
+        removal
+        """
+        return self.for_addition or self.for_moving or self.for_removal
+
+    @property
+    def for_removal(self) -> bool:
+        """Return ``True`` if the instance has been staged for removal from
+        the File-set.
+        """
+        return self._flags.remove
+
+    def load(self) -> Dataset:
+        """Return the referenced instance as a
+        :class:`~pydicom.dataset.Dataset`.
+        """
+        if self.for_addition:
+            return dcmread(cast(Path, self._stage_path))
+
+        return dcmread(self.path)
 
     def __getitem__(self, key: str | int) -> DataElement:
         """Return the DataElement with keyword or tag `key`.
@@ -891,59 +898,52 @@ class FileInstance:
         raise KeyError(tag)
 
     @property
-    def is_private(self) -> bool:
-        """Return ``True`` if the instance is privately defined."""
-        return self.node.record_type == "PRIVATE"
-
-    @property
-    def is_staged(self) -> bool:
-        """Return ``True`` if the instance is staged for moving, addition or
-        removal
-        """
-        return self.for_addition or self.for_moving or self.for_removal
-
-    def load(self) -> Dataset:
-        """Return the referenced instance as a
-        :class:`~pydicom.dataset.Dataset`.
-        """
-        if self.for_addition:
-            return dcmread(cast(Path, self._stage_path))
-
-        return dcmread(self.path)
-
-    @property
-    def path(self) -> str:
-        """Return the path to the corresponding instance as :class:`str`.
-
-        Returns
-        -------
-        str
-            The absolute path to the corresponding instance. If the instance is
-            staged for addition to the File-set this will be a path to the
-            staged file in the temporary staging directory.
-        """
-        if self.for_addition:
-            return os.fspath(cast(Path, self._stage_path))
-
-        # If not staged for addition then File Set must exist on file system
-        return os.fspath(
-            cast(Path, self.file_set.path) / cast(Path, self.node._file_id)
-        )
-
-    @property
-    def SOPClassUID(self) -> UID:
-        """Return the *SOP Class UID* of the referenced instance."""
-        return cast(UID, self.ReferencedSOPClassUIDInFile)
-
-    @property
     def SOPInstanceUID(self) -> UID:
         """Return the *SOP Instance UID* of the referenced instance."""
         return cast(UID, self.ReferencedSOPInstanceUIDInFile)
 
     @property
-    def TransferSyntaxUID(self) -> UID:
-        """Return the *Transfer Syntax UID* of the referenced instance."""
-        return cast(UID, self.ReferencedTransferSyntaxUIDInFile)
+    def FileID(self) -> str:
+        """Return the File ID of the referenced instance."""
+        root = self.node.root
+        components = [ii.component for ii in self.node.reverse() if ii is not root]
+        return os.fspath(Path(*components[::-1]))
+
+    @property
+    def for_moving(self) -> bool:
+        """Return ``True`` if the instance will be moved to a new location
+        within the File-set.
+        """
+        if self.for_addition:
+            return False
+
+        if self["ReferencedFileID"].VM == 1:
+            file_id = self.FileID.split(os.path.sep)
+            return [self.ReferencedFileID] != file_id
+
+        return cast(bool, self.ReferencedFileID != self.FileID.split(os.path.sep))
+
+    def __contains__(self, name: str | int) -> bool:
+        """Return ``True`` if the element with keyword or tag `name` is
+        in one of the corresponding directory records.
+
+        Parameters
+        ----------
+        name : str or int
+            The element keyword or tag to search for.
+
+        Returns
+        -------
+        bool
+            ``True`` if the corresponding element is present, ``False``
+            otherwise.
+        """
+        try:
+            self[name]
+        except KeyError:
+            return False
+
+        return True
 
 
 DSPathType = Dataset | str | os.PathLike
