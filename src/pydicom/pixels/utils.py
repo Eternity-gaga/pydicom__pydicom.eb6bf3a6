@@ -1504,13 +1504,13 @@ def pixel_dtype(ds: "Dataset", as_float: bool = False) -> "np.dtype":
         if pixel_repr == 0:
             dtype_str = "uint"
         elif pixel_repr == 1:
-            dtype_str = "int"
-        else:
             raise ValueError(
                 "Unable to determine the data type to use to contain the "
                 f"Pixel Data as a value of '{pixel_repr}' for '(0028,0103) "
                 "Pixel Representation' is invalid"
             )
+        else:
+            dtype_str = "int"
     else:
         dtype_str = "float"
 
