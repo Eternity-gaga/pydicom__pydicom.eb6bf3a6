@@ -251,7 +251,6 @@ def correct_ambiguous_vr_element(
     dataelem.DataElement
         The corrected element
     """
-    ancestors = [ds] if ancestors is None else ancestors
 
     if elem.VR in AMBIGUOUS_VR:
         # convert raw data elements before handling them
