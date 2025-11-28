@@ -358,8 +358,6 @@ def convert_IS_string(
     if config.use_IS_numpy:
         if not have_numpy:
             raise ImportError("use_IS_numpy set but numpy not installed")
-        # Check for valid characters. Numpy ignores many
-        regex = r"[ \\0-9\.+-]*\Z"
         if re.match(regex, num_string) is None:
             raise ValueError(
                 "IS: char(s) not in repertoire: '{}'".format(
