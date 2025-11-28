@@ -22,24 +22,102 @@ Buffer = bytes | bytearray | memoryview
 class CoderBase:
     """Base class for Decoder and Encoder."""
 
-    def __init__(self, uid: UID, decoder: bool) -> None:
-        """Create a new data decoder or encoder.
+    def _validate_plugins(
+        self, plugin: str = ""
+    ) -> dict[str, "DecodeFunction"] | dict[str, "EncodeFunction"]:
+        """Return available plugins.
 
         Parameters
         ----------
-        uid : pydicom.uid.UID
-            The supported *Transfer Syntax UID*.
-        decoder : bool
-            ``True`` for a decoder subclass, ``False`` for an encoder subclass.
+        plugin : str, optional
+            If not used (default) then return all available plugins, otherwise
+            only return the plugin with a matching name (if it's available).
+
+        Returns
+        -------
+        dict[str, DecodeFunction] | dict[str, EncodeFunction]
+            A dict of available {plugin name: decode/encode function} that can
+            be used to decode/encode the corresponding pixel data.
         """
-        # The *Transfer Syntax UID* data will be encoded to
-        self._uid = uid
-        # Available plugins
-        self._available: dict[str, Callable] = {}
-        # Unavailable plugins - missing dependencies or other reason
-        self._unavailable: dict[str, tuple[str, ...]] = {}
-        # True for a Decoder class, False for an Encoder class
-        self._decoder = decoder
+        if self._decoder and not self.UID.is_encapsulated:
+            return {}  # type: ignore[return-value]
+
+        if plugin:
+            if plugin in self._available:
+                return {plugin: self._available[plugin]}
+
+            if deps := self._unavailable.get(plugin, None):
+                missing = deps[0]
+                if len(deps) > 1:
+                    missing = f"{', '.join(deps[:-1])} and {deps[-1]}"
+
+                raise RuntimeError(
+                    f"Unable to use the '{plugin}' plugin because it's "
+                    f"missing dependencies - requires {missing}"
+                )
+
+            msg = (
+                f"No plugin named '{plugin}' has been added to '{self.UID.keyword}"
+                f"{type(self).__name__}'"
+            )
+            if self._available:
+                names = [f"'{k}'" for k in self._available.keys()]
+                msg += f", available plugins are: {', '.join(names)}"
+
+            raise ValueError(msg)
+
+        if self._available:
+            return self._available.copy()
+
+        verb = "decode" if self._decoder else "encode"
+        missing = "\n".join([f"\t{s}" for s in self.missing_dependencies])
+        raise RuntimeError(
+            f"Unable to {verb} because all plugins are missing dependencies:\n{missing}"
+        )
+
+    @property
+    def is_native(self) -> bool:
+        """Return ``True`` if the decoder is for an native transfer
+        syntax, ``False`` otherwise.
+        """
+        return not self.is_encapsulated
+
+    def add_plugins(self, plugins: list[tuple[str, tuple[str, str]]]) -> None:
+        """Add multiple plugins to the class instance.
+
+        .. warning::
+
+            This method is not thread-safe.
+
+        The requirements for encoding plugins are available
+        :doc:`here</guides/encoding/encoder_plugins>`, while the requirements
+        for decoding plugins are available :doc:`here
+        </guides/decoding/decoder_plugins>`.
+
+        Only encoding plugins should be added to
+        :class:`~pydicom.pixels.encoders.base.Encoder` class instances
+        and only decoding plugins should be added to
+        :class:`~pydicom.pixels.decoders.base.Decoder` class instances.
+
+        Parameters
+        ----------
+        plugins : list[tuple[str, tuple[str, str]]]
+            A list of [label, import path] for the plugins, where:
+
+            * `label` is the label to use for the plugin, which should be unique.
+            * `import path` is the module import path and the function's
+              name (e.g. ``('pydicom.pixels.encoders.pylibjpeg', 'encode_pixel_data')``
+              or ``('pydicom.pixels.decoders.pylibjpeg', 'decode_pixel_data')``).
+        """
+        for label, import_path in plugins:
+            self.add_plugin(label, import_path)
+
+    @property
+    def is_encapsulated(self) -> bool:
+        """Return ``True`` if the decoder is for an encapsulated transfer
+        syntax, ``False`` otherwise.
+        """
+        return self.UID.is_encapsulated
 
     def add_plugin(self, label: str, import_path: tuple[str, str]) -> None:
         """Add a plugin to the class instance.
@@ -99,59 +177,10 @@ class CoderBase:
 
             self._unavailable[label] = deps[self.UID]
 
-    def add_plugins(self, plugins: list[tuple[str, tuple[str, str]]]) -> None:
-        """Add multiple plugins to the class instance.
-
-        .. warning::
-
-            This method is not thread-safe.
-
-        The requirements for encoding plugins are available
-        :doc:`here</guides/encoding/encoder_plugins>`, while the requirements
-        for decoding plugins are available :doc:`here
-        </guides/decoding/decoder_plugins>`.
-
-        Only encoding plugins should be added to
-        :class:`~pydicom.pixels.encoders.base.Encoder` class instances
-        and only decoding plugins should be added to
-        :class:`~pydicom.pixels.decoders.base.Decoder` class instances.
-
-        Parameters
-        ----------
-        plugins : list[tuple[str, tuple[str, str]]]
-            A list of [label, import path] for the plugins, where:
-
-            * `label` is the label to use for the plugin, which should be unique.
-            * `import path` is the module import path and the function's
-              name (e.g. ``('pydicom.pixels.encoders.pylibjpeg', 'encode_pixel_data')``
-              or ``('pydicom.pixels.decoders.pylibjpeg', 'decode_pixel_data')``).
-        """
-        for label, import_path in plugins:
-            self.add_plugin(label, import_path)
-
     @property
-    def is_available(self) -> bool:
-        """Return ``True`` if plugins are available that can be used to encode or
-        decode data, ``False`` otherwise.
-        """
-        if self._decoder and not self.UID.is_encapsulated:
-            return True
-
-        return bool(self._available)
-
-    @property
-    def is_encapsulated(self) -> bool:
-        """Return ``True`` if the decoder is for an encapsulated transfer
-        syntax, ``False`` otherwise.
-        """
-        return self.UID.is_encapsulated
-
-    @property
-    def is_native(self) -> bool:
-        """Return ``True`` if the decoder is for an native transfer
-        syntax, ``False`` otherwise.
-        """
-        return not self.is_encapsulated
+    def UID(self) -> UID:
+        """Return the corresponding *Transfer Syntax UID* as :class:`~pydicom.uid.UID`."""
+        return self._uid
 
     @property
     def missing_dependencies(self) -> list[str]:
@@ -189,62 +218,33 @@ class CoderBase:
             raise ValueError(f"Unable to remove '{label}', no such plugin'")
 
     @property
-    def UID(self) -> UID:
-        """Return the corresponding *Transfer Syntax UID* as :class:`~pydicom.uid.UID`."""
-        return self._uid
+    def is_available(self) -> bool:
+        """Return ``True`` if plugins are available that can be used to encode or
+        decode data, ``False`` otherwise.
+        """
+        if self._decoder and not self.UID.is_encapsulated:
+            return True
 
-    def _validate_plugins(
-        self, plugin: str = ""
-    ) -> dict[str, "DecodeFunction"] | dict[str, "EncodeFunction"]:
-        """Return available plugins.
+        return bool(self._available)
+
+    def __init__(self, uid: UID, decoder: bool) -> None:
+        """Create a new data decoder or encoder.
 
         Parameters
         ----------
-        plugin : str, optional
-            If not used (default) then return all available plugins, otherwise
-            only return the plugin with a matching name (if it's available).
-
-        Returns
-        -------
-        dict[str, DecodeFunction] | dict[str, EncodeFunction]
-            A dict of available {plugin name: decode/encode function} that can
-            be used to decode/encode the corresponding pixel data.
+        uid : pydicom.uid.UID
+            The supported *Transfer Syntax UID*.
+        decoder : bool
+            ``True`` for a decoder subclass, ``False`` for an encoder subclass.
         """
-        if self._decoder and not self.UID.is_encapsulated:
-            return {}  # type: ignore[return-value]
-
-        if plugin:
-            if plugin in self._available:
-                return {plugin: self._available[plugin]}
-
-            if deps := self._unavailable.get(plugin, None):
-                missing = deps[0]
-                if len(deps) > 1:
-                    missing = f"{', '.join(deps[:-1])} and {deps[-1]}"
-
-                raise RuntimeError(
-                    f"Unable to use the '{plugin}' plugin because it's "
-                    f"missing dependencies - requires {missing}"
-                )
-
-            msg = (
-                f"No plugin named '{plugin}' has been added to '{self.UID.keyword}"
-                f"{type(self).__name__}'"
-            )
-            if self._available:
-                names = [f"'{k}'" for k in self._available.keys()]
-                msg += f", available plugins are: {', '.join(names)}"
-
-            raise ValueError(msg)
-
-        if self._available:
-            return self._available.copy()
-
-        verb = "decode" if self._decoder else "encode"
-        missing = "\n".join([f"\t{s}" for s in self.missing_dependencies])
-        raise RuntimeError(
-            f"Unable to {verb} because all plugins are missing dependencies:\n{missing}"
-        )
+        # The *Transfer Syntax UID* data will be encoded to
+        self._uid = uid
+        # Available plugins
+        self._available: dict[str, Callable] = {}
+        # Unavailable plugins - missing dependencies or other reason
+        self._unavailable: dict[str, tuple[str, ...]] = {}
+        # True for a Decoder class, False for an Encoder class
+        self._decoder = decoder
 
 
 # TODO: Python 3.11 switch to StrEnum
