@@ -173,8 +173,8 @@ def _DA_from_str(value: str) -> DA:
 
 
 def convert_DA_string(
-    byte_string: bytes, is_little_endian: bool, struct_format: str | None = None
-) -> str | DA | MutableSequence[str] | MutableSequence[DA]:
+    byte_string: bytes, is_little_endian: bool, struct_format: None | str = None
+) -> MutableSequence[str] | str | DA | MutableSequence[DA]:
     """Return a decoded 'DA' value.
 
     Parameters
