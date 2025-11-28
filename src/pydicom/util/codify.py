@@ -352,7 +352,7 @@ def code_file(
 
 
 def code_file_from_dataset(
-    ds: Dataset, exclude_size: int | None = None, include_private: bool = False
+    ds: Dataset, exclude_size: None | int = None, include_private: bool = False
 ) -> str:
     """Write a complete source code file to recreate a DICOM file
 
