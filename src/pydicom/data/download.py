@@ -29,7 +29,7 @@ try:
                 self, b: int = 1, bsize: int = 1, tsize: int | None = None
             ) -> None:
                 if tsize is not None:
-                    self.total = tsize
+                    pass
                 self.update(b * bsize - self.n)
 
     USE_PROGRESS_BAR = True
