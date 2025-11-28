@@ -156,7 +156,6 @@ class CoderBase:
     @property
     def missing_dependencies(self) -> list[str]:
         """Return nice strings for plugins with missing dependencies."""
-        s = []
         for label, deps in self._unavailable.items():
             if not deps:
                 # A plugin might have no dependencies and be unavailable for
