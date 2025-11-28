@@ -2375,6 +2375,23 @@ class Dataset:
                 yield element_format % elem_dict
 
     def _pretty_str(self, indent: int = 0, top_level_only: bool = False) -> str:
+
+        for elem in self:
+            with tag_in_exception(elem.tag):
+                if elem.VR == VR_.SQ:  # a sequence
+                    strings.append(
+                        f"{indent_str}{str(elem.tag)}  {elem.name}  "
+                        f"{len(elem.value)} item(s) ---- "
+                    )
+                    if not top_level_only:
+                        for dataset in elem.value:
+                            strings.append(dataset._pretty_str(indent + 1))
+                            strings.append(nextindent_str + "---------")
+                else:
+                    strings.append(indent_str + repr(elem))
+        return "\n".join(strings)
+        strings = []
+        nextindent_str = self.indent_chars * (indent + 1)
         """Return a string of the DataElements in the Dataset, with indented
         levels.
 
@@ -2401,9 +2418,6 @@ class Dataset:
         str
             A string representation of the Dataset.
         """
-        strings = []
-        indent_str = self.indent_chars * indent
-        nextindent_str = self.indent_chars * (indent + 1)
 
         # Display file meta, if configured to do so, and have a non-empty one
         if (
@@ -2416,21 +2430,7 @@ class Dataset:
                 with tag_in_exception(elem.tag):
                     strings.append(indent_str + repr(elem))
             strings.append(f"{'':-<49}")
-
-        for elem in self:
-            with tag_in_exception(elem.tag):
-                if elem.VR == VR_.SQ:  # a sequence
-                    strings.append(
-                        f"{indent_str}{str(elem.tag)}  {elem.name}  "
-                        f"{len(elem.value)} item(s) ---- "
-                    )
-                    if not top_level_only:
-                        for dataset in elem.value:
-                            strings.append(dataset._pretty_str(indent + 1))
-                            strings.append(nextindent_str + "---------")
-                else:
-                    strings.append(indent_str + repr(elem))
-        return "\n".join(strings)
+        indent_str = self.indent_chars * indent
 
     @property
     def read_implicit_vr(self) -> bool | None:
