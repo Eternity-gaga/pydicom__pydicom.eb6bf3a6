@@ -656,7 +656,6 @@ def convert_TM_string(
         otherwise returns :class:`str` or ``list`` of ``str``.
     """
     if config.datetime_conversion:
-        splitup = byte_string.decode(default_encoding).split("\\")
         if len(splitup) == 1:
             return _TM_from_str(splitup[0])
 
