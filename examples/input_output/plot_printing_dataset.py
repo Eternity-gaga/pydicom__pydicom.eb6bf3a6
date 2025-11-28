@@ -20,25 +20,19 @@ def myprint(ds, indent=0):
 
     Modelled after Dataset._pretty_str()
     """
-    dont_print = ["Pixel Data", "File Meta Information Version"]
-
-    indent_string = "   " * indent
-    next_indent_string = "   " * (indent + 1)
-
+    indent_str = "   " * indent
+    next_indent = indent + 1
+    
     for elem in ds:
-        if elem.VR == "SQ":  # a sequence
-            print(indent_string, elem.name)
-            for sequence_item in elem.value:
-                myprint(sequence_item, indent + 1)
-                print(next_indent_string + "---------")
-        else:
-            if elem.name in dont_print:
-                print("""<item not printed -- in the "don't print" list>""")
-            else:
-                repr_value = repr(elem.value)
-                if len(repr_value) > 50:
-                    repr_value = repr_value[:50] + "..."
-                print(f"{indent_string} {elem.name} = {repr_value}")
+        if elem.VR == "SQ":  # Handle sequence
+            print("{}{} {} {}:".format(
+                indent_str, elem.tag, elem.VR, elem.name))
+            for item in elem.value:
+                myprint(item, next_indent)
+                print(indent_str + "   ---")  # Separator between items
+        else:  # Handle regular data element
+            print("{}{} {} {}: {}".format(
+                indent_str, elem.tag, elem.VR, elem.name, elem.value))
 
 
 ds = examples.mr
