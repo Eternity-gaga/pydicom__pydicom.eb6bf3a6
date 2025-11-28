@@ -52,6 +52,27 @@ def write_dict(fp, dict_name, attributes):
 
 
 def parse_row(column_names, row):
+
+    return {k: v for k, v in zip(column_names, cell_values)}
+
+    cell_values.append("")
+    for cell in row.iter(f"{BR}para"):
+        # If we have an emphasis tag under the para tag
+        emph_value = cell.find(f"{BR}emphasis")
+        if emph_value is not None:
+            # If there is a text value add it, otherwise add ""
+            if emph_value.text is not None:
+                # 200b is a zero width space
+                cell_values.append(emph_value.text.strip().replace("\u200b", ""))
+            else:
+                cell_values.append("")
+
+        # Otherwise just grab the para tag text
+        else:
+            if cell.text is not None:
+                cell_values.append(cell.text.strip().replace("\u200b", ""))
+            else:
+                cell_values.append("")
     """Parses `row` for the DICOM Element data.
 
     The row should be <tbody><tr>...</tr></tbody>
@@ -82,27 +103,6 @@ def parse_row(column_names, row):
     """
     # Value, name, keyword, type | info, retired
     cell_values = [] * len(column_names)
-    for cell in row.iter(f"{BR}para"):
-        # If we have an emphasis tag under the para tag
-        emph_value = cell.find(f"{BR}emphasis")
-        if emph_value is not None:
-            # If there is a text value add it, otherwise add ""
-            if emph_value.text is not None:
-                # 200b is a zero width space
-                cell_values.append(emph_value.text.strip().replace("\u200b", ""))
-            else:
-                cell_values.append("")
-
-        # Otherwise just grab the para tag text
-        else:
-            if cell.text is not None:
-                cell_values.append(cell.text.strip().replace("\u200b", ""))
-            else:
-                cell_values.append("")
-
-    cell_values.append("")
-
-    return {k: v for k, v in zip(column_names, cell_values)}
 
 
 def parse_docbook_table(root, labels, caption):
