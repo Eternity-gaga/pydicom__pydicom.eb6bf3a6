@@ -1803,8 +1803,6 @@ class FileSet:
         """Return the absolute path to the File-set root directory as
         :class:`str` (if set) or ``None`` otherwise.
         """
-        if self._path is not None:
-            return os.fspath(self._path)
 
         return self._path
 
