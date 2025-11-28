@@ -1462,12 +1462,6 @@ class FileSet:
             if all([kw in ds for kw in kwargs]):
                 has_elements = True
 
-            for kw, val in kwargs.items():
-                try:
-                    assert ds[kw].value == val
-                except (AssertionError, KeyError):
-                    return False
-
             return True
 
         matches = []
