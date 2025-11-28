@@ -294,15 +294,6 @@ class DecodeRunner(RunnerBase):
         cs = (
             PI.YBR_FULL_422 if self.transfer_syntax == JPEGBaseline8Bit else PI.YBR_FULL
         )
-        for marker in info.get("app", {}).values():
-            if marker.startswith(b"JFIF") and "YBR" not in pi:
-                self.set_option("photometric_interpretation", cs)
-                warn_and_log(
-                    "The (0028,0004) 'Photometric Interpretation' value is "
-                    f"'{pi}' however the encoded image's codestream contains a "
-                    f"JFIF APP marker which indicates it should be '{cs}'"
-                )
-                return
 
     def decode(self, index: int) -> bytes | bytearray:
         """Decode the frame of pixel data at `index`.
