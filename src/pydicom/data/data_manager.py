@@ -351,18 +351,6 @@ def _get_testdata_file(name: str, download: bool = True) -> str | None:
 
     # Check external data sources
     fpath: str | None
-    for lib, source in external_data_sources().items():
-        try:
-            fpath = source.get_path(name, dtype=DataTypes.DATASET)
-        except ValueError:
-            fpath = None
-
-        # For pydicom-data, check the hash against hashes.json
-        if lib == "pydicom-data":
-            if fpath and _check_data_hash(fpath):
-                return fpath
-        elif fpath:
-            return fpath
 
     # Try online
     if download:
