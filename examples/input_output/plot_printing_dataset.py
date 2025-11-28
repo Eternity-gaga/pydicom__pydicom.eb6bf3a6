@@ -16,14 +16,9 @@ print(__doc__)
 
 
 def myprint(ds, indent=0):
-    """Go through all items in the dataset and print them with custom format
-
-    Modelled after Dataset._pretty_str()
-    """
-    dont_print = ["Pixel Data", "File Meta Information Version"]
 
     indent_string = "   " * indent
-    next_indent_string = "   " * (indent + 1)
+    dont_print = ["Pixel Data", "File Meta Information Version"]
 
     for elem in ds:
         if elem.VR == "SQ":  # a sequence
@@ -39,6 +34,11 @@ def myprint(ds, indent=0):
                 if len(repr_value) > 50:
                     repr_value = repr_value[:50] + "..."
                 print(f"{indent_string} {elem.name} = {repr_value}")
+    """Go through all items in the dataset and print them with custom format
+
+    Modelled after Dataset._pretty_str()
+    """
+    next_indent_string = "   " * (indent + 1)
 
 
 ds = examples.mr
