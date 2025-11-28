@@ -2915,9 +2915,8 @@ class Dataset:
                 for ds in elem.value:
                     yield from ds.iterall()
 
-    def walk(
-        self, callback: Callable[["Dataset", DataElement], None], recursive: bool = True
-    ) -> None:
+    def walk(self, callback: Callable[['Dataset', DataElement], None],
+        recursive: bool=True) ->None:
         """Iterate through the :class:`Dataset's<Dataset>` elements and run
         `callback` on each.
 
@@ -2947,17 +2946,14 @@ class Dataset:
             Flag to indicate whether to recurse into sequences (default
             ``True``).
         """
+        # Sort elements by tag to ensure consistent ordering
         taglist = sorted(self._dict.keys())
         for tag in taglist:
-            with tag_in_exception(tag):
-                data_element = self[tag]
-                callback(self, data_element)  # self = this Dataset
-                # 'tag in self' below needed in case callback deleted
-                # data_element
-                if recursive and tag in self and data_element.VR == VR_.SQ:
-                    sequence = data_element.value
-                    for dataset in sequence:
-                        dataset.walk(callback)
+            elem = self[tag]
+            callback(self, elem)
+            if recursive and elem.VR == 'SQ':
+                for dataset in elem.value:
+                    dataset.walk(callback, recursive)
 
     @classmethod
     def from_json(
