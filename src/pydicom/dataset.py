@@ -1217,12 +1217,8 @@ class Dataset:
     def get_item(self, key: TagType, *, keep_deferred: bool = ...) -> DataElement:
         pass  # pragma: no cover
 
-    def get_item(
-        self,
-        key: "slice | TagType",
-        *,
-        keep_deferred: bool = False,
-    ) -> "Dataset | DataElement | RawDataElement | None":
+    def get_item(self, key: 'slice | TagType', *, keep_deferred: bool=False
+        ) ->'Dataset | DataElement | RawDataElement | None':
         """Return the raw data element if possible.
 
         It will be raw if the user has never accessed the value, or set their
@@ -1253,14 +1249,36 @@ class Dataset:
         if isinstance(key, slice):
             return self._dataset_slice(key)
 
-        elem = self._dict.get(Tag(key))
-        # If a deferred read, return using __getitem__ to read and convert it
-        if (
-            isinstance(elem, RawDataElement)
-            and not keep_deferred
-            and elem.value is None
-        ):
-            return self[key]
+        if isinstance(key, BaseTag):
+            tag = key
+        else:
+            try:
+                tag = Tag(key)
+            except Exception as exc:
+                raise KeyError(f"'{key}'") from exc
+
+        elem = self._dict[tag]
+
+        if isinstance(elem, RawDataElement):
+            if elem.value is None and elem.length != 0 and not keep_deferred:
+                from pydicom.filereader import read_deferred_data_element
+                elem = read_deferred_data_element(
+                    self.fileobj_type, self.filename, self.timestamp, elem
+                )
+
+                if tag != BaseTag(0x00080005):
+                    character_set = self.original_character_set or self._character_set
+                else:
+                    character_set = default_encoding
+                elem = DataElement_from_raw(elem, character_set, self)
+                self[tag] = elem
+
+                if elem.VR == VR_.SQ:
+                    self._set_pixel_representation(elem)
+
+                if elem.VR in AMBIGUOUS_VR:
+                    from pydicom.filewriter import correct_ambiguous_vr_element
+                    self[tag] = correct_ambiguous_vr_element(elem, self, elem[6])
 
         return elem
 
