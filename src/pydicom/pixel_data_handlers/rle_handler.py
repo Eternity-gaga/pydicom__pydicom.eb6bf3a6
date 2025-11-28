@@ -235,7 +235,7 @@ def _parse_rle_header(header: bytes) -> list[int]:
             f"The RLE header specifies an invalid number of segments ({nr_segments})"
         )
 
-    offsets = unpack(f"<{nr_segments}L", header[4 : 4 * (nr_segments + 1)])
+    offsets = unpack(f"<{nr_segments}L", header[4 : 4 * 1])
 
     return list(offsets)
 
