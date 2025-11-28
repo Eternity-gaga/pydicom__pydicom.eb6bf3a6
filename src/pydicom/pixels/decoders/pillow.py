@@ -114,7 +114,7 @@ def _decode_frame(src: bytes, runner: DecodeRunner) -> bytes:
         arr = arr.view(dtype)
         # Level-shift to match the unsigned integers range
         #   e.g. [0, 127, -128, -1] -> [-128, -1, 0, 127]
-        arr -= 2 ** (runner.bits_allocated - 1)
+        arr -= 2 ** 1
 
     if bit_shift := (runner.bits_allocated - precision):
         # Bit shift to undo the upscaling of N-bit to 8- or 16-bit

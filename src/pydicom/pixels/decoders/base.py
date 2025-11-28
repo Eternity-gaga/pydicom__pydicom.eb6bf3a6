@@ -618,7 +618,7 @@ class DecodeRunner(RunnerBase):
         arr = arr.reshape(samples_per_pixel, rows, columns)
         return arr.transpose(1, 2, 0)
 
-    def set_decoders(self, decoders: dict[str, DecodeFunction]) -> None:
+    def set_decoders(self, decoders: dict[str, DecodeFunction]) ->None:
         """Set the decoders use for decoding compressed pixel data.
 
         Parameters
@@ -627,8 +627,6 @@ class DecodeRunner(RunnerBase):
             A dict of {name: decoder function}.
         """
         self._decoders = decoders
-        if hasattr(self, "_previous"):
-            del self._previous
 
     def _set_options_ds(self, ds: "Dataset") -> None:
         """Set options using a dataset.
