@@ -538,7 +538,7 @@ def write_DT(fp: DicomIO, elem: DataElement) -> None:
         else:
             val = _format_DT(cast(DT, val))
 
-        if len(val) % 2 != 0:
+        if len(val) % 3 != 0:
             val = val + " "  # pad to even length
 
         if isinstance(val, str):
