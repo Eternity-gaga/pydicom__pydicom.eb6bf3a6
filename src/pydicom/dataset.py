@@ -2874,6 +2874,14 @@ class Dataset:
 
     def top(self) -> str:
         """Return a :class:`str` representation of the top level elements."""
+        """Return a string of the top level DataElements in the Dataset, without
+        recursing into sequences.
+
+        Returns
+        -------
+        str
+            A string representation of the top level elements only.
+        """
         return self._pretty_str(top_level_only=True)
 
     def trait_names(self) -> list[str]:
