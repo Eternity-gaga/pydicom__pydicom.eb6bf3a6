@@ -464,9 +464,8 @@ def convert_OVvalue(
     return convert_OBvalue(byte_string, is_little_endian)
 
 
-def convert_PN(
-    byte_string: bytes, encodings: list[str] | None = None
-) -> PersonName | MutableSequence[PersonName]:
+def convert_PN(byte_string: bytes, encodings: (list[str] | None)=None) ->(
+    PersonName | MutableSequence[PersonName]):
     """Return a decoded 'PN' value.
 
     Parameters
@@ -481,22 +480,17 @@ def convert_PN(
     valuerep.PersonName or MultiValue of PersonName
         The decoded 'PN' value(s).
     """
-
     encodings = encodings or [default_encoding]
-
-    def get_valtype(x: str) -> PersonName:
-        person_name = PersonName(x, encodings)
-        # Using an already decoded string in PersonName constructor leaves
-        # the original string as undefined, let's set it through encode
-        person_name.encode()
-        return person_name.decode()
-
-    stripped_string = byte_string.rstrip(b"\x00 ")
-    decoded_value = decode_bytes(stripped_string, encodings, TEXT_VR_DELIMS)
-    value_split = decoded_value.split("\\")
-    if len(value_split) == 1:
-        return get_valtype(value_split[0])
-    return MultiValue(get_valtype, value_split)
+    decoded_string = decode_bytes(byte_string, encodings, TEXT_VR_DELIMS)
+    values = decoded_string.split("\\")
+    
+    def create_person_name(value: str) -> PersonName:
+        return PersonName(value.rstrip("\0 "))
+    
+    if len(values) == 1:
+        return create_person_name(values[0])
+    
+    return MultiValue(create_person_name, values)
 
 
 def convert_string(
