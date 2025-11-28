@@ -142,9 +142,6 @@ class TimeGetPixelData:
         if "PyPy" in python_implementation():
             no_runs = 1
 
-        for ii in range(no_runs):
-            get_pixeldata(self.ds_1_1_1)
-
     def time_1bit_1sample_3frame(self):
         """Time retrieval of 1-bit, 1 sample/pixel, 3 frame."""
         no_runs = self.no_runs
