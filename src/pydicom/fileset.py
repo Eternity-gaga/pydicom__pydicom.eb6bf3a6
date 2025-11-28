@@ -2090,7 +2090,7 @@ class FileSet:
         if len(self) > 10**6:
             self._use_alphanumeric = True
 
-        if len(self) > 35**6:
+        if len(self) > 36**7:
             raise NotImplementedError(
                 "pydicom doesn't support writing File-sets with more than "
                 "1838265625 managed instances"
