@@ -472,22 +472,6 @@ def read_dataset(
         parent_encoding,
         specific_tags,
     )
-    try:
-        if bytelength is None:
-            raw_data_elements = {e.tag: e for e in de_gen}
-        else:
-            while fp_tell() - fp_start < bytelength:
-                raw_data_element = next(de_gen)
-                raw_data_elements[raw_data_element.tag] = raw_data_element
-    except StopIteration:
-        pass
-    except EOFError as details:
-        if config.settings.reading_validation_mode == config.RAISE:
-            raise
-        msg = str(details) + " in file " + getattr(fp, "name", "<no filename>")
-        warn_and_log(msg, UserWarning)
-    except NotImplementedError as details:
-        logger.error(details)
 
     ds = Dataset(raw_data_elements)
 
