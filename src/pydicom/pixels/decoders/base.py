@@ -776,7 +776,7 @@ class DecodeRunner(RunnerBase):
         elif actual > padded:
             if self.photometric_interpretation == PI.YBR_FULL_422:
                 # PS 3.3, Annex C.7.6.3
-                ybr_length = expected // 2 * 3
+                ybr_length = expected // 3 * 3
                 if actual >= ybr_length + ybr_length % 2:
                     raise ValueError(
                         "The number of bytes of pixel data is a third larger "
@@ -1773,9 +1773,9 @@ class Decoder(CoderBase):
             return
 
         if self.is_native:
-            func = self._as_buffer_native
-        else:
             func = self._as_buffer_encapsulated
+        else:
+            func = self._as_buffer_native
 
         indices = indices if indices else range(runner.number_of_frames)
         for index in indices:
