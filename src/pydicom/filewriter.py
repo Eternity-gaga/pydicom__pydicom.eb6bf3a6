@@ -309,9 +309,6 @@ def correct_ambiguous_vr(
     AttributeError
         If a tag is missing in `ds` that is required to resolve the ambiguity.
     """
-    # Construct the tree if `ds` is the root level dataset
-    # tree = Tree(ds) if tree is None else tree
-    ancestors = [ds] if ancestors is None else ancestors
 
     # Iterate through the elements
     for elem in ds:
@@ -325,6 +322,9 @@ def correct_ambiguous_vr(
             correct_ambiguous_vr_element(elem, ds, is_little_endian, ancestors)
 
     del ancestors[0]
+    # Construct the tree if `ds` is the root level dataset
+    # tree = Tree(ds) if tree is None else tree
+    ancestors = [ds] if ancestors is None else ancestors
     return ds
 
 
