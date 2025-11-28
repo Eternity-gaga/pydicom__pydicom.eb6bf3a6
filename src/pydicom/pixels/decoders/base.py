@@ -304,7 +304,7 @@ class DecodeRunner(RunnerBase):
                 )
                 return
 
-    def decode(self, index: int) -> bytes | bytearray:
+    def decode(self, index: int) ->(bytes | bytearray):
         """Decode the frame of pixel data at `index`.
 
         Parameters
@@ -317,8 +317,6 @@ class DecodeRunner(RunnerBase):
         bytes | bytearray
             The decoded frame of pixel data.
         """
-        # For encapsulated data `self.src` should not be memoryview to avoid
-        #   creating a duplicate object in memory by the encapsulation functions
         src = get_frame(
             self.src,
             index,
@@ -326,7 +324,19 @@ class DecodeRunner(RunnerBase):
             extended_offsets=self.extended_offsets,
         )
         self._get_frame_info(src)
-
+    
+        # Try the previously successful decoder first (if available)
+        name, func = getattr(self, "_previous", (None, None))
+        if func:
+            try:
+                return func(src, self)
+            except Exception:
+                LOGGER.warning(
+                    f"The decoding plugin '{name}' failed to decode the "
+                    f"frame at index {index}"
+                )
+    
+        # Otherwise try all decoders
         return self._decode_frame(src)
 
     def _decode_frame(self, src: bytes) -> bytes | bytearray:
