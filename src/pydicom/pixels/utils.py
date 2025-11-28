@@ -1225,17 +1225,45 @@ def pack_bits(arr: "np.ndarray", pad: bool = True) -> bytes:
     return packed
 
 
-def _passes_version_check(package_name: str, minimum_version: tuple[int, ...]) -> bool:
+def _passes_version_check(package_name: str, minimum_version: tuple[int, ...]
+    ) ->bool:
     """Return True if `package_name` is available and its version is greater or
     equal to `minimum_version`
     """
     try:
-        module = importlib.import_module(package_name, "__version__")
-        return tuple(int(x) for x in module.__version__.split(".")) >= minimum_version
-    except Exception as exc:
-        LOGGER.exception(exc)
-
-    return False
+        module = importlib.import_module(package_name)
+        version_str = getattr(module, '__version__', '0')
+        
+        # Split version string into components and convert to integers
+        version_parts = []
+        for part in version_str.split('.'):
+            try:
+                version_parts.append(int(part))
+            except ValueError:
+                # Handle non-numeric parts (like 'rc', 'dev' etc) by taking the numeric prefix
+                # This is a simple approach - may need refinement for complex version strings
+                num_part = ''
+                for c in part:
+                    if c.isdigit():
+                        num_part += c
+                    else:
+                        break
+                version_parts.append(int(num_part) if num_part else 0)
+        
+        # Pad version parts with zeros if needed for comparison
+        version_parts += [0] * (len(minimum_version) - len(version_parts))
+        
+        # Compare each version component
+        for actual, required in zip(version_parts, minimum_version):
+            if actual > required:
+                return True
+            if actual < required:
+                return False
+        
+        return True  # All components equal
+    
+    except ImportError:
+        return False
 
 
 def pixel_array(
