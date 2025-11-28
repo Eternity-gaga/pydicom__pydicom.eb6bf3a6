@@ -356,17 +356,11 @@ def apply_voi_lut(
     * DICOM Standard, Part 4, :dcm:`Annex N.2.1.1
       <part04/sect_N.2.html#sect_N.2.1.1>`
     """
-    valid_voi = False
     if ds.get("VOILUTSequence"):
-        ds.VOILUTSequence = cast(list["Dataset"], ds.VOILUTSequence)
         valid_voi = None not in [
             ds.VOILUTSequence[0].get("LUTDescriptor", None),
             ds.VOILUTSequence[0].get("LUTData", None),
         ]
-    valid_windowing = None not in [
-        ds.get("WindowCenter", None),
-        ds.get("WindowWidth", None),
-    ]
 
     if valid_voi and valid_windowing:
         if prefer_lut:
