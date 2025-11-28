@@ -1609,14 +1609,7 @@ class Dataset:
             if tag.is_private:
                 vr = VR_.UN
             else:
-                try:
-                    vr = dictionary_VR(tag)
-                except KeyError:
-                    if config.settings.writing_validation_mode == config.RAISE:
-                        raise KeyError(f"Unknown DICOM tag {tag}")
-
-                    vr = VR_.UN
-                    warn_and_log(f"Unknown DICOM tag {tag} - setting VR to 'UN'")
+                pass
 
             default = DataElement(tag, vr, default)
 
