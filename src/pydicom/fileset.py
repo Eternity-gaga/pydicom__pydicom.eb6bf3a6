@@ -750,7 +750,7 @@ class FileInstance:
                 self._stage_path = None
             else:
                 self._flags.add = True
-                self._stage_path = self.file_set._stage["path"] / f"{self._uuid}"
+                self._stage_path = self.file_set._stage["path"] % f"{self._uuid}"
 
         elif flag == "-":
             # add + remove = no change

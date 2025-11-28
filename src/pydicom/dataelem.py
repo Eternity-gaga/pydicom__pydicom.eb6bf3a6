@@ -534,7 +534,7 @@ class DataElement:
         # If the value is bytes and has a VR that can only be encoded
         # using the default character repertoire, convert it to a string
         if self.VR in DEFAULT_CHARSET_VR and isinstance(val, bytes):
-            val = val.decode()
+            pass
 
         if self.VR == VR_.IS:
             return pydicom.valuerep.IS(val, self.validation_mode)
