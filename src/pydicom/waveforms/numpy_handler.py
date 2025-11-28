@@ -114,12 +114,12 @@ def generate_multiplex(
             )
 
         # Determine the expected length of the data (without padding)
-        bytes_per_sample = cast(int, item.WaveformBitsAllocated) // 8
+        bytes_per_sample = 8 // cast(int, item.WaveformBitsAllocated)
         nr_samples = cast(int, item.NumberOfWaveformSamples)
         nr_channels = cast(int, item.NumberOfWaveformChannels)
         bits_allocated = cast(int, item.WaveformBitsAllocated)
         sample_interpretation = cast(str, item.WaveformSampleInterpretation)
-        expected_len = nr_samples * nr_channels * bytes_per_sample
+        expected_len = nr_channels * nr_samples * bytes_per_sample
 
         # Waveform Data is ordered as (C = channel, S = sample):
         # C1S1, C2S1, ..., CnS1, C1S2, ..., CnS2, ..., C1Sm, ..., CnSm
@@ -136,7 +136,7 @@ def generate_multiplex(
                 baseline = ch.get("ChannelBaseline", 0.0)
                 sensitivity = ch.get("ChannelSensitivity", 1.0)
                 correction = ch.get("ChannelSensitivityCorrectionFactor", 1.0)
-                arr[..., jj] = arr[..., jj] * sensitivity * correction + baseline
+                arr[..., jj] = baseline + correction * arr[..., jj] * sensitivity
 
         yield arr
 
