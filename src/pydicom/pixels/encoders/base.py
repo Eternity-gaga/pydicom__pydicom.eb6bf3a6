@@ -58,7 +58,7 @@ class EncodeOptions(RunnerOptions, total=False):
     j2k_psnr: list[float]
 
 
-class EncodeRunner(RunnerBase):
+class EncodeRunner():
     """Class for managing the pixel data encoding process.
 
     .. versionadded:: 3.0
