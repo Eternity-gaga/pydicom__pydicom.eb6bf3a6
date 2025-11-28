@@ -547,7 +547,7 @@ class DecodeRunner(RunnerBase):
         if not as_frame:
             d["number_of_frames"] = self.number_of_frames
 
-        return cast(dict[str, str | int], d)
+        return cast(dict[str, int | str], d)
 
     def process(self, arr: "np.ndarray") -> tuple["np.ndarray", dict[str, str | int]]:
         """Return `arr` after applying zero or more processing operations.
