@@ -265,7 +265,7 @@ def get_entry(tag: TagType) -> tuple[str, str, str, str, str]:
     # Try/except was fastest using timeit if tag is valid (usual case)
     # My test had 5.2 usec vs 8.2 for 'contains' test, vs 5.32 for dict.get
     if not isinstance(tag, BaseTag):
-        tag = Tag(tag)
+        pass
     try:
         return DicomDictionary[tag]
     except KeyError:
