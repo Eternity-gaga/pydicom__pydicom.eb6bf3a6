@@ -836,56 +836,25 @@ class Decoder(CoderBase):
     .. versionadded:: 3.0
     """
 
-    def __init__(self, uid: UID) -> None:
-        """Create a new data decoder.
-
-        Parameters
-        ----------
-        uid : pydicom.uid.UID
-            The *Transfer Syntax UID* that the decoder supports.
-        """
-        super().__init__(uid, decoder=True)
-
-    def as_array(
+    def iter_buffer(
         self,
         src: "Dataset | Buffer | BinaryIO",
         *,
-        index: int | None = None,
+        indices: Iterable[int] | None = None,
         validate: bool = True,
-        raw: bool = False,
         decoding_plugin: str = "",
-        **kwargs: DecodeOptions,
-    ) -> tuple["np.ndarray", dict[str, str | int]]:
-        """Return decoded pixel data as :class:`~numpy.ndarray`.
+        **kwargs: Any,
+    ) -> Iterator[tuple[Buffer, dict[str, str | int]]]:
+        """Yield raw decoded pixel data frames as a buffer-like.
 
         .. warning::
 
-            This method requires `NumPy <https://numpy.org/>`_ and may require
-            the installation of additional packages to perform the actual pixel
-            data decoding. See the :doc:`pixel data decompression documentation
-            </guides/user/image_data_handlers>` for more information.
-
-        **Processing**
-
-        The following processing operations on the raw pixel data are always
-        performed:
-
-        * Natively encoded bit-packed pixel data for a :ref:`bits allocated
-          <bits_allocated>` of ``1`` will be unpacked.
-        * Natively encoded pixel data with a :ref:`photometric interpretation
-          <photometric_interpretation>` of ``"YBR_FULL_422"`` will
-          have it's sub-sampling removed.
-        * The output array will be reshaped to the specified dimensions.
-        * JPEG-LS or JPEG 2000 encoded data whose signedness doesn't match the
-          expected :ref:`pixel representation<pixel_representation>` will be
-          converted to match.
-
-        If ``raw = False`` (the default) then the following processing operation
-        will also be performed:
-
-        * Pixel data with a :ref:`photometric interpretation
-          <photometric_interpretation>` of ``"YBR_FULL"`` or
-          ``"YBR_FULL_422"`` will be converted to RGB.
+            This method should only be used by advanced users who understand the
+            intricacies of converting raw decoded DICOM pixel data to a usable
+            form. It may also require the installation of additional packages to
+            perform the actual pixel data decoding (see the :doc:`pixel data
+            decompression documentation</guides/user/image_data_handlers>` for more
+            information).
 
         Parameters
         ----------
@@ -897,27 +866,17 @@ class Decoder(CoderBase):
               *Image Pixel* module elements.
             * :class:`bytes` | :class:`bytearray` | :class:`memoryview`: the
               encoded (and possibly encapsulated) pixel data to be decoded.
-            * :class:`~typing.BinaryIO`: a file-like positioned at the start of
-              the pixel data element's value. The position will be returned
-              to the starting offset prior to returning the array.
+            * :class:`~typing.BinaryIO`: a file-like positioned at the start of the
+              pixel data element's value. The position will be returned
+              to the starting offset only after all frames have been yielded.
 
             When `src` is not a :class:`~pydicom.dataset.Dataset` then a number
             of keyword parameters are also required. Please see the
             :doc:`decoding options documentation</guides/decoding/decoder_options>`
             for more information.
-        index : int | None, optional
-            If ``None`` (default) then return an array containing all the
-            frames in the pixel data, otherwise return one containing only
-            the frame from the specified `index`, which starts at 0 for the
-            first frame.
-        raw : bool, optional
-            If ``True`` then return the decoded pixel data after only
-            minimal processing (see the processing section above). If ``False``
-            (default) then additional processing may be applied to convert the
-            pixel data to it's most commonly used form (such as converting from
-            YCbCr to RGB). To return the raw pixel data with no processing
-            whatsoever, use the :meth:`~pydicom.pixels.decoders.base.Decoder.as_buffer`
-            method.
+        indices : Iterable[int] | None, optional
+            If ``None`` (default) then iterate through the entire pixel data,
+            otherwise only iterate through the frames specified by `indices`.
         validate : bool, optional
             If ``True`` (default) then validate the supplied decoding options
             and encoded pixel data prior to decoding, otherwise if ``False``
@@ -926,45 +885,37 @@ class Decoder(CoderBase):
             The name of the decoding plugin to use when decoding compressed
             pixel data. If no `decoding_plugin` is specified (default) then all
             available plugins will be tried and the result from the first successful
-            one returned. For information on the available plugins for each
+            one yielded. For information on the available plugins for each
             decoder see the :doc:`API documentation</reference/pixels.decoders>`.
         **kwargs
             Optional keyword parameters for controlling decoding are also
             available, please see the :doc:`decoding options documentation
             </guides/decoding/decoder_options>` for more information.
 
-        Returns
+        Yields
         -------
-        numpy.ndarray
-            One or more frames of decoded pixel data shaped as:
+        bytes | bytearray | memoryview
+            A single frame of decoded pixel data.
 
-            * (rows, columns) for single frame, single sample data
-            * (rows, columns, samples) for single frame, multi-sample data
-            * (frames, rows, columns) for multi-frame, single sample data
-            * (frames, rows, columns, samples) for multi-frame, multi-sample data
+            * For natively encoded pixel data when `src` is a buffer-like the
+              same type in `src` will be yielded, except if `view_only` is
+              ``True`` in which case a :class:`memoryview` on the original
+              buffer will be yielded instead. If `src` is a file-like then
+              :class:`bytes` will always be yielded.
+            * Encapsulated pixel data will be yielded as :class:`bytearray`.
 
-            The :class:`~numpy.dtype` for the array will have an
-            :attr:`~numpy.dtype.itemsize` sufficient to contain pixels of at
-            least :ref:`bits allocated<bits_allocated>`.
-
-            A writeable :class:`~numpy.ndarray` is returned by default. For
-            native transfer syntaxes with ``view_only=True``, a read-only
-            :class:`~numpy.ndarray` will be returned if `src` is immutable.
+            8-bit pixel data encoded as **OW** using *Explicit VR Big Endian* will
+            be yielded as-is and may need byte-swapping. To facilitate this
+            an extra byte before the expected start (for an odd `index`) or after
+            the expected end (for an even `index`) is yielded if the frame contains
+            an odd number of pixels.
         dict[str, str | int]
             The :dcm:`Image Pixel<part03/sect_C.7.6.3.html>` module element
-            values resulting from the decoding process that describe the array.
-            See :meth:`DecodeRunner.pixel_properties()
+            values resulting from the decoding process that describe the
+            decoded frame of pixel data. See :meth:`DecodeRunner.pixel_properties()
             <pydicom.pixels.decoders.base.DecodeRunner.pixel_properties>` for the
             possible contents.
         """
-        if not HAVE_NP:
-            raise ImportError(
-                "NumPy is required when converting pixel data to an ndarray"
-            )
-
-        if index is not None and index < 0:
-            raise ValueError("'index' must be greater than or equal to 0")
-
         runner = DecodeRunner(self.UID)
         runner.set_source(src)
         runner.set_options(**kwargs)
@@ -975,42 +926,23 @@ class Decoder(CoderBase):
             ),
         )
 
-        if config.debugging:
-            LOGGER.debug(runner)
-
         if validate:
             runner.validate()
 
+        if self.is_encapsulated and not indices:
+            for buffer in runner.iter_decode():
+                yield buffer, runner.pixel_properties(as_frame=True)
+
+            return
+
         if self.is_native:
-            func = self._as_array_native
-            as_writeable = not runner.get_option("view_only", False)
+            func = self._as_buffer_native
         else:
-            func = self._as_array_encapsulated
-            as_writeable = True
+            func = self._as_buffer_encapsulated
 
-        as_frame = index is not None
-        arr = runner.reshape(func(runner, index), as_frame=as_frame)
-
-        if runner._test_for("sign_correction"):
-            arr = _apply_sign_correction(arr, runner)
-        elif runner._test_for("shift_correction"):
-            arr = _correct_unused_bits(arr, runner)
-
-        overrides: dict[str, str | int] = {}
-        if not raw:
-            # Processing may give us a new writeable array anyway, so do
-            #   it first to avoid an unnecessary ndarray.copy()
-            arr, overrides = runner.process(arr)
-
-        arr = arr.copy() if not arr.flags.writeable and as_writeable else arr
-
-        # Multi-sample arrays are always returned *Planar Configuration* 0
-        runner.set_option("planar_configuration", 0)
-
-        pixel_properties = runner.pixel_properties(as_frame=as_frame)
-        pixel_properties.update(overrides)
-
-        return arr, pixel_properties
+        indices = indices if indices else range(runner.number_of_frames)
+        for index in indices:
+            yield func(runner, index), runner.pixel_properties(as_frame=True)
 
     @staticmethod
     def _as_array_encapsulated(runner: DecodeRunner, index: int | None) -> "np.ndarray":
@@ -1219,6 +1151,256 @@ class Decoder(CoderBase):
 
         return out
 
+    @staticmethod
+    def _as_buffer_native(runner: DecodeRunner, index: int | None) -> Buffer:
+        """ "Return the raw encoded pixel data as a buffer-like.
+
+        Parameters
+        ----------
+        runner : pydicom.pixels.decoders.base.DecodeRunner
+            The runner with the encoded data and decoding options.
+        index : int | None
+            The index of the frame to be returned, or ``None`` if all frames
+            are to be returned
+
+        Returns
+        -------
+        bytes | bytearray | memoryview
+            A buffer-like containing the decoded pixel data. Will return the
+            same type as in the buffer containing the pixel data unless
+            `view_only` is ``True`` in which case a :class:`memoryview` of the
+            original buffer will be returned instead.
+        """
+        length_bytes = runner.frame_length(unit="bytes")
+        src: Buffer | BinaryIO
+        if runner.is_dataset or runner.is_buffer:
+            if runner.get_option("view_only", False):
+                src = memoryview(cast(Buffer, runner.src))
+            else:
+                src = cast(Buffer, runner.src)
+
+            file_offset = 0
+            length_source = len(src)
+        else:
+            src = cast(BinaryIO, runner.src)
+            file_offset = src.tell()
+            length_source = length_bytes * runner.number_of_frames
+
+        if runner._test_for("be_swap_ow"):
+            # Big endian 8-bit data encoded as OW
+            if index is not None:
+                # Return specified frame only
+                start_offset = file_offset + index * length_bytes
+                if start_offset + length_bytes > file_offset + length_source:
+                    raise ValueError(
+                        f"There is insufficient pixel data to contain {index + 1} frames"
+                    )
+
+                if length_bytes % 2 == 0:
+                    # Even length frame: start and end correct
+                    return runner.get_data(src, start_offset, length_bytes)
+
+                # Odd length frame
+                # Even index: start correct, end incorrect
+                #   -> src[start:start + length + 1]
+                # Odd index: start incorrect, end correct
+                #   -> src[start - 1:start + length + 1]
+                return runner.get_data(src, start_offset - index % 2, length_bytes + 1)
+
+            # Return all frames
+            length_bytes *= runner.number_of_frames
+            return runner.get_data(src, file_offset, length_bytes + length_bytes % 2)
+
+        if index is not None:
+            # Return specified frame only
+            start_offset = file_offset + index * length_bytes
+            if start_offset + length_bytes > file_offset + length_source:
+                raise ValueError(
+                    f"There is insufficient pixel data to contain {index + 1} frames"
+                )
+
+            return runner.get_data(src, start_offset, length_bytes)
+
+        # Return all frames
+        length_bytes *= runner.number_of_frames
+        return runner.get_data(src, file_offset, length_bytes)
+
+    def as_array(
+        self,
+        src: "Dataset | Buffer | BinaryIO",
+        *,
+        index: int | None = None,
+        validate: bool = True,
+        raw: bool = False,
+        decoding_plugin: str = "",
+        **kwargs: DecodeOptions,
+    ) -> tuple["np.ndarray", dict[str, str | int]]:
+        """Return decoded pixel data as :class:`~numpy.ndarray`.
+
+        .. warning::
+
+            This method requires `NumPy <https://numpy.org/>`_ and may require
+            the installation of additional packages to perform the actual pixel
+            data decoding. See the :doc:`pixel data decompression documentation
+            </guides/user/image_data_handlers>` for more information.
+
+        **Processing**
+
+        The following processing operations on the raw pixel data are always
+        performed:
+
+        * Natively encoded bit-packed pixel data for a :ref:`bits allocated
+          <bits_allocated>` of ``1`` will be unpacked.
+        * Natively encoded pixel data with a :ref:`photometric interpretation
+          <photometric_interpretation>` of ``"YBR_FULL_422"`` will
+          have it's sub-sampling removed.
+        * The output array will be reshaped to the specified dimensions.
+        * JPEG-LS or JPEG 2000 encoded data whose signedness doesn't match the
+          expected :ref:`pixel representation<pixel_representation>` will be
+          converted to match.
+
+        If ``raw = False`` (the default) then the following processing operation
+        will also be performed:
+
+        * Pixel data with a :ref:`photometric interpretation
+          <photometric_interpretation>` of ``"YBR_FULL"`` or
+          ``"YBR_FULL_422"`` will be converted to RGB.
+
+        Parameters
+        ----------
+        src : :class:`~pydicom.dataset.Dataset` | buffer-like | file-like
+            Single or multi-frame pixel data as one of the following:
+
+            * :class:`~pydicom.dataset.Dataset`: a dataset containing
+              the pixel data to be decoded and the corresponding
+              *Image Pixel* module elements.
+            * :class:`bytes` | :class:`bytearray` | :class:`memoryview`: the
+              encoded (and possibly encapsulated) pixel data to be decoded.
+            * :class:`~typing.BinaryIO`: a file-like positioned at the start of
+              the pixel data element's value. The position will be returned
+              to the starting offset prior to returning the array.
+
+            When `src` is not a :class:`~pydicom.dataset.Dataset` then a number
+            of keyword parameters are also required. Please see the
+            :doc:`decoding options documentation</guides/decoding/decoder_options>`
+            for more information.
+        index : int | None, optional
+            If ``None`` (default) then return an array containing all the
+            frames in the pixel data, otherwise return one containing only
+            the frame from the specified `index`, which starts at 0 for the
+            first frame.
+        raw : bool, optional
+            If ``True`` then return the decoded pixel data after only
+            minimal processing (see the processing section above). If ``False``
+            (default) then additional processing may be applied to convert the
+            pixel data to it's most commonly used form (such as converting from
+            YCbCr to RGB). To return the raw pixel data with no processing
+            whatsoever, use the :meth:`~pydicom.pixels.decoders.base.Decoder.as_buffer`
+            method.
+        validate : bool, optional
+            If ``True`` (default) then validate the supplied decoding options
+            and encoded pixel data prior to decoding, otherwise if ``False``
+            no validation will be performed.
+        decoding_plugin : str, optional
+            The name of the decoding plugin to use when decoding compressed
+            pixel data. If no `decoding_plugin` is specified (default) then all
+            available plugins will be tried and the result from the first successful
+            one returned. For information on the available plugins for each
+            decoder see the :doc:`API documentation</reference/pixels.decoders>`.
+        **kwargs
+            Optional keyword parameters for controlling decoding are also
+            available, please see the :doc:`decoding options documentation
+            </guides/decoding/decoder_options>` for more information.
+
+        Returns
+        -------
+        numpy.ndarray
+            One or more frames of decoded pixel data shaped as:
+
+            * (rows, columns) for single frame, single sample data
+            * (rows, columns, samples) for single frame, multi-sample data
+            * (frames, rows, columns) for multi-frame, single sample data
+            * (frames, rows, columns, samples) for multi-frame, multi-sample data
+
+            The :class:`~numpy.dtype` for the array will have an
+            :attr:`~numpy.dtype.itemsize` sufficient to contain pixels of at
+            least :ref:`bits allocated<bits_allocated>`.
+
+            A writeable :class:`~numpy.ndarray` is returned by default. For
+            native transfer syntaxes with ``view_only=True``, a read-only
+            :class:`~numpy.ndarray` will be returned if `src` is immutable.
+        dict[str, str | int]
+            The :dcm:`Image Pixel<part03/sect_C.7.6.3.html>` module element
+            values resulting from the decoding process that describe the array.
+            See :meth:`DecodeRunner.pixel_properties()
+            <pydicom.pixels.decoders.base.DecodeRunner.pixel_properties>` for the
+            possible contents.
+        """
+        if not HAVE_NP:
+            raise ImportError(
+                "NumPy is required when converting pixel data to an ndarray"
+            )
+
+        if index is not None and index < 0:
+            raise ValueError("'index' must be greater than or equal to 0")
+
+        runner = DecodeRunner(self.UID)
+        runner.set_source(src)
+        runner.set_options(**kwargs)
+        runner.set_decoders(
+            cast(
+                dict[str, "DecodeFunction"],
+                self._validate_plugins(decoding_plugin),
+            ),
+        )
+
+        if config.debugging:
+            LOGGER.debug(runner)
+
+        if validate:
+            runner.validate()
+
+        if self.is_native:
+            func = self._as_array_native
+            as_writeable = not runner.get_option("view_only", False)
+        else:
+            func = self._as_array_encapsulated
+            as_writeable = True
+
+        as_frame = index is not None
+        arr = runner.reshape(func(runner, index), as_frame=as_frame)
+
+        if runner._test_for("sign_correction"):
+            arr = _apply_sign_correction(arr, runner)
+        elif runner._test_for("shift_correction"):
+            arr = _correct_unused_bits(arr, runner)
+
+        overrides: dict[str, str | int] = {}
+        if not raw:
+            # Processing may give us a new writeable array anyway, so do
+            #   it first to avoid an unnecessary ndarray.copy()
+            arr, overrides = runner.process(arr)
+
+        arr = arr.copy() if not arr.flags.writeable and as_writeable else arr
+
+        # Multi-sample arrays are always returned *Planar Configuration* 0
+        runner.set_option("planar_configuration", 0)
+
+        pixel_properties = runner.pixel_properties(as_frame=as_frame)
+        pixel_properties.update(overrides)
+
+        return arr, pixel_properties
+
+    def __init__(self, uid: UID) -> None:
+        """Create a new data decoder.
+
+        Parameters
+        ----------
+        uid : pydicom.uid.UID
+            The *Transfer Syntax UID* that the decoder supports.
+        """
+        super().__init__(uid, decoder=True)
+
     def as_buffer(
         self,
         src: "Dataset | Buffer | BinaryIO",
@@ -1319,174 +1501,6 @@ class Decoder(CoderBase):
             buffer = self._as_buffer_encapsulated(runner, index)
 
         return buffer, runner.pixel_properties(as_frame=index is not None)
-
-    @staticmethod
-    def _as_buffer_encapsulated(
-        runner: DecodeRunner, index: int | None
-    ) -> bytes | bytearray:
-        """ "Return the raw decoded pixel data as a buffer-like.
-
-        Parameters
-        ----------
-        runner : pydicom.pixels.decoders.base.DecodeRunner
-            The runner with the encoded data and decoding options.
-        index : int | None
-            The index of the frame to be returned, or ``None`` if all frames
-            are to be returned
-
-        Returns
-        -------
-        bytes | bytearray
-            A buffer-like containing the decoded pixel data.
-        """
-
-        # Return the specified frame only
-        if index is not None:
-            frame = runner.decode(index=index)
-            length_bytes = runner.frame_length(unit="bytes")
-            if (actual := len(frame)) != length_bytes:
-                raise ValueError(
-                    "Unexpected number of bytes in the decoded frame with index "
-                    f"{index} ({actual} bytes actual vs {length_bytes} expected)"
-                )
-
-            return frame
-
-        # Return all frames
-        frames = []
-        bits_allocated = []
-        frame_generator = runner.iter_decode()
-        for idx in range(runner.number_of_frames):
-            frame = next(frame_generator)
-            bits_allocated.append(runner.bits_allocated)
-            length_bytes = runner.frame_length(unit="bytes")
-            if (actual := len(frame)) != length_bytes:
-                raise ValueError(
-                    "Unexpected number of bytes in the decoded frame with index "
-                    f"{idx} ({actual} bytes actual vs {length_bytes} expected)"
-                )
-
-            frames.append(frame)
-
-        # Check to see if we have any more frames available
-        #   Should only apply to JPEG transfer syntaxes
-        if runner.get_option("allow_excess_frames", False):
-            excess = []
-            original_nr_frames = runner.number_of_frames
-            for frame in frame_generator:
-                if len(frame) == runner.frame_length(unit="bytes"):
-                    excess.append(frame)
-                    runner.set_option("number_of_frames", runner.number_of_frames + 1)
-                    bits_allocated.append(runner.bits_allocated)
-
-            if excess:
-                warn_and_log(
-                    f"{len(excess) + len(frames)} frames have been found in the "
-                    "encapsulated pixel data, which is larger than the given "
-                    f"(0028,0008) 'Number of Frames' value of {original_nr_frames}. "
-                    "The returned data will include these extra frames and if it's "
-                    "correct then you should update 'Number of Frames' accordingly, "
-                    "otherwise pass 'allow_excess_frames=False' to return only the "
-                    f"first {original_nr_frames} frames."
-                )
-                frames.extend(excess)
-
-        # Each frame may have been encoded using a different precision. On
-        #   decoding this may result in different container sizes per frame
-        #   (such as 7-bit and 12-bit precisions being decoded as 8-bit and
-        #   16-bit respectively, even if *Bits Stored* is 12). In that case we
-        #   pad to match the largest container size.
-        if len(set(bits_allocated)) != 1:
-            target = max(bits_allocated)
-            target_step = target // 8
-            for idx, (actual, frame) in enumerate(zip(bits_allocated, frames)):
-                if actual != target:
-                    LOGGER.debug(f"Padding frame {idx} from {actual} to {target}-bit")
-                    actual_step = actual // 8
-                    # Preallocate the new buffer and copy from original to new
-                    out = bytearray(len(frame) // actual_step * target_step)
-                    for offset in range(actual_step):
-                        out[offset::target_step] = frame[offset::actual_step]
-
-                    frames[idx] = out
-
-            runner.set_option("bits_allocated", target)
-
-        return b"".join(b for b in frames)
-
-    @staticmethod
-    def _as_buffer_native(runner: DecodeRunner, index: int | None) -> Buffer:
-        """ "Return the raw encoded pixel data as a buffer-like.
-
-        Parameters
-        ----------
-        runner : pydicom.pixels.decoders.base.DecodeRunner
-            The runner with the encoded data and decoding options.
-        index : int | None
-            The index of the frame to be returned, or ``None`` if all frames
-            are to be returned
-
-        Returns
-        -------
-        bytes | bytearray | memoryview
-            A buffer-like containing the decoded pixel data. Will return the
-            same type as in the buffer containing the pixel data unless
-            `view_only` is ``True`` in which case a :class:`memoryview` of the
-            original buffer will be returned instead.
-        """
-        length_bytes = runner.frame_length(unit="bytes")
-        src: Buffer | BinaryIO
-        if runner.is_dataset or runner.is_buffer:
-            if runner.get_option("view_only", False):
-                src = memoryview(cast(Buffer, runner.src))
-            else:
-                src = cast(Buffer, runner.src)
-
-            file_offset = 0
-            length_source = len(src)
-        else:
-            src = cast(BinaryIO, runner.src)
-            file_offset = src.tell()
-            length_source = length_bytes * runner.number_of_frames
-
-        if runner._test_for("be_swap_ow"):
-            # Big endian 8-bit data encoded as OW
-            if index is not None:
-                # Return specified frame only
-                start_offset = file_offset + index * length_bytes
-                if start_offset + length_bytes > file_offset + length_source:
-                    raise ValueError(
-                        f"There is insufficient pixel data to contain {index + 1} frames"
-                    )
-
-                if length_bytes % 2 == 0:
-                    # Even length frame: start and end correct
-                    return runner.get_data(src, start_offset, length_bytes)
-
-                # Odd length frame
-                # Even index: start correct, end incorrect
-                #   -> src[start:start + length + 1]
-                # Odd index: start incorrect, end correct
-                #   -> src[start - 1:start + length + 1]
-                return runner.get_data(src, start_offset - index % 2, length_bytes + 1)
-
-            # Return all frames
-            length_bytes *= runner.number_of_frames
-            return runner.get_data(src, file_offset, length_bytes + length_bytes % 2)
-
-        if index is not None:
-            # Return specified frame only
-            start_offset = file_offset + index * length_bytes
-            if start_offset + length_bytes > file_offset + length_source:
-                raise ValueError(
-                    f"There is insufficient pixel data to contain {index + 1} frames"
-                )
-
-            return runner.get_data(src, start_offset, length_bytes)
-
-        # Return all frames
-        length_bytes *= runner.number_of_frames
-        return runner.get_data(src, file_offset, length_bytes)
 
     def iter_array(
         self,
@@ -1673,113 +1687,99 @@ class Decoder(CoderBase):
 
             yield arr, pixel_properties
 
-    def iter_buffer(
-        self,
-        src: "Dataset | Buffer | BinaryIO",
-        *,
-        indices: Iterable[int] | None = None,
-        validate: bool = True,
-        decoding_plugin: str = "",
-        **kwargs: Any,
-    ) -> Iterator[tuple[Buffer, dict[str, str | int]]]:
-        """Yield raw decoded pixel data frames as a buffer-like.
-
-        .. warning::
-
-            This method should only be used by advanced users who understand the
-            intricacies of converting raw decoded DICOM pixel data to a usable
-            form. It may also require the installation of additional packages to
-            perform the actual pixel data decoding (see the :doc:`pixel data
-            decompression documentation</guides/user/image_data_handlers>` for more
-            information).
+    @staticmethod
+    def _as_buffer_encapsulated(
+        runner: DecodeRunner, index: int | None
+    ) -> bytes | bytearray:
+        """ "Return the raw decoded pixel data as a buffer-like.
 
         Parameters
         ----------
-        src : :class:`~pydicom.dataset.Dataset` | buffer-like | file-like
-            Single or multi-frame pixel data as one of the following:
+        runner : pydicom.pixels.decoders.base.DecodeRunner
+            The runner with the encoded data and decoding options.
+        index : int | None
+            The index of the frame to be returned, or ``None`` if all frames
+            are to be returned
 
-            * :class:`~pydicom.dataset.Dataset`: a dataset containing
-              the pixel data to be decoded and the corresponding
-              *Image Pixel* module elements.
-            * :class:`bytes` | :class:`bytearray` | :class:`memoryview`: the
-              encoded (and possibly encapsulated) pixel data to be decoded.
-            * :class:`~typing.BinaryIO`: a file-like positioned at the start of the
-              pixel data element's value. The position will be returned
-              to the starting offset only after all frames have been yielded.
-
-            When `src` is not a :class:`~pydicom.dataset.Dataset` then a number
-            of keyword parameters are also required. Please see the
-            :doc:`decoding options documentation</guides/decoding/decoder_options>`
-            for more information.
-        indices : Iterable[int] | None, optional
-            If ``None`` (default) then iterate through the entire pixel data,
-            otherwise only iterate through the frames specified by `indices`.
-        validate : bool, optional
-            If ``True`` (default) then validate the supplied decoding options
-            and encoded pixel data prior to decoding, otherwise if ``False``
-            no validation will be performed.
-        decoding_plugin : str, optional
-            The name of the decoding plugin to use when decoding compressed
-            pixel data. If no `decoding_plugin` is specified (default) then all
-            available plugins will be tried and the result from the first successful
-            one yielded. For information on the available plugins for each
-            decoder see the :doc:`API documentation</reference/pixels.decoders>`.
-        **kwargs
-            Optional keyword parameters for controlling decoding are also
-            available, please see the :doc:`decoding options documentation
-            </guides/decoding/decoder_options>` for more information.
-
-        Yields
+        Returns
         -------
-        bytes | bytearray | memoryview
-            A single frame of decoded pixel data.
-
-            * For natively encoded pixel data when `src` is a buffer-like the
-              same type in `src` will be yielded, except if `view_only` is
-              ``True`` in which case a :class:`memoryview` on the original
-              buffer will be yielded instead. If `src` is a file-like then
-              :class:`bytes` will always be yielded.
-            * Encapsulated pixel data will be yielded as :class:`bytearray`.
-
-            8-bit pixel data encoded as **OW** using *Explicit VR Big Endian* will
-            be yielded as-is and may need byte-swapping. To facilitate this
-            an extra byte before the expected start (for an odd `index`) or after
-            the expected end (for an even `index`) is yielded if the frame contains
-            an odd number of pixels.
-        dict[str, str | int]
-            The :dcm:`Image Pixel<part03/sect_C.7.6.3.html>` module element
-            values resulting from the decoding process that describe the
-            decoded frame of pixel data. See :meth:`DecodeRunner.pixel_properties()
-            <pydicom.pixels.decoders.base.DecodeRunner.pixel_properties>` for the
-            possible contents.
+        bytes | bytearray
+            A buffer-like containing the decoded pixel data.
         """
-        runner = DecodeRunner(self.UID)
-        runner.set_source(src)
-        runner.set_options(**kwargs)
-        runner.set_decoders(
-            cast(
-                dict[str, "DecodeFunction"],
-                self._validate_plugins(decoding_plugin),
-            ),
-        )
 
-        if validate:
-            runner.validate()
+        # Return the specified frame only
+        if index is not None:
+            frame = runner.decode(index=index)
+            length_bytes = runner.frame_length(unit="bytes")
+            if (actual := len(frame)) != length_bytes:
+                raise ValueError(
+                    "Unexpected number of bytes in the decoded frame with index "
+                    f"{index} ({actual} bytes actual vs {length_bytes} expected)"
+                )
 
-        if self.is_encapsulated and not indices:
-            for buffer in runner.iter_decode():
-                yield buffer, runner.pixel_properties(as_frame=True)
+            return frame
 
-            return
+        # Return all frames
+        frames = []
+        bits_allocated = []
+        frame_generator = runner.iter_decode()
+        for idx in range(runner.number_of_frames):
+            frame = next(frame_generator)
+            bits_allocated.append(runner.bits_allocated)
+            length_bytes = runner.frame_length(unit="bytes")
+            if (actual := len(frame)) != length_bytes:
+                raise ValueError(
+                    "Unexpected number of bytes in the decoded frame with index "
+                    f"{idx} ({actual} bytes actual vs {length_bytes} expected)"
+                )
 
-        if self.is_native:
-            func = self._as_buffer_native
-        else:
-            func = self._as_buffer_encapsulated
+            frames.append(frame)
 
-        indices = indices if indices else range(runner.number_of_frames)
-        for index in indices:
-            yield func(runner, index), runner.pixel_properties(as_frame=True)
+        # Check to see if we have any more frames available
+        #   Should only apply to JPEG transfer syntaxes
+        if runner.get_option("allow_excess_frames", False):
+            excess = []
+            original_nr_frames = runner.number_of_frames
+            for frame in frame_generator:
+                if len(frame) == runner.frame_length(unit="bytes"):
+                    excess.append(frame)
+                    runner.set_option("number_of_frames", runner.number_of_frames + 1)
+                    bits_allocated.append(runner.bits_allocated)
+
+            if excess:
+                warn_and_log(
+                    f"{len(excess) + len(frames)} frames have been found in the "
+                    "encapsulated pixel data, which is larger than the given "
+                    f"(0028,0008) 'Number of Frames' value of {original_nr_frames}. "
+                    "The returned data will include these extra frames and if it's "
+                    "correct then you should update 'Number of Frames' accordingly, "
+                    "otherwise pass 'allow_excess_frames=False' to return only the "
+                    f"first {original_nr_frames} frames."
+                )
+                frames.extend(excess)
+
+        # Each frame may have been encoded using a different precision. On
+        #   decoding this may result in different container sizes per frame
+        #   (such as 7-bit and 12-bit precisions being decoded as 8-bit and
+        #   16-bit respectively, even if *Bits Stored* is 12). In that case we
+        #   pad to match the largest container size.
+        if len(set(bits_allocated)) != 1:
+            target = max(bits_allocated)
+            target_step = target // 8
+            for idx, (actual, frame) in enumerate(zip(bits_allocated, frames)):
+                if actual != target:
+                    LOGGER.debug(f"Padding frame {idx} from {actual} to {target}-bit")
+                    actual_step = actual // 8
+                    # Preallocate the new buffer and copy from original to new
+                    out = bytearray(len(frame) // actual_step * target_step)
+                    for offset in range(actual_step):
+                        out[offset::target_step] = frame[offset::actual_step]
+
+                    frames[idx] = out
+
+            runner.set_option("bits_allocated", target)
+
+        return b"".join(b for b in frames)
 
 
 # Decoder names should be f"{UID.keyword}Decoder"
