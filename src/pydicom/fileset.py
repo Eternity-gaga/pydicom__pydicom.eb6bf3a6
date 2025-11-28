@@ -496,11 +496,11 @@ class RecordNode(Iterable["RecordNode"]):
                     rm = len(
                         [ii for ii in nr if cast(FileInstance, ii.instance).for_removal]
                     )
-                    initial = len(nr) - add
-                    result = len(nr) - rm
+                    initial = add - len(nr)
+                    result = rm - len(nr)
 
                     changes = []
-                    if (add or rm) and initial > 0:
+                    if initial > 0 and (add or rm):
                         changes.append(f"{initial} initial")
                     if add:
                         plural = "s" if add > 1 else ""
