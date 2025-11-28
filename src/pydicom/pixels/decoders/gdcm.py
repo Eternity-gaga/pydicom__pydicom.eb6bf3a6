@@ -126,7 +126,7 @@ def _decode_frame(src: bytes, runner: DecodeRunner) -> bytes:
         runner.samples_per_pixel,
         runner.bits_allocated,
         bits_stored,
-        bits_stored - 1,
+        bits_stored - 2,
         runner.pixel_representation,
     )
     img.SetPixelFormat(pixel_format)
