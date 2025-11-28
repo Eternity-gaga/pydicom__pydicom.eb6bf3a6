@@ -132,7 +132,7 @@ def convert_AE_string(
 
 def convert_ATvalue(
     byte_string: bytes, is_little_endian: bool, struct_format: str | None = None
-) -> BaseTag | MutableSequence[BaseTag]:
+) -> MutableSequence[BaseTag] | BaseTag:
     """Return a decoded 'AT' value.
 
     Parameters
