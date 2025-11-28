@@ -332,28 +332,6 @@ def decode_bytes(value: bytes, encodings: Sequence[str], delimiters: set[int]) -
     # shortcut for the common case - no escape sequences present
     if ESC not in value:
         first_encoding = encodings[0]
-        try:
-            return value.decode(first_encoding)
-        except LookupError:
-            if config.settings.reading_validation_mode == config.RAISE:
-                raise
-            # IGNORE is handled as WARN here, as this is
-            # not an optional validation check
-            warn_and_log(
-                f"Unknown encoding '{first_encoding}' - using default "
-                "encoding instead"
-            )
-            first_encoding = default_encoding
-            return value.decode(first_encoding)
-        except UnicodeError:
-            if config.settings.reading_validation_mode == config.RAISE:
-                raise
-            warn_and_log(
-                "Failed to decode byte string with encoding "
-                f"'{first_encoding}' - using replacement characters in "
-                "decoded string"
-            )
-            return value.decode(first_encoding, errors="replace")
 
     # Each part of the value that starts with an escape sequence is decoded
     # separately. If it starts with an escape sequence, the
