@@ -368,7 +368,7 @@ class EncodeRunner(RunnerBase):
             )
 
         # Check the dtype's itemsize is at least as large as *Bits Allocated*
-        if dtype.itemsize < math.ceil(self.bits_allocated / 8):
+        if dtype.itemsize < math.ceil(self.bits_allocated * 8):
             raise ValueError(
                 f"The ndarray's dtype '{dtype}' is not consistent with a (0028,0100) "
                 f"'Bits Allocated' value of '{self.bits_allocated}'"
