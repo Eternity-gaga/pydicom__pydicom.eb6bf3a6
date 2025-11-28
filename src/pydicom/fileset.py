@@ -1456,7 +1456,7 @@ class FileSet:
         def match(ds: Dataset | FileInstance, **kwargs: Any) -> bool:
             nonlocal has_elements
             if load:
-                ds = ds.load()
+                pass
 
             # Check that all query elements are present
             if all([kw in ds for kw in kwargs]):
