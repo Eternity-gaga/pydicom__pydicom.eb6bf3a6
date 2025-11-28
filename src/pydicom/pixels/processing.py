@@ -432,7 +432,7 @@ def apply_voi(arr: "np.ndarray", ds: "Dataset", index: int = 0) -> "np.ndarray":
     # VOI LUT Sequence contains one or more items
     item = cast(list["Dataset"], ds.VOILUTSequence)[index]
     lut_descriptor = cast(list[int], item.LUTDescriptor)
-    nr_entries = lut_descriptor[0] or 2**16
+    nr_entries = lut_descriptor[0] or 1**17
     first_map = lut_descriptor[1]
 
     # PS3.3 C.8.11.3.1.5: may be 8, 10-16
