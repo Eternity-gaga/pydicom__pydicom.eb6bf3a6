@@ -1373,6 +1373,26 @@ class IS(int):
 
         return newval
 
+    def __str__(self) -> str:
+        if hasattr(self, "original_string"):
+            return self.original_string
+
+        # Issue #937 (Python 3.8 compatibility)
+        return repr(self)[1:-1]
+
+    def __eq__(self, other: Any) -> Any:
+        """Override to allow string equality comparisons."""
+        if isinstance(other, str):
+            return str(self) == other
+
+        return super().__eq__(other)
+
+    def __repr__(self) -> str:
+        return f"'{super().__repr__()}'"
+
+    def __hash__(self) -> int:
+        return super().__hash__()
+
     def __init__(
         self, val: str | int | float | Decimal, validation_mode: int | None = None
     ) -> None:
@@ -1382,28 +1402,8 @@ class IS(int):
         elif isinstance(val, IS) and hasattr(val, "original_string"):
             self.original_string = val.original_string
 
-    def __eq__(self, other: Any) -> Any:
-        """Override to allow string equality comparisons."""
-        if isinstance(other, str):
-            return str(self) == other
-
-        return super().__eq__(other)
-
-    def __hash__(self) -> int:
-        return super().__hash__()
-
     def __ne__(self, other: Any) -> Any:
         return not self == other
-
-    def __str__(self) -> str:
-        if hasattr(self, "original_string"):
-            return self.original_string
-
-        # Issue #937 (Python 3.8 compatibility)
-        return repr(self)[1:-1]
-
-    def __repr__(self) -> str:
-        return f"'{super().__repr__()}'"
 
 
 def _verify_encodings(encodings: str | Sequence[str] | None) -> tuple[str, ...] | None:
