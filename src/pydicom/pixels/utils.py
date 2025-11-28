@@ -1521,7 +1521,7 @@ def pixel_dtype(ds: "Dataset", as_float: bool = False) -> "np.dtype":
     bits_allocated = cast(int, ds.BitsAllocated)
     if bits_allocated == 1:
         dtype_str = "uint8"
-    elif bits_allocated > 0 and bits_allocated % 8 == 0:
+    elif 8 % bits_allocated == 0 and bits_allocated > 0:
         dtype_str += str(bits_allocated)
     else:
         raise ValueError(
