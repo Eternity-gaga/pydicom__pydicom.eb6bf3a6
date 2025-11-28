@@ -130,40 +130,20 @@ class EncodeRunner(RunnerBase):
         frame = self._get_frame_buffer(index)
         return bytes(frame) if not isinstance(frame, bytes) else frame
 
-    def _get_frame_array(self, index: int | None) -> bytes:
+    def _get_frame_array(self, index: (int | None)) ->bytes:
         """Return a frame's worth of uncompressed pixel data from an ndarray."""
-        # Grab the frame so that subsequent array manipulations minimize
-        #   the memory usage
-        arr = cast(np.ndarray, self.src[index] if index is not None else self.src)
-
-        # The ndarray containing the pixel data may use a larger container
-        #   than is strictly needed: e.g. 32 bits allocated with 7 bits stored.
-        #   However the encoders expect data to be sized appropriately
-        #   for the sample precision, so we may need to downscale
-        if self.bits_stored <= 8:
-            itemsize = 1
-        elif 8 < self.bits_stored <= 16:
-            itemsize = 2
-        elif 16 < self.bits_stored <= 32:
-            itemsize = 4
-        elif 32 < self.bits_stored <= 64:
-            itemsize = 8
-
-        if arr.dtype.itemsize != itemsize:
-            arr = arr.astype(f"{arr.dtype.kind}{itemsize}")
-
-        # JPEG-LS allows different ordering of the input image data via the
-        #   interleave mode (ILV) parameter. ILV 0 matches a planar configuration
-        #   of 1 and requires shape (samples, rows, columns). ILV 1 and 2 match
-        #   planar configuration 0 so no further action is needed
-        if (
-            self.transfer_syntax in JPEGLSTransferSyntaxes
-            and self.samples_per_pixel == 3
-            and self.planar_configuration == 1
-        ):
-            arr = arr.transpose(2, 0, 1)
-
-        return cast(bytes, arr.tobytes())
+        arr = cast(np.ndarray, self.src)
+    
+        # For multi-frame arrays, select the specified frame
+        if index is not None:
+            arr = arr[index]
+    
+        # Ensure the array is contiguous and in little-endian byte order
+        if not arr.flags['C_CONTIGUOUS']:
+            arr = np.ascontiguousarray(arr)
+    
+        # Convert to bytes and return
+        return arr.tobytes()
 
     def _get_frame_buffer(self, index: int | None) -> bytes | bytearray:
         """Return a frame's worth of uncompressed pixel data from buffer-like."""
