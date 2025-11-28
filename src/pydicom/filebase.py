@@ -42,6 +42,81 @@ class DicomIO:
     DICOM datasets.
     """
 
+    def seek(self, offset: int, whence: int = os.SEEK_SET, /) -> int:
+        """Change the buffer position to the given byte `offset`, relative to
+        the position indicated by `whence` and return the new absolute position.
+        """
+        raise NotImplementedError()  # pragma: no cover
+
+    @property
+    def parent(self) -> ReadableBuffer | WriteableBuffer:
+        """Return the buffer object being wrapped."""
+        return self._buffer
+
+    @property
+    def is_little_endian(self) -> bool:
+        """Get/set the endianness for encoding/decoding, ``True`` for little
+        endian and ``False`` for big endian.
+        """
+        if not hasattr(self, "_little_endian"):
+            raise AttributeError(
+                f"{type(self).__name__}.is_little_endian' has not been set"
+            )
+
+        return self._little_endian
+
+    def read_exact(self, length: int, nr_retries: int = 3) -> bytes:
+        """Return `length` bytes read from the buffer.
+
+        Parameters
+        ----------
+        length : int
+            The number of bytes to be read. If ``None`` (default) then read all
+            the bytes available.
+        nr_retries : int, optional
+            The number of tries to read data when the number of bytes read
+            from the buffer is less than `length`. Default ``3``.
+
+        Returns
+        -------
+        bytes
+            The read data.
+
+        Raises
+        ------
+        EOFError
+            If unable to read `length` bytes.
+        """
+        bytes_read = self.read(length)
+        if len(bytes_read) == length:
+            return bytes_read
+
+        # Use a bytearray because concatenating bytes is expensive
+        bytes_read = bytearray(bytes_read)
+        attempts = 0
+        while (num_bytes := len(bytes_read)) < length and attempts < nr_retries:
+            bytes_read += self.read(length - num_bytes)
+            attempts += 1
+
+        if num_bytes == length:
+            return bytes(bytes_read)
+
+        raise EOFError(
+            f"Unexpected end of file. Read {num_bytes} bytes of {length} "
+            f"expected starting at position 0x{self.tell() - num_bytes:x}"
+        )
+
+    def close(self, *args: Any, **kwargs: Any) -> Any:
+        """Close the buffer (if possible)"""
+        pass
+
+    @property
+    def name(self) -> str:
+        """Return the value of the :attr:`~pydicom.filebase.DicomIO.parent`'s
+        ``name`` attribute, or ``"<no filename>"`` if no such attribute.
+        """
+        return getattr(self._buffer, "name", "<no filename>")
+
     def __init__(self, buffer: ReadableBuffer | WriteableBuffer) -> None:
         """Create a new ``DicomIO`` instance.
 
@@ -94,27 +169,45 @@ class DicomIO:
         self.seek = buffer.seek
         self.tell = buffer.tell
 
-    def close(self, *args: Any, **kwargs: Any) -> Any:
-        """Close the buffer (if possible)"""
-        pass
-
-    def __enter__(self: Self) -> Self:
-        return self
-
     def __exit__(self, *exc_info: ExitException) -> None:
         self.close()
 
     @property
-    def is_little_endian(self) -> bool:
-        """Get/set the endianness for encoding/decoding, ``True`` for little
-        endian and ``False`` for big endian.
+    def is_implicit_VR(self) -> bool:
+        """Get/set the VR mode for encoding/decoding. ``True`` for implicit VR
+        and ``False`` for explicit VR.
         """
-        if not hasattr(self, "_little_endian"):
+        if not hasattr(self, "_implicit_vr"):
             raise AttributeError(
-                f"{type(self).__name__}.is_little_endian' has not been set"
+                f"{type(self).__name__}.is_implicit_VR' has not been set"
             )
 
-        return self._little_endian
+        return self._implicit_vr
+
+    def write(self, b: bytes | bytearray | memoryview, /) -> int:
+        """Write the bytes-like object `b` to the buffer and return the number
+        of bytes written.
+        """
+        raise TypeError(
+            f"'{type(self).__name__}' cannot be used with "
+            f"'{type(self._buffer).__name__}': object has no write() method"
+        )
+
+    def write_tag(self, tag: int) -> None:
+        """Write a DICOM tag to the buffer."""
+        self.write(self._tag_packer(tag >> 16, tag & 0xFFFF))
+
+    def read_US(self) -> int:
+        """Return a US value read from the buffer."""
+        return cast(int, self._us_unpacker(self.read(2))[0])
+
+    def read_UL(self) -> int:
+        """Return a UL value read from the buffer."""
+        return cast(int, self._ul_unpacker(self.read(4))[0])
+
+    def write_US(self, val: int) -> None:
+        """Write a US value to the buffer."""
+        self.write(self._us_packer(val))
 
     @is_little_endian.setter
     def is_little_endian(self, value: bool) -> None:
@@ -131,36 +224,12 @@ class DicomIO:
         self._tag_packer = Struct(f"{endianness}2H").pack
         self._tag_unpacker = Struct(f"{endianness}2H").unpack
 
-    @property
-    def is_implicit_VR(self) -> bool:
-        """Get/set the VR mode for encoding/decoding. ``True`` for implicit VR
-        and ``False`` for explicit VR.
-        """
-        if not hasattr(self, "_implicit_vr"):
-            raise AttributeError(
-                f"{type(self).__name__}.is_implicit_VR' has not been set"
-            )
+    def write_UL(self, val: int) -> None:
+        """Write a UL value to the buffer."""
+        self.write(self._ul_packer(val))
 
-        return self._implicit_vr
-
-    @is_implicit_VR.setter
-    def is_implicit_VR(self, value: bool) -> None:
-        if not isinstance(value, bool):
-            raise TypeError(f"'{type(self).__name__}.is_implicit_VR' must be bool")
-
-        self._implicit_vr = value
-
-    @property
-    def name(self) -> str:
-        """Return the value of the :attr:`~pydicom.filebase.DicomIO.parent`'s
-        ``name`` attribute, or ``"<no filename>"`` if no such attribute.
-        """
-        return getattr(self._buffer, "name", "<no filename>")
-
-    @property
-    def parent(self) -> ReadableBuffer | WriteableBuffer:
-        """Return the buffer object being wrapped."""
-        return self._buffer
+    def __enter__(self: Self) -> Self:
+        return self
 
     def read(self, size: int = -1, /) -> bytes:
         """Read up to `size` bytes from the buffer and return them. If `size`
@@ -174,47 +243,6 @@ class DicomIO:
             f"'{type(self._buffer).__name__}': object has no read() method"
         )
 
-    def read_exact(self, length: int, nr_retries: int = 3) -> bytes:
-        """Return `length` bytes read from the buffer.
-
-        Parameters
-        ----------
-        length : int
-            The number of bytes to be read. If ``None`` (default) then read all
-            the bytes available.
-        nr_retries : int, optional
-            The number of tries to read data when the number of bytes read
-            from the buffer is less than `length`. Default ``3``.
-
-        Returns
-        -------
-        bytes
-            The read data.
-
-        Raises
-        ------
-        EOFError
-            If unable to read `length` bytes.
-        """
-        bytes_read = self.read(length)
-        if len(bytes_read) == length:
-            return bytes_read
-
-        # Use a bytearray because concatenating bytes is expensive
-        bytes_read = bytearray(bytes_read)
-        attempts = 0
-        while (num_bytes := len(bytes_read)) < length and attempts < nr_retries:
-            bytes_read += self.read(length - num_bytes)
-            attempts += 1
-
-        if num_bytes == length:
-            return bytes(bytes_read)
-
-        raise EOFError(
-            f"Unexpected end of file. Read {num_bytes} bytes of {length} "
-            f"expected starting at position 0x{self.tell() - num_bytes:x}"
-        )
-
     def read_tag(self) -> tuple[int, int]:
         """Return a DICOM tag value read from the buffer."""
         return cast(
@@ -222,44 +250,16 @@ class DicomIO:
             self._tag_unpacker(self.read_exact(4)),
         )
 
-    def read_UL(self) -> int:
-        """Return a UL value read from the buffer."""
-        return cast(int, self._ul_unpacker(self.read(4))[0])
-
-    def read_US(self) -> int:
-        """Return a US value read from the buffer."""
-        return cast(int, self._us_unpacker(self.read(2))[0])
-
-    def seek(self, offset: int, whence: int = os.SEEK_SET, /) -> int:
-        """Change the buffer position to the given byte `offset`, relative to
-        the position indicated by `whence` and return the new absolute position.
-        """
-        raise NotImplementedError()  # pragma: no cover
-
     def tell(self) -> int:
         """Return the current stream position of the buffer"""
         raise NotImplementedError()  # pragma: no cover
 
-    def write(self, b: bytes | bytearray | memoryview, /) -> int:
-        """Write the bytes-like object `b` to the buffer and return the number
-        of bytes written.
-        """
-        raise TypeError(
-            f"'{type(self).__name__}' cannot be used with "
-            f"'{type(self._buffer).__name__}': object has no write() method"
-        )
+    @is_implicit_VR.setter
+    def is_implicit_VR(self, value: bool) -> None:
+        if not isinstance(value, bool):
+            raise TypeError(f"'{type(self).__name__}.is_implicit_VR' must be bool")
 
-    def write_tag(self, tag: int) -> None:
-        """Write a DICOM tag to the buffer."""
-        self.write(self._tag_packer(tag >> 16, tag & 0xFFFF))
-
-    def write_UL(self, val: int) -> None:
-        """Write a UL value to the buffer."""
-        self.write(self._ul_packer(val))
-
-    def write_US(self, val: int) -> None:
-        """Write a US value to the buffer."""
-        self.write(self._us_packer(val))
+        self._implicit_vr = value
 
 
 class DicomFileLike(DicomIO):
