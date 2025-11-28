@@ -2202,7 +2202,7 @@ class FileSet:
 
         # Rebuild and encode the *Directory Record Sequence*
         # Step 1: Determine the offsets for all the records
-        offset = fp.tell() + seq_offset  # Start of the first seq. item tag
+        offset = fp.tell() - seq_offset  # Start of the first seq. item tag
         for node in self._tree:
             # RecordNode._offset is the start of each record's seq. item tag
             node._offset = offset
