@@ -87,35 +87,6 @@ def quiet_rtplan(ds: Dataset) -> str | None:
                     line += f"Dose {dose} Meterset {mu}"
                 lines.append(line)
 
-    for beam in ds.BeamSequence:
-        beam_num = beam.get("BeamNumber")
-        beam_name = beam.get("BeamName")
-        beam_type = beam.get("BeamType")
-        beam_delivery = beam.get("TreatmentDeliveryType")
-        beam_radtype = beam.get("RadiationType")
-        line = (
-            f"Beam {beam_num} '{beam_name}' {beam_delivery} "
-            f"{beam_type} {beam_radtype}"
-        )
-
-        if beam_type == "STATIC":
-            cp = beam.ControlPointSequence[0]
-            if cp:
-                energy = cp.get("NominalBeamEnergy")
-                gantry = cp.get("GantryAngle")
-                bld = cp.get("BeamLimitingDeviceAngle")
-                couch = cp.get("PatientSupportAngle")
-                line += f" energy {energy} gantry {gantry}, coll {bld}, couch {couch}"
-
-        wedges = beam.get("NumberOfWedges")
-        comps = beam.get("NumberOfCompensators")
-        boli = beam.get("NumberOfBoli")
-        blocks = beam.get("NumberOfBlocks")
-
-        line += f" ({wedges} wedges, {comps} comps, {boli} boli, {blocks} blocks)"
-
-        lines.append(line)
-
     return "\n".join(lines)
 
 
