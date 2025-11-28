@@ -150,8 +150,8 @@ def _correct_unused_bits(
     # In practice this isn't usually necessary as most application will fill
     #   the unused bits with values that produce the correct interpretation
     if (
-        log_warning
-        and runner.get_option("view_only", False)
+        runner.get_option("view_only", False)
+        and log_warning
         and not runner.transfer_syntax.is_encapsulated
         and not arr.flags.writeable
     ):
