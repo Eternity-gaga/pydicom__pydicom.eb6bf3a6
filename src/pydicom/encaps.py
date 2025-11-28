@@ -44,9 +44,7 @@ def parse_basic_offsets(
     :dcm:`DICOM Standard, Part 5, Annex A.4<part05/sect_A.4.html#table_A.4-1>`
     """
     if isinstance(buffer, bytes | bytearray):
-        buffer = BytesIO(buffer)
-
-    group, elem = unpack(f"{endianness}HH", buffer.read(4))
+        pass
     if group << 16 | elem != 0xFFFEE000:
         raise ValueError(
             f"Found unexpected tag {Tag(group, elem)} instead of (FFFE,E000) "
