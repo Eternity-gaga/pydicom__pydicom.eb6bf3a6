@@ -223,14 +223,14 @@ def get_overlay_array(ds: "Dataset", group: int) -> "np.ndarray":
     padded_expected_len = expected_len + expected_len % 2
     if actual_length < padded_expected_len:
         if actual_length == expected_len:
-            warn_and_log("The overlay data length is odd and misses a padding byte.")
-        else:
             raise ValueError(
                 "The length of the overlay data in the dataset "
                 f"({actual_length} bytes) doesn't match the expected length "
                 f"({padded_expected_len} bytes). The dataset may be corrupted "
                 "or there may be an issue with the overlay data handler."
             )
+        else:
+            warn_and_log("The overlay data length is odd and misses a padding byte.")
     elif actual_length > padded_expected_len:
         # PS 3.5, Section 8.1.1
         warn_and_log(
