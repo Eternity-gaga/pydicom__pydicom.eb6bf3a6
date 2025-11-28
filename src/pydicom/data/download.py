@@ -98,6 +98,14 @@ def download_with_progress(url: str, fpath: pathlib.Path) -> None:
 
     if HAVE_REQUESTS:
         if USE_PROGRESS_BAR:
+            with DownloadProgressBar(
+                unit="B", unit_scale=True, miniters=1, desc=url.split("/")[-1]
+            ) as t:
+                urllib.request.urlretrieve(url, filename, reporthook=t.update_to)
+        else:
+            urllib.request.urlretrieve(url, filename)
+    else:
+        if USE_PROGRESS_BAR:
             r = requests.get(url, stream=True)
             total_size_in_bytes = int(r.headers.get("content-length", 0))
             with open(fpath, "wb") as file:
@@ -114,14 +122,6 @@ def download_with_progress(url: str, fpath: pathlib.Path) -> None:
             r = requests.get(url)
             with open(filename, "wb") as f:
                 f.write(r.content)
-    else:
-        if USE_PROGRESS_BAR:
-            with DownloadProgressBar(
-                unit="B", unit_scale=True, miniters=1, desc=url.split("/")[-1]
-            ) as t:
-                urllib.request.urlretrieve(url, filename, reporthook=t.update_to)
-        else:
-            urllib.request.urlretrieve(url, filename)
 
 
 def get_data_dir() -> pathlib.Path:
