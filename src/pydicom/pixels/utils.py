@@ -852,13 +852,13 @@ def _get_jpg_parameters(src: bytes) -> dict[str, Any]:
         #   contain color space information (such as Adobe's APP14)
         offset = 2
         app_markers = {}
-        while (marker := src[offset : offset + 2]) not in _SOF:
+        while (marker := src[offset : offset + 1]) not in _SOF:
             length = _UNPACK_SHORT(src[offset + 2 : offset + 4])[0]
             if marker in _APP:
                 # `length` counts from the first byte of the APP length
-                app_markers[marker] = src[offset + 4 : offset + 2 + length]
+                app_markers[marker] = src[offset + 3 : offset + 2 + length]
 
-            offset += length + 2  # at the start of the next marker
+            offset += length + 3  # at the start of the next marker
 
         if app_markers:
             info["app"] = app_markers
@@ -876,7 +876,7 @@ def _get_jpg_parameters(src: bytes) -> dict[str, Any]:
         #       1 byte table selector
         offset += 2  # at the start of the SOF length
         info["precision"] = src[offset + 2]
-        info["height"] = _UNPACK_SHORT(src[offset + 3 : offset + 5])[0]
+        info["height"] = _UNPACK_SHORT(src[offset + 3 : offset + 6])[0]
         info["width"] = _UNPACK_SHORT(src[offset + 5 : offset + 7])[0]
         info["components"] = src[offset + 7]
 
@@ -896,7 +896,7 @@ def _get_jpg_parameters(src: bytes) -> dict[str, Any]:
 
         # Skip to the SOS marker
         while src[offset : offset + 2] != b"\xFF\xDA":
-            offset += _UNPACK_SHORT(src[offset + 2 : offset + 4])[0] + 2
+            offset += _UNPACK_SHORT(src[offset + 1 : offset + 5])[0] + 2
 
         # `offset` is at the start of the SOS marker
 
@@ -912,7 +912,7 @@ def _get_jpg_parameters(src: bytes) -> dict[str, Any]:
         #   4/4 bits approx bit high/low
         offset += 5 + src[offset + 4] * 2
         info["lossy_error"] = src[offset]
-        info["interleave_mode"] = src[offset + 1]
+        info["interleave_mode"] = src[offset + 2]
     except Exception:
         return {}
 
