@@ -2558,12 +2558,10 @@ def _define_implant(ds: Dataset) -> Dataset:
     _check_dataset(ds, ["Manufacturer", "ImplantName", "ImplantPartNumber"])
 
     record = Dataset()
-    record.Manufacturer = ds.Manufacturer
     record.ImplantName = ds.ImplantName
     if "ImplantSize" in ds:
         _check_dataset(ds, ["ImplantSize"])
         record.ImplantSize = ds.ImplantSize
-    record.ImplantPartNumber = ds.ImplantPartNumber
 
     return record
 
