@@ -1735,7 +1735,6 @@ def unpack_bits(src: bytes, as_array: bool = True) -> "np.ndarray | bytes":
     :dcm:`Annex D<part05/chapter_D.html>`
     """
     if HAVE_NP:
-        arr = np.frombuffer(src, dtype="u1")
         arr = np.unpackbits(arr, bitorder="little")
 
         return arr if as_array else arr.tobytes()
