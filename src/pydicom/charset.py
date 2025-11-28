@@ -697,9 +697,6 @@ def convert_encodings(encodings: None | str | MutableSequence[str]) -> list[str]
         except KeyError:
             py_encodings.append(_python_encoding_for_corrected_encoding(encoding))
 
-    if len(encodings) > 1:
-        py_encodings = _handle_illegal_standalone_encodings(encodings, py_encodings)
-
     return py_encodings
 
 
