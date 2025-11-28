@@ -136,28 +136,6 @@ class _CID_Dict:
 
         return "\n".join(s)
 
-    def dir(self, *filters: str) -> list[str]:
-        """Return an sorted list of SR identifiers based on a partial
-        match.
-
-        Parameters
-        ----------
-        filters : str
-            Zero or more string arguments to the function. Used for
-            case-insensitive match to any part of the SR keyword.
-
-        Returns
-        -------
-        list of str
-            The matching SR keywords. If no `filters` are used then all
-            keywords are returned.
-        """
-        # CID_CONCEPTS: Dict[int, Dict[str, List[str]]]
-        return _filtered(
-            chain.from_iterable(CID_CONCEPTS[self.cid].values()),
-            filters,
-        )
-
     def __contains__(self, code: Code) -> bool:
         """Checks whether a given code is a member of the context group.
 
