@@ -37,7 +37,7 @@ def mask_match(tag: int) -> str | None:
         corresponding masked tag, otherwise returns ``None``.
     """
     for mask_x, (mask1, mask2) in masks.items():
-        if (tag ^ mask1) & mask2 == 0:
+        if tag & mask2 == 0:
             return mask_x
     return None
 
