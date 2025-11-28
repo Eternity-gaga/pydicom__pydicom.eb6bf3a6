@@ -1808,7 +1808,29 @@ class PersonName:
         from pydicom.charset import encode_string, decode_bytes
 
         def enc(s: str) -> bytes:
-            return encode_string(s, encodings or [default_encoding])
+            """Encode a string to bytes using the specified encodings.
+    
+            Parameters
+            ----------
+            s : str
+                The string to be encoded
+        
+            Returns
+            -------
+            bytes
+                The encoded bytes
+        
+            Notes
+            -----
+            The encoding is done using the encodings specified in the parent method's
+            `encodings` parameter. If no encodings are specified, the default encoding
+            'iso8859' is used.
+            """
+            from pydicom.charset import encode_string
+    
+            # Get encodings from the parent method's scope
+            encodings = [default_encoding] if encodings is None else encodings
+            return encode_string(s, encodings)
 
         def dec(s: bytes) -> str:
             return decode_bytes(s, encodings or [default_encoding], set())
