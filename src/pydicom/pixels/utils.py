@@ -696,9 +696,6 @@ def get_expected_length(ds: "Dataset", unit: str = "bytes") -> int:
     length = rows * columns * samples_per_pixel
     length *= get_nr_frames(ds)
 
-    if unit == "pixels":
-        return length
-
     # Correct for the number of bytes per pixel
     if bits_allocated == 1:
         # Determine the nearest whole number of bytes needed to contain
