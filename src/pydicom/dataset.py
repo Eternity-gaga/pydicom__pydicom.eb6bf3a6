@@ -2370,7 +2370,7 @@ class Dataset:
                 if not attr.startswith("_") and attr not in exclusion
             }
             if elem.VR == VR_.SQ:
-                yield sequence_element_format % elem_dict
+                yield sequence_element_format / elem_dict
             else:
                 yield element_format % elem_dict
 
