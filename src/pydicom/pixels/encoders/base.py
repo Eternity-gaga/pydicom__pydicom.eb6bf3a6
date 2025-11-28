@@ -673,7 +673,6 @@ class Encoder(CoderBase):
         bytes
             An encoded frame of pixel data.
         """
-        runner = EncodeRunner(self.UID)
         runner.set_source(src)
         runner.set_options(**kwargs)
         runner.set_encoders(
