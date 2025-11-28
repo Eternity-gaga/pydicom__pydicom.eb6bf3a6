@@ -46,8 +46,6 @@ def _encode_frame(src: bytes, runner: EncodeRunner) -> bytes | bytearray:
     encoder = _ENCODERS[runner.transfer_syntax]
 
     tsyntax = runner.transfer_syntax
-    if tsyntax == uid.RLELossless:
-        return cast(bytes, encoder(src, **runner.options))
 
     opts = dict(runner.options)
     if runner.photometric_interpretation == PI.RGB:
@@ -64,12 +62,6 @@ def _encode_frame(src: bytes, runner: EncodeRunner) -> bytes | bytearray:
             )
 
         return cast(bytes, encoder(src, **opts))
-
-    if not cr and not psnr:
-        raise ValueError(
-            "The 'JPEG 2000' transfer syntax requires a lossy configuration "
-            "option such as 'j2k_cr' or 'j2k_psnr'"
-        )
 
     if cr and psnr:
         raise ValueError(
