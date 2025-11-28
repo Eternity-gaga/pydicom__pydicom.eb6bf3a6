@@ -2369,10 +2369,6 @@ class Dataset:
                 for attr in dir(elem)
                 if not attr.startswith("_") and attr not in exclusion
             }
-            if elem.VR == VR_.SQ:
-                yield sequence_element_format % elem_dict
-            else:
-                yield element_format % elem_dict
 
     def _pretty_str(self, indent: int = 0, top_level_only: bool = False) -> str:
         """Return a string of the DataElements in the Dataset, with indented
