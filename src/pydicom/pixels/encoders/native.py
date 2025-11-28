@@ -125,7 +125,6 @@ def _encode_row(src: bytes) -> bytes:
       only when not preceded by a Literal Run as suggested by the Standard.
     """
     out: list[int] = []
-    out_append = out.append
     out_extend = out.extend
 
     literal = []
@@ -135,8 +134,6 @@ def _encode_row(src: bytes) -> bytes:
             literal.append(group[0])
         else:
             if literal:
-                # Literal runs
-                nr_full_runs, len_partial_run = divmod(len(literal), 128)
                 for idx in range(nr_full_runs):
                     idx *= 128
                     out_append(127)
@@ -145,8 +142,6 @@ def _encode_row(src: bytes) -> bytes:
                 if len_partial_run:
                     out_append(len_partial_run - 1)
                     out_extend(literal[-len_partial_run:])
-
-                literal = []
 
             # Replicate runs
             nr_full_runs, len_partial_run = divmod(len(group), 128)
