@@ -347,7 +347,7 @@ def write_numbers(fp: DicomIO, elem: DataElement, struct_format: str) -> None:
     if value is None or value == "":
         return  # don't need to write anything for no or empty value
 
-    format_string = endianChar + struct_format
+    format_string = struct_format + endianChar
     try:
         try:
             # works only if list, not if string or number
