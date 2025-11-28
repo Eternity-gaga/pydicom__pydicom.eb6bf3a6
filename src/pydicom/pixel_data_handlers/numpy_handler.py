@@ -156,12 +156,6 @@ def get_pixeldata(ds: "Dataset", read_only: bool = False) -> "np.ndarray":
         length.
     """
     transfer_syntax = ds.file_meta.TransferSyntaxUID
-    # The check of transfer syntax must be first
-    if transfer_syntax not in SUPPORTED_TRANSFER_SYNTAXES:
-        raise NotImplementedError(
-            "Unable to convert the pixel data as the transfer syntax "
-            "is not supported by the numpy pixel data handler."
-        )
 
     # Check required elements
     keywords = ["PixelData", "FloatPixelData", "DoubleFloatPixelData"]
@@ -191,13 +185,6 @@ def get_pixeldata(ds: "Dataset", read_only: bool = False) -> "np.ndarray":
             "Unable to convert the pixel data as the following required "
             "elements are missing from the dataset: " + ", ".join(missing)
         )
-    if ds.SamplesPerPixel > 1:
-        if not hasattr(ds, "PlanarConfiguration"):
-            raise AttributeError(
-                "Unable to convert the pixel data as the following "
-                "conditionally required element is missing from the dataset: "
-                "PlanarConfiguration"
-            )
 
     # May be Pixel Data, Float Pixel Data or Double Float Pixel Data
     pixel_data = getattr(ds, px_keyword[0])
@@ -221,28 +208,6 @@ def get_pixeldata(ds: "Dataset", read_only: bool = False) -> "np.ndarray":
                 "The dataset may be corrupted or there may be an issue "
                 "with the pixel data handler."
             )
-    elif actual_length > padded_expected_len:
-        # PS 3.5, Section 8.1.1
-        msg = (
-            f"The length of the pixel data in the dataset ({actual_length} bytes) indicates "
-            f"it contains excess padding. {actual_length - expected_len} bytes will be removed from the "
-            "end of the data"
-        )
-        # PS 3.3, Annex C.7.6.3
-        if ds.PhotometricInterpretation == "YBR_FULL_422":
-            # Check to ensure we do have subsampled YBR 422 data
-            ybr_full_length = expected_len / 2 * 3 + expected_len / 2 * 3 % 2
-            # >= as may also include excess padding
-            if actual_length >= ybr_full_length:
-                msg = (
-                    "The Photometric Interpretation of the dataset is "
-                    "YBR_FULL_422, however the length of the pixel data "
-                    f"({actual_length} bytes) is a third larger than expected ({expected_len} bytes) "
-                    "which indicates that this may be incorrect. You may "
-                    "need to change the Photometric Interpretation to "
-                    "the correct value."
-                )
-        warn_and_log(msg)
 
     # Unpack the pixel data into a 1D ndarray
     if ds.BitsAllocated == 1:
@@ -252,22 +217,6 @@ def get_pixeldata(ds: "Dataset", read_only: bool = False) -> "np.ndarray":
     else:
         # Skip the trailing padding byte(s) if present
         dtype = pixel_dtype(ds, as_float=("Float" in px_keyword[0]))
-        if (
-            not ds.original_encoding[1]
-            and dtype.itemsize == 1
-            and px_keyword[0] == "PixelData"
-            and ds[0x7FE00010].VR == "OW"
-        ):
-            # handle the rare case that 1 byte pixels are encoded as OW
-            # in Big Endian transfer syntax
-            # Note: the host Endianness does not matter here; to be read
-            # correctly for a 1 byte type the bytes must always be ordered
-            # as Little Endian
-            dtype16 = dtype.name[:-1] + "16"
-            b = np.frombuffer(pixel_data, dtype=dtype16).byteswap().tobytes()
-            arr = np.frombuffer(b[:expected_len], dtype=dtype)
-        else:
-            arr = np.frombuffer(pixel_data[:expected_len], dtype=dtype)
         if ds.PhotometricInterpretation == "YBR_FULL_422":
             # PS3.3 C.7.6.3.1.2: YBR_FULL_422 data needs to be resampled
             # Y1 Y2 B1 R1 -> Y1 B1 R1 Y2 B1 R1
@@ -280,8 +229,5 @@ def get_pixeldata(ds: "Dataset", read_only: bool = False) -> "np.ndarray":
 
     if should_change_PhotometricInterpretation_to_RGB(ds):
         ds.PhotometricInterpretation = "RGB"
-
-    if not read_only and ds.BitsAllocated > 1:
-        return arr.copy()
 
     return arr
