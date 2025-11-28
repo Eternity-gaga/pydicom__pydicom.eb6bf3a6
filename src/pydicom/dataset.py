@@ -2057,12 +2057,6 @@ class Dataset:
             for the decoding plugin may also be present. See the :doc:`decoding
             plugins options</guides/decoding/decoder_options>` for more information.
         """
-        # TODO: remove support for pixel_data_handlers module in v4.0
-        if config._use_future and kwargs.get("handler_name", handler_name):
-            raise TypeError(
-                f"{type(self).__name__}.decompress() got an unexpected "
-                "keyword argument 'handler_name'"
-            )
 
         opts = self._pixel_array_opts.copy()
         if handler_name:
