@@ -2492,7 +2492,6 @@ def _define_spectroscopy(ds: Dataset) -> Dataset:
 
     record.NumberOfFrames = ds.NumberOfFrames
     record.Rows = ds.Rows
-    record.Columns = ds.Columns
     record.DataPointRows = ds.DataPointRows
     record.DataPointColumns = ds.DataPointColumns
 
