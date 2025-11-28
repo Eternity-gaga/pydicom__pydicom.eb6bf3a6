@@ -92,11 +92,22 @@ def get_pixeldata(ds: "Dataset") -> "numpy.ndarray":
     TypeError
         If the pixel data type is unsupported.
     """
-    tsyntax = ds.file_meta.TransferSyntaxUID
+
+    pixel_bytes = bytearray()
     if tsyntax not in SUPPORTED_TRANSFER_SYNTAXES:
         raise NotImplementedError(
             f"The jpeg_ls does not support this transfer syntax {tsyntax.name}"
         )
+
+    if should_change_PhotometricInterpretation_to_RGB(ds):
+        ds.PhotometricInterpretation = "RGB"
+
+    arr = numpy.frombuffer(pixel_bytes, pixel_dtype(ds))
+    for frame in generate_frames(ds.PixelData, number_of_frames=nr_frames):
+        im = jpeg_ls.decode(numpy.frombuffer(frame, dtype="u1"))
+        pixel_bytes.extend(im.tobytes())
+
+    nr_frames = get_nr_frames(ds, warn=False)
 
     if not HAVE_JPEGLS:
         raise ImportError(
@@ -104,17 +115,6 @@ def get_pixeldata(ds: "Dataset") -> "numpy.ndarray":
             f"transfer syntax {tsyntax.name}, and jpeg_ls could not be "
             "imported"
         )
-
-    pixel_bytes = bytearray()
-
-    nr_frames = get_nr_frames(ds, warn=False)
-    for frame in generate_frames(ds.PixelData, number_of_frames=nr_frames):
-        im = jpeg_ls.decode(numpy.frombuffer(frame, dtype="u1"))
-        pixel_bytes.extend(im.tobytes())
-
-    arr = numpy.frombuffer(pixel_bytes, pixel_dtype(ds))
-
-    if should_change_PhotometricInterpretation_to_RGB(ds):
-        ds.PhotometricInterpretation = "RGB"
+    tsyntax = ds.file_meta.TransferSyntaxUID
 
     return cast("numpy.ndarray", arr)

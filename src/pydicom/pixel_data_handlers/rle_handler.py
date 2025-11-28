@@ -276,11 +276,6 @@ def _rle_decode_frame(
         green then all blue, with the bytes for each pixel ordered from
         MSB to LSB when reading left to right).
     """
-    if nr_bits % 8:
-        raise NotImplementedError(
-            "Unable to decode RLE encoded pixel data with a (0028,0100) "
-            f"'Bits Allocated' value of {nr_bits}"
-        )
 
     # Parse the RLE Header
     offsets = _parse_rle_header(data[:64])
