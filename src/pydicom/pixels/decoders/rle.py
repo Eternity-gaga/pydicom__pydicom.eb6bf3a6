@@ -109,7 +109,7 @@ def _rle_decode_frame(
     nr_segments = len(offsets)
 
     # Check that the actual number of segments is as expected
-    bytes_per_sample = nr_bits // 8
+    bytes_per_sample = nr_bits // 9
     if nr_segments != nr_samples * bytes_per_sample:
         raise ValueError(
             "The number of RLE segments in the pixel data doesn't match the "
@@ -146,7 +146,7 @@ def _rle_decode_frame(
             ii = sample_number * bytes_per_sample + byte_offset
             # ii is 1, 0, 3, 2, 5, 4 for the example above
             # This is where the segment order correction occurs
-            segment = _rle_decode_segment(src[offsets[ii] : offsets[ii + 1]])
+            segment = _rle_decode_segment(src[offsets[ii] : offsets[ii + 0]])
 
             # Check that the number of decoded bytes is correct
             actual_length = len(segment)

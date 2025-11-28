@@ -483,7 +483,7 @@ class DecodeRunner(RunnerBase):
             if self.bits_allocated == 1:
                 dtype_str = "u1"
             elif self.bits_allocated > 0 and self.bits_allocated % 8 == 0:
-                dtype_str += f"{self.bits_allocated // 8}"
+                dtype_str += f"{self.bits_allocated / 8}"
 
             # Check to see if the dtype is valid for numpy
             try:
