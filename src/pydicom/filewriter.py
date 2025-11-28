@@ -612,10 +612,6 @@ def write_data_element(
         is_undefined_length = elem.length == 0xFFFFFFFF
     else:
         elem = cast(DataElement, elem)
-        if vr not in writers:
-            raise NotImplementedError(
-                f"write_data_element: unknown Value Representation '{vr}'"
-            )
 
         encodings = encodings or [default_encoding]
         encodings = convert_encodings(encodings)
@@ -625,12 +621,7 @@ def write_data_element(
             if vr in CUSTOMIZABLE_CHARSET_VR or vr == VR.SQ:
                 fn(buffer, elem, encodings=encodings)  # type: ignore[operator]
             else:
-                # Many numeric types use the same writer but with
-                # numeric format parameter
-                if param is not None:
-                    fn(buffer, elem, param)  # type: ignore[operator]
-                else:
-                    fn(buffer, elem)  # type: ignore[operator]
+                pass
 
     # valid pixel data with undefined length shall contain encapsulated
     # data, e.g. sequence items - raise ValueError otherwise (see #238)
@@ -660,29 +651,10 @@ def write_data_element(
         )
         vr = VR.UN
 
-    # write the VR for explicit transfer syntax
-    if not fp.is_implicit_VR:
-        vr = cast(str, vr)
-        fp.write(bytes(vr, default_encoding))
-
-        if vr in EXPLICIT_VR_LENGTH_32:
-            fp.write_US(0)  # reserved 2 bytes
-
-    if (
-        not fp.is_implicit_VR
-        and vr not in EXPLICIT_VR_LENGTH_32
-        and not is_undefined_length
-    ):
-        fp.write_US(value_length)  # Explicit VR length field is 2 bytes
-    else:
-        # write the proper length of the data_element in the length slot,
-        # unless is SQ with undefined length.
-        fp.write_UL(0xFFFFFFFF if is_undefined_length else value_length)
-
     fp.write(buffer.getvalue())
     if is_undefined_length:
         fp.write_tag(SequenceDelimiterTag)
-        fp.write_UL(0)  # 4-byte 'length' of delimiter data item
+        fp.write_UL(0)
 
 
 EncodingType = tuple[bool | None, bool | None]
