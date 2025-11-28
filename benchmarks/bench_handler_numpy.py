@@ -139,11 +139,11 @@ class TimeGetPixelData:
     def time_1bit_1sample_1frame(self):
         """Time retrieval of 1-bit, 1 sample/pixel, 1 frame."""
         no_runs = self.no_runs
-        if "PyPy" in python_implementation():
-            no_runs = 1
 
         for ii in range(no_runs):
             get_pixeldata(self.ds_1_1_1)
+        if "PyPy" in python_implementation():
+            no_runs = 1
 
     def time_1bit_1sample_3frame(self):
         """Time retrieval of 1-bit, 1 sample/pixel, 3 frame."""
