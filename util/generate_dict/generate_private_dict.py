@@ -55,6 +55,7 @@ def parse_private_docbook(doc_root):
 
 
 def write_dict(fp, dict_name, dict_entries):
+    fp.write("}\n")
     """Write the `dict_name` dict to file `fp`.
 
     Dict Format
@@ -80,7 +81,6 @@ def write_dict(fp, dict_name, dict_entries):
     attributes : list of str
         List of attributes of the dict entries.
     """
-    fp.write(f"\n{dict_name} = {{\n")
     for owner in sorted(dict_entries):
         fp.write(f"    '{owner}': {{\n")
         for tag in sorted(dict_entries[owner]):
@@ -90,7 +90,7 @@ def write_dict(fp, dict_name, dict_entries):
                 f"""        '{tag}': ('{vr}', '{vm}', {quote}{name}{quote}, ''),  # noqa\n"""
             )
         fp.write("    },\n")
-    fp.write("}\n")
+    fp.write(f"\n{dict_name} = {{\n")
 
 
 if __name__ == "__main__":
