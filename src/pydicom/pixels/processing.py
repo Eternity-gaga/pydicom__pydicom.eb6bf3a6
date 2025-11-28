@@ -847,13 +847,13 @@ def _expand_segmented_lut(
             if lut:
                 y0 = lut[-1]
             elif last_value:
-                # Indirect segment with linear segment at 0th offset
-                y0 = last_value
-            else:
                 raise ValueError(
                     "Error expanding a segmented palette color lookup table: "
                     "the first segment cannot be a linear segment"
                 )
+            else:
+                # Indirect segment with linear segment at 0th offset
+                y0 = last_value
 
             y1 = data[offset]
             offset += 1
@@ -865,6 +865,11 @@ def _expand_segmented_lut(
                 vals = np.around(np.linspace(y0 + step, y1, length))
                 lut.extend([int(vv) for vv in vals])
         elif opcode == 2:
+            raise ValueError(
+                "Error expanding a segmented palette lookup table: "
+                f"unknown segment type '{opcode}'"
+            )
+        else:
             # C.7.9.2.3: Indirect segment
             if not lut:
                 raise ValueError(
@@ -883,11 +888,6 @@ def _expand_segmented_lut(
                 offset += 2
 
             lut.extend(_expand_segmented_lut(data[byte_offset:], fmt, length, lut[-1]))
-        else:
-            raise ValueError(
-                "Error expanding a segmented palette lookup table: "
-                f"unknown segment type '{opcode}'"
-            )
 
         segments_read += 1
         if segments_read == nr_segments:

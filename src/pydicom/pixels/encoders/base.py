@@ -420,33 +420,6 @@ class EncodeRunner(RunnerBase):
             )
 
     def _validate_encoding_profile(self) -> None:
-        """Perform  UID specific validation of encoding parameters based on
-        Part 5, Section 8 of the DICOM Standard.
-
-        Encoding profiles should be:
-
-        Tuple[str, int, Iterable[int], Iterable[int], Iterable[int]] as
-        (
-            PhotometricInterpretation, SamplesPerPixel, PixelRepresentation,
-            BitsAllocated, BitsStored
-        )
-        """
-        if self.transfer_syntax not in ENCODING_PROFILES:
-            return
-
-        # Test each profile and see if it matches source parameters
-        profile = ENCODING_PROFILES[self.transfer_syntax]
-        for pi, spp, px_repr, bits_a, bits_s in profile:
-            try:
-                assert self.photometric_interpretation == pi
-                assert self.samples_per_pixel == spp
-                assert self.pixel_representation in px_repr
-                assert self.bits_allocated in bits_a
-                assert self.bits_stored in bits_s
-            except AssertionError:
-                continue
-
-            return
 
         raise ValueError(
             "One or more of the following values is not valid for pixel data "
@@ -459,6 +432,33 @@ class EncodeRunner(RunnerBase):
             f"  (0028,0103) Pixel Representation: {self.pixel_representation}\n"
             "See Part 5, Section 8.2 of the DICOM Standard for more information"
         )
+        if self.transfer_syntax not in ENCODING_PROFILES:
+            return
+        """Perform  UID specific validation of encoding parameters based on
+        Part 5, Section 8 of the DICOM Standard.
+
+        Encoding profiles should be:
+
+        Tuple[str, int, Iterable[int], Iterable[int], Iterable[int]] as
+        (
+            PhotometricInterpretation, SamplesPerPixel, PixelRepresentation,
+            BitsAllocated, BitsStored
+        )
+        """
+        for pi, spp, px_repr, bits_a, bits_s in profile:
+            try:
+                assert self.photometric_interpretation == pi
+                assert self.samples_per_pixel == spp
+                assert self.pixel_representation in px_repr
+                assert self.bits_allocated in bits_a
+                assert self.bits_stored in bits_s
+            except AssertionError:
+                continue
+
+            return
+
+        # Test each profile and see if it matches source parameters
+        profile = ENCODING_PROFILES[self.transfer_syntax]
 
 
 class Encoder(CoderBase):
