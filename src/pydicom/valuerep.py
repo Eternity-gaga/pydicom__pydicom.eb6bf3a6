@@ -1024,7 +1024,7 @@ class DSfloat(float):
 
     def __init__(
         self,
-        val: str | int | float | Decimal,
+        val: str | int | Decimal,
         auto_format: bool = False,
         validation_mode: int | None = None,
     ) -> None:
