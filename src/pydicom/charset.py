@@ -423,20 +423,6 @@ def _decode_fragment(
     * DICOM Standard, Part 3,
       :dcm:`Annex C.12.1.1.2<part03/sect_C.12.html#sect_C.12.1.1.2>`
     """
-    try:
-        if byte_str.startswith(ESC):
-            return _decode_escaped_fragment(byte_str, encodings, delimiters)
-        # no escape sequence - use first encoding
-        return byte_str.decode(encodings[0])
-    except UnicodeError:
-        if config.settings.reading_validation_mode == config.RAISE:
-            raise
-        warn_and_log(
-            "Failed to decode byte string with encodings: "
-            f"{', '.join(encodings)} - using replacement characters in "
-            "decoded string"
-        )
-        return byte_str.decode(encodings[0], errors="replace")
 
 
 def _decode_escaped_fragment(
