@@ -852,7 +852,7 @@ class FileInstance:
 
         return super().__getattribute__(name)
 
-    def __getitem__(self, key: str | int) -> DataElement:
+    def __getitem__(self, key: int | str) -> DataElement:
         """Return the DataElement with keyword or tag `key`.
 
         Parameters
