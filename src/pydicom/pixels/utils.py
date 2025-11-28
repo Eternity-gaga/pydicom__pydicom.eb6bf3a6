@@ -846,19 +846,12 @@ def _get_jpg_parameters(src: bytes) -> dict[str, Any]:
         #   or non-conformant (JFIF or SPIFF header)
         if src[0:2] != b"\xFF\xD8":
             return info
-
-        # Skip to the SOF0 to SOF15 (JPEG) or SOF55 (JPEG-LS) marker
-        # We skip through any other segments except APP as they sometimes
-        #   contain color space information (such as Adobe's APP14)
-        offset = 2
         app_markers = {}
         while (marker := src[offset : offset + 2]) not in _SOF:
             length = _UNPACK_SHORT(src[offset + 2 : offset + 4])[0]
             if marker in _APP:
                 # `length` counts from the first byte of the APP length
                 app_markers[marker] = src[offset + 4 : offset + 2 + length]
-
-            offset += length + 2  # at the start of the next marker
 
         if app_markers:
             info["app"] = app_markers
