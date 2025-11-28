@@ -1491,6 +1491,209 @@ class PersonName:
 
         return super().__new__(cls)
 
+    def __contains__(self, x: Any) -> bool:
+        """Return ``True`` if `x` is in the name."""
+        return x in self.__str__()
+
+    @property
+    def given_name(self) -> str:
+        """Return the second (given name) group of the alphabetic person name
+        representation as a unicode string
+        """
+        return self._name_part(1)
+
+    @property
+    def middle_name(self) -> str:
+        """Return the third (middle name) group of the alphabetic person name
+        representation as a unicode string
+        """
+        return self._name_part(2)
+
+    def __bool__(self) -> bool:
+        """Return ``True`` if the name is not empty."""
+        if not self.original_string:
+            return bool(self.components) and (
+                len(self.components) > 1 or bool(self.components[0])
+            )
+
+        return bool(self.original_string)
+
+    def family_comma_given(self) -> str:
+        """Return the name as "Family, Given"."""
+        return f"{self.family_name}, {self.given_name}"
+
+    def __iter__(self) -> Iterator[str]:
+        """Iterate through the name."""
+        yield from self.__str__()
+
+    def __eq__(self, other: Any) -> Any:
+        """Return ``True`` if `other` equals the current name."""
+        return str(self) == other
+
+    def __hash__(self) -> int:
+        """Return a hash of the name."""
+        return hash(self.components)
+
+    def _name_part(self, i: int) -> str:
+        """Return the `i`th part of the name."""
+        try:
+            return self.components[0].split("^")[i]
+        except IndexError:
+            return ""
+
+    @classmethod
+    def from_named_components_veterinary(
+        cls,
+        responsible_party_name: str | bytes = "",
+        patient_name: str | bytes = "",
+        responsible_party_name_ideographic: str | bytes = "",
+        patient_name_ideographic: str | bytes = "",
+        responsible_party_name_phonetic: str | bytes = "",
+        patient_name_phonetic: str | bytes = "",
+        encodings: list[str] | None = None,
+    ) -> "PersonName":
+        """Construct a PersonName from explicit named components following the
+        veterinary usage convention.
+
+        The DICOM standard describes names for veterinary use with two components:
+        responsible party family name OR responsible party organization name,
+        and patient name.
+        Any component may be an empty string (the default) if not used.
+        A component may contain multiple space-separated words if necessary.
+
+        Additionally, each component may be represented in ideographic or
+        phonetic form in addition to (or instead of) alphabetic form.
+
+        For more information see the following parts of the DICOM standard:
+        - :dcm:`Value Representations <part05/sect_6.2.html>`
+        - :dcm:`PN Examples <part05/sect_6.2.html#sect_6.2.1.1>`
+        - :dcm:`PN Precise semantics <part05/sect_6.2.html#sect_6.2.1.1>`
+
+        Example
+        -------
+
+        A horse whose responsible organization is named "ABC Farms", and whose
+        name is "Running On Water"
+
+        >>> pn = PersonName.from_named_components_veterinary(
+                responsible_party_name='ABC Farms',
+                patient_name='Running on Water'
+            )
+
+        Parameters
+        ----------
+        responsible_party_name: str | bytes
+            Name of the responsible party in alphabetic form. This may be
+            either the family name of the responsible party, or the
+            name of the responsible organization.
+        patient_name: str | bytes
+            Patient name in alphabetic form.
+        responsible_party_name_ideographic: str | bytes
+            Name of the responsible party in ideographic form.
+        patient_name_ideographic: str | bytes
+            Patient name in ideographic form.
+        responsible_party_name_phonetic: str | bytes
+            Name of the responsible party in phonetic form.
+        patient_name_phonetic: str | bytes
+            Patient name in phonetic form.
+        encodings: list[str] | None
+            A list of encodings used for the other input parameters
+
+        Returns
+        -------
+        PersonName:
+            PersonName constructed from the supplied components
+
+        Notes
+        -----
+        Strings may not contain the following characters: '^', '=',
+        or the backslash character.
+        """
+        alphabetic_group: list[str | bytes] = [
+            responsible_party_name,
+            patient_name,
+        ]
+
+        ideographic_group: list[str | bytes] = [
+            responsible_party_name_ideographic,
+            patient_name_ideographic,
+        ]
+
+        phonetic_group: list[str | bytes] = [
+            responsible_party_name_phonetic,
+            patient_name_phonetic,
+        ]
+
+        encoded_value: bytes = cls._encode_component_groups(
+            alphabetic_group, ideographic_group, phonetic_group, encodings
+        )
+
+        return cls(encoded_value, encodings=encodings)
+
+    @property
+    def phonetic(self) -> str:
+        """Return the third (phonetic) person name component as a
+        unicode string
+        """
+        try:
+            return self.components[2]
+        except IndexError:
+            return ""
+
+    def encode(self, encodings: Sequence[str] | None = None) -> bytes:
+        """Return the patient name decoded by the given `encodings`.
+
+        Parameters
+        ----------
+        encodings : list of str, optional
+            The list of encodings used for encoding the unicode string. If
+            not given, the initial encodings set in the object are used.
+
+        Returns
+        -------
+        bytes
+            The person name encoded with the given encodings as a byte string.
+            If no encoding is given, the original byte string is returned, if
+            available, otherwise each group of the patient name is encoded
+            with the first matching of the given encodings.
+        """
+        encodings = _verify_encodings(encodings) or self.encodings
+
+        # if the encoding is not the original encoding, we have to return
+        # a re-encoded string (without updating the original string)
+        if encodings != self.encodings and self.encodings is not None:
+            return _encode_personname(self.components, cast(Sequence[str], encodings))
+
+        if self.original_string is None:
+            # if the original encoding was not set, we set it now
+            self.original_string = _encode_personname(
+                self.components, encodings or [default_encoding]
+            )
+
+        return self.original_string
+
+    @property
+    def components(self) -> tuple[str, ...]:
+        """Returns up to three decoded person name components as a
+        :class:`tuple` of :class:`str`.
+
+        Returns
+        -------
+        Tuple[str, ...]
+            The (alphabetic, ideographic, phonetic) components of the
+            decoded person name. Any of the components may be absent.
+        """
+        if self._components is None:
+            groups = self.original_string.split(b"=")
+            encodings = self.encodings or [default_encoding]
+            self._components = _decode_personname(groups, encodings)
+
+        return self._components
+
+    def __ne__(self, other: Any) -> Any:
+        """Return ``True`` if `other` doesn't equal the current name."""
+        return not self == other
+
     def __init__(
         self,
         val: "bytes | str | PersonName",
@@ -1551,92 +1754,6 @@ class PersonName:
             # if the encoding is not given, leave it as undefined (None)
         self.encodings = _verify_encodings(encodings)
 
-    def _create_dict(self) -> dict[str, str]:
-        """Creates a dictionary of person name group and component names.
-
-        Used exclusively for `formatted` for backwards compatibility.
-        """
-        parts = [
-            "family_name",
-            "given_name",
-            "middle_name",
-            "name_prefix",
-            "name_suffix",
-            "ideographic",
-            "phonetic",
-        ]
-        return {c: getattr(self, c, "") for c in parts}
-
-    @property
-    def components(self) -> tuple[str, ...]:
-        """Returns up to three decoded person name components as a
-        :class:`tuple` of :class:`str`.
-
-        Returns
-        -------
-        Tuple[str, ...]
-            The (alphabetic, ideographic, phonetic) components of the
-            decoded person name. Any of the components may be absent.
-        """
-        if self._components is None:
-            groups = self.original_string.split(b"=")
-            encodings = self.encodings or [default_encoding]
-            self._components = _decode_personname(groups, encodings)
-
-        return self._components
-
-    def _name_part(self, i: int) -> str:
-        """Return the `i`th part of the name."""
-        try:
-            return self.components[0].split("^")[i]
-        except IndexError:
-            return ""
-
-    @property
-    def family_name(self) -> str:
-        """Return the first (family name) group of the alphabetic person name
-        representation as a unicode string
-        """
-        return self._name_part(0)
-
-    @property
-    def given_name(self) -> str:
-        """Return the second (given name) group of the alphabetic person name
-        representation as a unicode string
-        """
-        return self._name_part(1)
-
-    @property
-    def middle_name(self) -> str:
-        """Return the third (middle name) group of the alphabetic person name
-        representation as a unicode string
-        """
-        return self._name_part(2)
-
-    @property
-    def name_prefix(self) -> str:
-        """Return the fourth (name prefix) group of the alphabetic person name
-        representation as a unicode string
-        """
-        return self._name_part(3)
-
-    @property
-    def name_suffix(self) -> str:
-        """Return the fifth (name suffix) group of the alphabetic person name
-        representation as a unicode string
-        """
-        return self._name_part(4)
-
-    @property
-    def alphabetic(self) -> str:
-        """Return the first (alphabetic) person name component as a
-        unicode string
-        """
-        try:
-            return self.components[0]
-        except IndexError:
-            return ""
-
     @property
     def ideographic(self) -> str:
         """Return the second (ideographic) person name component as a
@@ -1647,209 +1764,9 @@ class PersonName:
         except IndexError:
             return ""
 
-    @property
-    def phonetic(self) -> str:
-        """Return the third (phonetic) person name component as a
-        unicode string
-        """
-        try:
-            return self.components[2]
-        except IndexError:
-            return ""
-
-    def __eq__(self, other: Any) -> Any:
-        """Return ``True`` if `other` equals the current name."""
-        return str(self) == other
-
-    def __ne__(self, other: Any) -> Any:
-        """Return ``True`` if `other` doesn't equal the current name."""
-        return not self == other
-
-    def __str__(self) -> str:
-        """Return a string representation of the name."""
-        return "=".join(self.components).__str__()
-
-    def __iter__(self) -> Iterator[str]:
-        """Iterate through the name."""
-        yield from self.__str__()
-
     def __len__(self) -> int:
         """Return the length of the person name."""
         return len(self.__str__())
-
-    def __contains__(self, x: Any) -> bool:
-        """Return ``True`` if `x` is in the name."""
-        return x in self.__str__()
-
-    def __repr__(self) -> str:
-        """Return a representation of the name."""
-        return "=".join(self.components).__repr__()
-
-    def __hash__(self) -> int:
-        """Return a hash of the name."""
-        return hash(self.components)
-
-    def decode(self, encodings: Sequence[str] | None = None) -> "PersonName":
-        """Return the patient name decoded by the given `encodings`.
-
-        Parameters
-        ----------
-        encodings : list of str, optional
-            The list of encodings used for decoding the byte string. If not
-            given, the initial encodings set in the object are used.
-
-        Returns
-        -------
-        valuerep.PersonName
-            A person name object that will return the decoded string with
-            the given encodings on demand. If the encodings are not given,
-            the current object is returned.
-        """
-        # in the common case (encoding did not change) we decode on demand
-        if encodings is None or encodings == self.encodings:
-            return self
-
-        # the encoding was unknown or incorrect - create a new
-        # PersonName object with the changed encoding
-        encodings = _verify_encodings(encodings)
-        if self.original_string is None:
-            # if the original encoding was not set, we set it now
-            self.original_string = _encode_personname(
-                self.components, self.encodings or [default_encoding]
-            )
-            # now that we have the byte length, we re-validate the value
-            validate_value("PN", self.original_string, self.validation_mode)
-
-        return PersonName(self.original_string, encodings)
-
-    def encode(self, encodings: Sequence[str] | None = None) -> bytes:
-        """Return the patient name decoded by the given `encodings`.
-
-        Parameters
-        ----------
-        encodings : list of str, optional
-            The list of encodings used for encoding the unicode string. If
-            not given, the initial encodings set in the object are used.
-
-        Returns
-        -------
-        bytes
-            The person name encoded with the given encodings as a byte string.
-            If no encoding is given, the original byte string is returned, if
-            available, otherwise each group of the patient name is encoded
-            with the first matching of the given encodings.
-        """
-        encodings = _verify_encodings(encodings) or self.encodings
-
-        # if the encoding is not the original encoding, we have to return
-        # a re-encoded string (without updating the original string)
-        if encodings != self.encodings and self.encodings is not None:
-            return _encode_personname(self.components, cast(Sequence[str], encodings))
-
-        if self.original_string is None:
-            # if the original encoding was not set, we set it now
-            self.original_string = _encode_personname(
-                self.components, encodings or [default_encoding]
-            )
-
-        return self.original_string
-
-    def family_comma_given(self) -> str:
-        """Return the name as "Family, Given"."""
-        return f"{self.family_name}, {self.given_name}"
-
-    def formatted(self, format_str: str) -> str:
-        """Return the name as a :class:`str` formatted using `format_str`."""
-        return format_str % self._create_dict()
-
-    def __bool__(self) -> bool:
-        """Return ``True`` if the name is not empty."""
-        if not self.original_string:
-            return bool(self.components) and (
-                len(self.components) > 1 or bool(self.components[0])
-            )
-
-        return bool(self.original_string)
-
-    @staticmethod
-    def _encode_component_groups(
-        alphabetic_group: Sequence[str | bytes],
-        ideographic_group: Sequence[str | bytes],
-        phonetic_group: Sequence[str | bytes],
-        encodings: list[str] | None = None,
-    ) -> bytes:
-        """Creates a byte string for a person name from lists of parts.
-
-        Each of the three component groups (alphabetic, ideographic, phonetic)
-        are supplied as a list of components.
-
-        Parameters
-        ----------
-        alphabetic_group: Sequence[str | bytes]
-            List of components for the alphabetic group.
-        ideographic_group: Sequence[str | bytes]
-            List of components for the ideographic group.
-        phonetic_group: Sequence[str | bytes]
-            List of components for the phonetic group.
-        encodings: list[str] | None
-            A list of encodings used for the other input parameters.
-
-        Returns
-        -------
-        bytes:
-            Bytes string representation of the person name.
-
-        Raises
-        ------
-        ValueError:
-            If any of the input strings contain disallowed characters:
-            '\\' (single backslash), '^', '='.
-        """
-        from pydicom.charset import encode_string, decode_bytes
-
-        def enc(s: str) -> bytes:
-            return encode_string(s, encodings or [default_encoding])
-
-        def dec(s: bytes) -> str:
-            return decode_bytes(s, encodings or [default_encoding], set())
-
-        encoded_component_sep = enc("^")
-        encoded_group_sep = enc("=")
-
-        disallowed_chars = ["\\", "=", "^"]
-
-        def standardize_encoding(val: str | bytes) -> bytes:
-            # Return a byte encoded string regardless of the input type
-            # This allows the user to supply a mixture of str and bytes
-            # for different parts of the input
-            if isinstance(val, bytes):
-                val_enc = val
-                val_dec = dec(val)
-            else:
-                val_enc = enc(val)
-                val_dec = val
-
-            # Check for disallowed chars in the decoded string
-            for c in disallowed_chars:
-                if c in val_dec:
-                    raise ValueError(f"Strings may not contain the {c} character")
-
-            # Return the encoded string
-            return val_enc
-
-        def make_component_group(components: Sequence[str | bytes]) -> bytes:
-            encoded_components = [standardize_encoding(c) for c in components]
-            joined_components = encoded_component_sep.join(encoded_components)
-            return joined_components.rstrip(encoded_component_sep)
-
-        component_groups: list[bytes] = [
-            make_component_group(alphabetic_group),
-            make_component_group(ideographic_group),
-            make_component_group(phonetic_group),
-        ]
-        joined_groups: bytes = encoded_group_sep.join(component_groups)
-        joined_groups = joined_groups.rstrip(encoded_group_sep)
-        return joined_groups
 
     @classmethod
     def from_named_components(
@@ -1993,91 +1910,174 @@ class PersonName:
 
         return cls(encoded_value, encodings=encodings)
 
-    @classmethod
-    def from_named_components_veterinary(
-        cls,
-        responsible_party_name: str | bytes = "",
-        patient_name: str | bytes = "",
-        responsible_party_name_ideographic: str | bytes = "",
-        patient_name_ideographic: str | bytes = "",
-        responsible_party_name_phonetic: str | bytes = "",
-        patient_name_phonetic: str | bytes = "",
+    @property
+    def name_suffix(self) -> str:
+        """Return the fifth (name suffix) group of the alphabetic person name
+        representation as a unicode string
+        """
+        return self._name_part(4)
+
+    @property
+    def alphabetic(self) -> str:
+        """Return the first (alphabetic) person name component as a
+        unicode string
+        """
+        try:
+            return self.components[0]
+        except IndexError:
+            return ""
+
+    @staticmethod
+    def _encode_component_groups(
+        alphabetic_group: Sequence[str | bytes],
+        ideographic_group: Sequence[str | bytes],
+        phonetic_group: Sequence[str | bytes],
         encodings: list[str] | None = None,
-    ) -> "PersonName":
-        """Construct a PersonName from explicit named components following the
-        veterinary usage convention.
+    ) -> bytes:
+        """Creates a byte string for a person name from lists of parts.
 
-        The DICOM standard describes names for veterinary use with two components:
-        responsible party family name OR responsible party organization name,
-        and patient name.
-        Any component may be an empty string (the default) if not used.
-        A component may contain multiple space-separated words if necessary.
-
-        Additionally, each component may be represented in ideographic or
-        phonetic form in addition to (or instead of) alphabetic form.
-
-        For more information see the following parts of the DICOM standard:
-        - :dcm:`Value Representations <part05/sect_6.2.html>`
-        - :dcm:`PN Examples <part05/sect_6.2.html#sect_6.2.1.1>`
-        - :dcm:`PN Precise semantics <part05/sect_6.2.html#sect_6.2.1.1>`
-
-        Example
-        -------
-
-        A horse whose responsible organization is named "ABC Farms", and whose
-        name is "Running On Water"
-
-        >>> pn = PersonName.from_named_components_veterinary(
-                responsible_party_name='ABC Farms',
-                patient_name='Running on Water'
-            )
+        Each of the three component groups (alphabetic, ideographic, phonetic)
+        are supplied as a list of components.
 
         Parameters
         ----------
-        responsible_party_name: str | bytes
-            Name of the responsible party in alphabetic form. This may be
-            either the family name of the responsible party, or the
-            name of the responsible organization.
-        patient_name: str | bytes
-            Patient name in alphabetic form.
-        responsible_party_name_ideographic: str | bytes
-            Name of the responsible party in ideographic form.
-        patient_name_ideographic: str | bytes
-            Patient name in ideographic form.
-        responsible_party_name_phonetic: str | bytes
-            Name of the responsible party in phonetic form.
-        patient_name_phonetic: str | bytes
-            Patient name in phonetic form.
+        alphabetic_group: Sequence[str | bytes]
+            List of components for the alphabetic group.
+        ideographic_group: Sequence[str | bytes]
+            List of components for the ideographic group.
+        phonetic_group: Sequence[str | bytes]
+            List of components for the phonetic group.
         encodings: list[str] | None
-            A list of encodings used for the other input parameters
+            A list of encodings used for the other input parameters.
 
         Returns
         -------
-        PersonName:
-            PersonName constructed from the supplied components
+        bytes:
+            Bytes string representation of the person name.
 
-        Notes
-        -----
-        Strings may not contain the following characters: '^', '=',
-        or the backslash character.
+        Raises
+        ------
+        ValueError:
+            If any of the input strings contain disallowed characters:
+            '\\' (single backslash), '^', '='.
         """
-        alphabetic_group: list[str | bytes] = [
-            responsible_party_name,
-            patient_name,
+        from pydicom.charset import encode_string, decode_bytes
+
+        def enc(s: str) -> bytes:
+            return encode_string(s, encodings or [default_encoding])
+
+        def dec(s: bytes) -> str:
+            return decode_bytes(s, encodings or [default_encoding], set())
+
+        encoded_component_sep = enc("^")
+        encoded_group_sep = enc("=")
+
+        disallowed_chars = ["\\", "=", "^"]
+
+        def standardize_encoding(val: str | bytes) -> bytes:
+            # Return a byte encoded string regardless of the input type
+            # This allows the user to supply a mixture of str and bytes
+            # for different parts of the input
+            if isinstance(val, bytes):
+                val_enc = val
+                val_dec = dec(val)
+            else:
+                val_enc = enc(val)
+                val_dec = val
+
+            # Check for disallowed chars in the decoded string
+            for c in disallowed_chars:
+                if c in val_dec:
+                    raise ValueError(f"Strings may not contain the {c} character")
+
+            # Return the encoded string
+            return val_enc
+
+        def make_component_group(components: Sequence[str | bytes]) -> bytes:
+            encoded_components = [standardize_encoding(c) for c in components]
+            joined_components = encoded_component_sep.join(encoded_components)
+            return joined_components.rstrip(encoded_component_sep)
+
+        component_groups: list[bytes] = [
+            make_component_group(alphabetic_group),
+            make_component_group(ideographic_group),
+            make_component_group(phonetic_group),
         ]
+        joined_groups: bytes = encoded_group_sep.join(component_groups)
+        joined_groups = joined_groups.rstrip(encoded_group_sep)
+        return joined_groups
 
-        ideographic_group: list[str | bytes] = [
-            responsible_party_name_ideographic,
-            patient_name_ideographic,
+    @property
+    def family_name(self) -> str:
+        """Return the first (family name) group of the alphabetic person name
+        representation as a unicode string
+        """
+        return self._name_part(0)
+
+    def __repr__(self) -> str:
+        """Return a representation of the name."""
+        return "=".join(self.components).__repr__()
+
+    @property
+    def name_prefix(self) -> str:
+        """Return the fourth (name prefix) group of the alphabetic person name
+        representation as a unicode string
+        """
+        return self._name_part(3)
+
+    def formatted(self, format_str: str) -> str:
+        """Return the name as a :class:`str` formatted using `format_str`."""
+        return format_str % self._create_dict()
+
+    def decode(self, encodings: Sequence[str] | None = None) -> "PersonName":
+        """Return the patient name decoded by the given `encodings`.
+
+        Parameters
+        ----------
+        encodings : list of str, optional
+            The list of encodings used for decoding the byte string. If not
+            given, the initial encodings set in the object are used.
+
+        Returns
+        -------
+        valuerep.PersonName
+            A person name object that will return the decoded string with
+            the given encodings on demand. If the encodings are not given,
+            the current object is returned.
+        """
+        # in the common case (encoding did not change) we decode on demand
+        if encodings is None or encodings == self.encodings:
+            return self
+
+        # the encoding was unknown or incorrect - create a new
+        # PersonName object with the changed encoding
+        encodings = _verify_encodings(encodings)
+        if self.original_string is None:
+            # if the original encoding was not set, we set it now
+            self.original_string = _encode_personname(
+                self.components, self.encodings or [default_encoding]
+            )
+            # now that we have the byte length, we re-validate the value
+            validate_value("PN", self.original_string, self.validation_mode)
+
+        return PersonName(self.original_string, encodings)
+
+    def _create_dict(self) -> dict[str, str]:
+        """Creates a dictionary of person name group and component names.
+
+        Used exclusively for `formatted` for backwards compatibility.
+        """
+        parts = [
+            "family_name",
+            "given_name",
+            "middle_name",
+            "name_prefix",
+            "name_suffix",
+            "ideographic",
+            "phonetic",
         ]
+        return {c: getattr(self, c, "") for c in parts}
 
-        phonetic_group: list[str | bytes] = [
-            responsible_party_name_phonetic,
-            patient_name_phonetic,
-        ]
-
-        encoded_value: bytes = cls._encode_component_groups(
-            alphabetic_group, ideographic_group, phonetic_group, encodings
-        )
-
-        return cls(encoded_value, encodings=encodings)
+    def __str__(self) -> str:
+        """Return a string representation of the name."""
+        return "=".join(self.components).__str__()
