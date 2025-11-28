@@ -1143,9 +1143,6 @@ class DSdecimal(Decimal):
         if val is None:
             return val
 
-        if isinstance(val, str) and val.strip() == "":
-            return val
-
         if isinstance(val, float) and not config.allow_DS_float:
             raise TypeError(
                 "'DS' cannot be instantiated with a float value unless "
