@@ -49,9 +49,10 @@ class TimeRLEDecodeFrame:
 
     def time_decode_16bit_1sample_1frame(self):
         """Time decoding the pixel data from a single RLE frame."""
+        frame = self.frames[0]  # Get first frame
         for ii in range(self.no_runs):
             _rle_decode_frame(
-                self.frames[0],
+                frame,
                 self.ds.Rows,
                 self.ds.Columns,
                 self.ds.SamplesPerPixel,
