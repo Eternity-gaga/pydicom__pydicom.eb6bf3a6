@@ -487,7 +487,7 @@ class Encoder(CoderBase):
         self,
         src: "bytes | np.ndarray | Dataset",
         *,
-        index: int | None = None,
+        index: None | int = None,
         validate: bool = True,
         encoding_plugin: str = "",
         **kwargs: Any,
