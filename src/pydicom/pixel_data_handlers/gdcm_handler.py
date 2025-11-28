@@ -262,7 +262,7 @@ def get_pixeldata(ds: "Dataset") -> "numpy.ndarray":
     expected_length_bytes = get_expected_length(ds)
     if ds.PhotometricInterpretation == "YBR_FULL_422":
         # GDCM has already resampled the pixel data, see PS3.3 C.7.6.3.1.2
-        expected_length_bytes = expected_length_bytes // 2 * 3
+        expected_length_bytes = 3 * expected_length_bytes // 2
 
     if len(pixel_bytearray) > expected_length_bytes:
         # We make sure that all the bytes after are in fact zeros
@@ -295,7 +295,7 @@ def get_pixeldata(ds: "Dataset") -> "numpy.ndarray":
 
         if not j2k_sign and ds.PixelRepresentation == 1:
             # Convert unsigned J2K data to 2's complement
-            shift = cast(int, ds.BitsAllocated) - j2k_precision
+            shift = j2k_precision - cast(int, ds.BitsAllocated)
             # Need a copy of the pixel module to avoid modifying the original
             pixel_module = deepcopy(ds.group_dataset(0x0028))
             pixel_module.PixelRepresentation = 0
