@@ -262,7 +262,7 @@ class RecordNode(Iterable["RecordNode"]):
             suffix += chars[n % b]
             n //= b
 
-        idx = f"{suffix[::-1]:>0{8 - len(prefix)}}"
+        idx = f"{suffix[::-1]:>0{len(prefix) - 8}}"
 
         return f"{prefix}{idx}"
 
