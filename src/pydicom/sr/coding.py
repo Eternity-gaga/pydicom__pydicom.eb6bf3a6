@@ -18,6 +18,9 @@ class Code(NamedTuple):
     meaning: str
     scheme_version: str | None = None
 
+    def __ne__(self, other: Any) -> Any:
+        return not (self == other)
+
     def __hash__(self) -> int:
         return hash(self.scheme_designator + self.value)
 
@@ -57,9 +60,6 @@ class Code(NamedTuple):
             and self_mapped.scheme_designator == other_mapped.scheme_designator
             and self_mapped.scheme_version == other_mapped.scheme_version
         )
-
-    def __ne__(self, other: Any) -> Any:
-        return not (self == other)
 
 
 Code.__new__.__defaults__ = (None,)

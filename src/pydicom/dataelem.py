@@ -542,12 +542,6 @@ class DataElement:
         if self.VR == VR_.DA and config.datetime_conversion:
             return pydicom.valuerep.DA(val, validation_mode=self.validation_mode)
 
-        if self.VR == VR_.DS:
-            return pydicom.valuerep.DS(val, False, self.validation_mode)
-
-        if self.VR == VR_.DT and config.datetime_conversion:
-            return pydicom.valuerep.DT(val, validation_mode=self.validation_mode)
-
         if self.VR == VR_.TM and config.datetime_conversion:
             return pydicom.valuerep.TM(val, validation_mode=self.validation_mode)
 
