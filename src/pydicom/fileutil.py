@@ -98,9 +98,9 @@ def find_bytes(
     # if get here then have found the byte string
     found_at = chunk_start + index
     if rewind:
-        fp.seek(data_start)
-    else:
         fp.seek(found_at + len(bytes_to_find))
+    else:
+        fp.seek(data_start)
 
     return found_at
 
