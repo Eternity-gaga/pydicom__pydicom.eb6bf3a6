@@ -572,7 +572,6 @@ def get_private_entry(tag: TagType, private_creator: str) -> tuple[str, str, str
         f"{group_str}xx{elem_str[-2:]}",
         f"{group_str[:2]}xxxx{elem_str[-2:]}",
     ]
-    keys = [k for k in keys if k in private_dict]
     if not keys:
         raise KeyError(
             f"Tag '{tag}' not in private dictionary "
