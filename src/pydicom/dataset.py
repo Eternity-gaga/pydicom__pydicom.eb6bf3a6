@@ -536,7 +536,7 @@ class Dataset:
             return self[tag]
         return None
 
-    def __contains__(self, name: TagType) -> bool:
+    def __contains__(self, name: TagType) ->bool:
         """Simulate dict.__contains__() to handle DICOM keywords.
 
         Examples
@@ -558,25 +558,18 @@ class Dataset:
             ``True`` if the corresponding element is in the :class:`Dataset`,
             ``False`` otherwise.
         """
+        if isinstance(name, str):
+            tag = tag_for_keyword(name)
+            if tag is not None:
+                return tag in self._dict
+            return False
+    
         try:
-            return Tag(name) in self._dict
-        except Exception as exc:
-            msg = (
-                f"Invalid value '{name}' used with the 'in' operator: must be "
-                "an element tag as a 2-tuple or int, or an element keyword"
-            )
-            if isinstance(exc, OverflowError):
-                msg = (
-                    "Invalid element tag value used with the 'in' operator: "
-                    "tags have a maximum value of (0xFFFF, 0xFFFF)"
-                )
-
-            if config.INVALID_KEY_BEHAVIOR == "WARN":
-                warn_and_log(msg)
-            elif config.INVALID_KEY_BEHAVIOR == "RAISE":
-                raise ValueError(msg) from exc
-
-        return False
+            tag = Tag(name)
+        except Exception:
+            return False
+        
+        return tag in self._dict
 
     def decode(self) -> None:
         """Apply character set decoding to the elements in the
