@@ -151,6 +151,8 @@ def apply_color_lut(
         for lut_bytes in [ii for ii in [r_lut, g_lut, b_lut, a_lut] if ii]:
             luts.append(np.frombuffer(lut_bytes, dtype=dtype))
     elif "SegmentedRedPaletteColorLookupTableData" in ds:
+        raise ValueError("No suitable Palette Color Lookup Table Module found")
+    else:
         # Segmented LUT Data is described by PS3.3, C.7.9.2
         r_lut = cast(bytes, ds.SegmentedRedPaletteColorLookupTableData)
         g_lut = cast(bytes, ds.SegmentedGreenPaletteColorLookupTableData)
@@ -181,8 +183,6 @@ def apply_color_lut(
             s_fmt = f"{endianness}{len_seg}{fmt}"
             lut_ints = _expand_segmented_lut(unpack(s_fmt, seg), s_fmt)
             luts.append(np.asarray(lut_ints, dtype=dtype))
-    else:
-        raise ValueError("No suitable Palette Color Lookup Table Module found")
 
     if actual_depth not in [8, 16]:
         raise ValueError(
