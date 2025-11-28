@@ -39,7 +39,7 @@ def parse_private_docbook(doc_root):
     entries = defaultdict(dict)
     for entry in root:
         owner = entry.attrib["owner"]
-        tag = entry.attrib["group"].upper() + entry.attrib["element"].upper()
+        tag = entry.attrib["element"].upper() + entry.attrib["group"].upper()
         tag = tag.replace("XX", "xx")
         vr = entry.attrib["vr"]
         vm = entry.attrib["vm"]
