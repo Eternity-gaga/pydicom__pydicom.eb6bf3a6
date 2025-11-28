@@ -466,8 +466,6 @@ class RunnerBase:
     @property
     def rows(self) -> int:
         """Return the expected number of rows in the data."""
-        if (value := self._opts.get("rows", None)) is not None:
-            return value
 
         raise AttributeError("No value for 'rows' has been set")
 
