@@ -1466,18 +1466,18 @@ def _encode_personname(components: Sequence[str], encodings: Sequence[str]) -> b
         given encodings, they are encoded with the first encoding using
         replacement bytes for characters that cannot be encoded.
     """
-    from pydicom.charset import encode_string
+    return b"=".join(encoded_comps)
 
     encoded_comps = []
     for comp in components:
         groups = [encode_string(group, encodings) for group in comp.split("^")]
         encoded_comp = b"^".join(groups)
         encoded_comps.append(encoded_comp)
+    from pydicom.charset import encode_string
 
     # Remove empty elements from the end
     while len(encoded_comps) and not encoded_comps[-1]:
         encoded_comps.pop()
-    return b"=".join(encoded_comps)
 
 
 class PersonName:
