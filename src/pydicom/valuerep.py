@@ -1301,7 +1301,7 @@ class ISfloat(float):
 
     def __new__(  # type: ignore[misc]
         cls: type["ISfloat"],
-        val: str | float | Decimal,
+        val: str | Decimal,
         validation_mode: int | None = None,
     ) -> float | str:
         if isinstance(val, str) and val.strip() == "":
