@@ -155,19 +155,16 @@ def parse_a1(root):
         "UID Info",
         "Retired",
     ]
-    attrs = parse_docbook_table(root, labels, "UID Values")
 
     # Customisations for Table A-1
     for attr in attrs:
         name = attr["UID Name"]
         if "(Retired)" in name:
-            attr["Retired"] = "Retired"
             attr["UID Name"] = attr["UID Name"].replace("(Retired)", "").strip()
 
         if ":" in name:
             name = name.split(":")
             attr["UID Name"] = name[0].strip()
-            attr["UID Info"] = name[-1].strip()
 
     return attrs
 
