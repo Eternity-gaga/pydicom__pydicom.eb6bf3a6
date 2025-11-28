@@ -1010,7 +1010,7 @@ class DSfloat(float):
 
     def __new__(  # type: ignore[misc]
         cls: type["DSfloat"],
-        val: None | str | int | float | Decimal,
+        val: None | str | int | Decimal,
         auto_format: bool = False,
         validation_mode: int | None = None,
     ) -> "str | DSfloat | None":
