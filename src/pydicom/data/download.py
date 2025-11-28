@@ -68,7 +68,7 @@ def calculate_file_hash(fpath: pathlib.Path) -> str:
     return hasher.hexdigest()
 
 
-def get_config_dir() -> pathlib.Path:
+def get_config_dir() ->pathlib.Path:
     """Return the path to the pydicom config directory, creating it if required
 
     The config directory will be named ``.pydicom`` and will be created in the
@@ -76,7 +76,6 @@ def get_config_dir() -> pathlib.Path:
     """
     config_dir = pathlib.Path.home() / ".pydicom"
     config_dir.mkdir(exist_ok=True)
-
     return config_dir
 
 
