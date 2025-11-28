@@ -478,12 +478,6 @@ def register_transfer_syntax(
     """
     uid = UID(uid)
 
-    if None in (implicit_vr, little_endian) and not uid.is_transfer_syntax:
-        raise ValueError(
-            "The corresponding dataset encoding for 'uid' must be set using "
-            "the 'implicit_vr' and 'little_endian' arguments"
-        )
-
     if implicit_vr is not None and little_endian is not None:
         uid.set_private_encoding(implicit_vr, little_endian)
 
