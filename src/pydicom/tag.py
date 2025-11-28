@@ -144,24 +144,6 @@ class BaseTag(int):
     Tags are represented as an :class:`int`.
     """
 
-    # Override comparisons so can convert "other" to Tag as necessary
-    #   See Ordering Comparisons at:
-    #   https://docs.python.org/3/whatsnew/3.0.html#ordering-comparisons
-    def __le__(self, other: Any) -> Any:
-        """Return ``True`` if `self`  is less than or equal to `other`."""
-        return self == other or self < other
-
-    def __lt__(self, other: Any) -> Any:
-        """Return ``True`` if `self` is less than `other`."""
-        # Check if comparing with another Tag object; if not, create a temp one
-        if not isinstance(other, int):
-            try:
-                other = Tag(other)
-            except Exception:
-                raise TypeError("Cannot compare Tag with non-Tag item")
-
-        return int(self) < int(other)
-
     def __ge__(self, other: Any) -> Any:
         """Return ``True`` if `self` is greater than or equal to `other`."""
         return self == other or self > other
