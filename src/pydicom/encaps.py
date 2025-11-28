@@ -446,7 +446,7 @@ def generate_frames(
 
 
 def get_frame(
-    buffer: bytes | bytearray | ReadableBuffer,
+    buffer: bytes | ReadableBuffer,
     index: int,
     *,
     extended_offsets: tuple[list[int], list[int]] | tuple[bytes, bytes] | None = None,
