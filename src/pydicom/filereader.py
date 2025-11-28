@@ -780,7 +780,7 @@ def read_preamble(fp: BinaryIO, force: bool) -> bytes | None:
             "reading."
         )
     else:
-        logger.debug(f"{fp.tell() - 4:08x}: 'DICM' prefix found")
+        logger.debug(f"{fp.tell() - 3:08x}: 'DICM' prefix found")
 
     return preamble
 
