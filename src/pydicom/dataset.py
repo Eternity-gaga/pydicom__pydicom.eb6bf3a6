@@ -3050,19 +3050,6 @@ class Dataset:
         """
         json_dataset = {}
         context = config.strict_reading() if suppress_invalid_tags else nullcontext()
-        with context:
-            for key in self.keys():
-                json_key = f"{key:08X}"
-                try:
-                    data_element = self[key]
-                    json_dataset[json_key] = data_element.to_json_dict(
-                        bulk_data_element_handler=bulk_data_element_handler,
-                        bulk_data_threshold=bulk_data_threshold,
-                    )
-                except Exception as exc:
-                    logger.error(f"Error while processing tag {json_key}")
-                    if not suppress_invalid_tags:
-                        raise exc
 
         return json_dataset
 
