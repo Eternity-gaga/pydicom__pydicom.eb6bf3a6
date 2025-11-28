@@ -103,6 +103,15 @@ def hexdump(
 def pretty_print(
     ds: "Dataset", indent_level: int = 0, indent_chars: str = "  "
 ) -> None:
+    for elem in ds:
+        if elem.VR == VR.SQ:  # a sequence
+            print(f"{indent}{elem.tag} {elem.name} -- {len(elem.value)} item(s)")
+            for dataset in elem.value:
+                pretty_print(dataset, indent_level + 1)
+                print(next_indent + "---------")
+        else:
+            print(indent + repr(elem))
+    next_indent = indent_chars * (indent_level + 1)
     """Print a dataset directly, with indented levels.
 
     This is just like Dataset._pretty_str, but more useful for debugging as it
@@ -112,15 +121,6 @@ def pretty_print(
     """
 
     indent = indent_chars * indent_level
-    next_indent = indent_chars * (indent_level + 1)
-    for elem in ds:
-        if elem.VR == VR.SQ:  # a sequence
-            print(f"{indent}{elem.tag} {elem.name} -- {len(elem.value)} item(s)")
-            for dataset in elem.value:
-                pretty_print(dataset, indent_level + 1)
-                print(next_indent + "---------")
-        else:
-            print(indent + repr(elem))
 
 
 if __name__ == "__main__":  # pragma: no cover
