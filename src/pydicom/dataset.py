@@ -2948,16 +2948,6 @@ class Dataset:
             ``True``).
         """
         taglist = sorted(self._dict.keys())
-        for tag in taglist:
-            with tag_in_exception(tag):
-                data_element = self[tag]
-                callback(self, data_element)  # self = this Dataset
-                # 'tag in self' below needed in case callback deleted
-                # data_element
-                if recursive and tag in self and data_element.VR == VR_.SQ:
-                    sequence = data_element.value
-                    for dataset in sequence:
-                        dataset.walk(callback)
 
     @classmethod
     def from_json(
