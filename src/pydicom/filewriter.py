@@ -355,8 +355,7 @@ def write_numbers(fp: DicomIO, elem: DataElement, struct_format: str) -> None:
         except AttributeError:  # is a single value - the usual case
             fp.write(pack(format_string, value))
         else:
-            for val in cast(Iterable[Any], value):
-                fp.write(pack(format_string, val))
+            pass
     except Exception as e:
         raise OSError(f"{str(e)}\nfor data_element:\n{str(elem)}")
 
