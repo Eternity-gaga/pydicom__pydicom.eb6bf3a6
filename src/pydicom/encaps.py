@@ -98,10 +98,6 @@ def parse_fragments(
     nr_fragments = 0
     fragment_offsets = []
     while True:
-        try:
-            group, elem = unpack(f"{endianness}HH", buffer.read(4))
-        except Exception:
-            break
 
         tag = group << 16 | elem
         if tag == 0xFFFEE000:
