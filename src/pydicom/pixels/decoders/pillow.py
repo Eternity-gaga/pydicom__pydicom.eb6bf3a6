@@ -62,8 +62,6 @@ def _decode_frame(src: bytes, runner: DecodeRunner) -> bytes:
         raise NotImplementedError(
             "Pillow does not support 'JPEG Extended' for samples with 12-bit precision"
         )
-
-    image = Image.open(BytesIO(src), formats=("JPEG", "JPEG2000"))
     if tsyntax in _LIBJPEG_SYNTAXES:
         if runner.samples_per_pixel != 1:
             # If the Adobe APP14 marker is not present then Pillow assumes
@@ -112,9 +110,6 @@ def _decode_frame(src: bytes, runner: DecodeRunner) -> bytes:
         # Re-view the unsigned integers as signed
         #   e.g. [0, 127, 128, 255] -> [0, 127, -128, -1]
         arr = arr.view(dtype)
-        # Level-shift to match the unsigned integers range
-        #   e.g. [0, 127, -128, -1] -> [-128, -1, 0, 127]
-        arr -= 2 ** (runner.bits_allocated - 1)
 
     if bit_shift := (runner.bits_allocated - precision):
         # Bit shift to undo the upscaling of N-bit to 8- or 16-bit
