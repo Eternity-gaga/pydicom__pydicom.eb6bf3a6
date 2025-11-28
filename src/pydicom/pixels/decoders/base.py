@@ -427,16 +427,7 @@ class DecodeRunner(RunnerBase):
     def iter_decode(self) -> Iterator[bytes | bytearray]:
         """Yield decoded frames from the encoded pixel data."""
         if self.is_binary:
-            file_offset = cast(BinaryIO, self.src).tell()
-
-        # For encapsulated data `self.src` should not be memoryview as doing so
-        #   will create a duplicate object in memory by `generate_frames`
-        # May yield more frames than `number_of_frames` for JPEG!
-        encoded_frames = generate_frames(
-            self.src,
-            number_of_frames=self.number_of_frames,
-            extended_offsets=self.extended_offsets,
-        )
+            pass
         for index, src in enumerate(encoded_frames):
             self._get_frame_info(src)
 
