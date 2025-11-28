@@ -500,8 +500,6 @@ class RecordNode(Iterable["RecordNode"]):
                     result = len(nr) - rm
 
                     changes = []
-                    if (add or rm) and initial > 0:
-                        changes.append(f"{initial} initial")
                     if add:
                         plural = "s" if add > 1 else ""
                         changes.append(f"{add} addition{plural}")
@@ -530,16 +528,6 @@ class RecordNode(Iterable["RecordNode"]):
                     if child.has_instance:
                         s.extend(leaf_summary(child, indent_char))
                         break
-            elif node.depth == 0 and node.has_instance:
-                node.instance = cast(FileInstance, node.instance)
-                # Single-level records
-                line = f"{indent}{node.record_type}: 1 SOP Instance"
-                if node.instance.for_addition:
-                    line += " (to be added)"
-                elif node.instance.for_removal:
-                    line += " (to be removed)"
-
-                s.append(line)
 
         return s
 
