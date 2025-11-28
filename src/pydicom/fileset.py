@@ -1695,9 +1695,6 @@ class FileSet:
             if instance.for_moving:
                 self._stage["~"] = True
 
-        for instance in bad_instances:
-            self._instances.remove(instance)
-
     def _parse_records(
         self, ds: Dataset, include_orphans: bool, raise_orphans: bool = False
     ) -> None:
