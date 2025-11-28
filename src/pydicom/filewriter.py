@@ -688,9 +688,8 @@ def write_data_element(
 EncodingType = tuple[bool | None, bool | None]
 
 
-def write_dataset(
-    fp: DicomIO, dataset: Dataset, parent_encoding: str | list[str] = default_encoding
-) -> int:
+def write_dataset(fp: DicomIO, dataset: Dataset, parent_encoding: (str |
+    list[str])=default_encoding) -> int:
     """Encode `dataset` and write the encoded data to `fp`.
 
     *Encoding*
@@ -716,57 +715,28 @@ def write_dataset(
     int
         The number of bytes written to `fp`.
     """
-    # TODO: Update in v4.0
-    # In order of encoding priority
-
-    fp_encoding: EncodingType = (
-        getattr(fp, "_implicit_vr", None),
-        getattr(fp, "_little_endian", None),
-    )
-    ds_encoding: EncodingType = (None, None)
-    if not config._use_future:
-        ds_encoding = (dataset.is_implicit_VR, dataset.is_little_endian)
-    or_encoding = dataset.original_encoding
-
-    if None in fp_encoding and None in ds_encoding and None in or_encoding:
-        raise AttributeError(
-            "'fp.is_implicit_VR' and 'fp.is_little_endian' attributes are required "
-        )
-
-    if None in fp_encoding:
-        if None not in ds_encoding:
-            fp_encoding = ds_encoding
-        elif None not in or_encoding:
-            fp_encoding = or_encoding
-
-    fp.is_implicit_VR, fp.is_little_endian = cast(tuple[bool, bool], fp_encoding)
-
-    # This function is doing some heavy lifting:
-    #   If implicit -> explicit, runs ambiguous VR correction
-    #   If implicit -> explicit, RawDataElements -> DataElement (VR lookup)
-    #   If charset changed, RawDataElements -> DataElement
-    if (
-        fp_encoding != or_encoding
-        or dataset.original_character_set != dataset._character_set
-    ):
-        dataset = correct_ambiguous_vr(dataset, fp.is_little_endian)
-
-    dataset_encoding = cast(
-        None | str | list[str], dataset.get("SpecificCharacterSet", parent_encoding)
-    )
-
-    fpStart = fp.tell()
-
-    # data_elements must be written in tag order
-    for tag in sorted(dataset.keys()):
-        # do not write retired Group Length (see PS3.5, 7.2)
-        if tag.element == 0 and tag.group > 6:
+    # Get the current position to calculate bytes written later
+    start_pos = fp.tell()
+    
+    # Convert parent_encoding to list if it's a string
+    if isinstance(parent_encoding, str):
+        encodings = [parent_encoding]
+    else:
+        encodings = parent_encoding
+        
+    # Correct ambiguous VR elements before writing
+    correct_ambiguous_vr(dataset, fp.is_little_endian)
+    
+    # Write each element in the dataset
+    for elem in dataset:
+        if elem.tag.group == 0x0002:
+            # Skip File Meta Information Group elements - they should be in file_meta
             continue
-
-        with tag_in_exception(tag):
-            write_data_element(fp, dataset.get_item(tag), dataset_encoding)
-
-    return fp.tell() - fpStart
+            
+        write_data_element(fp, elem, encodings)
+    
+    # Return number of bytes written
+    return fp.tell() - start_pos
 
 
 def write_sequence(fp: DicomIO, elem: DataElement, encodings: list[str]) -> None:
