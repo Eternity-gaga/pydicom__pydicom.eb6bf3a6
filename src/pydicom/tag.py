@@ -198,9 +198,10 @@ class BaseTag(int):
     __repr__ = __str__
 
     @property
-    def json_key(self) -> str:
+    def json_key(self) ->str:
         """Return the tag value as a JSON key string 'GGGGEEEE'."""
-        return f"{self.group:04X}{self.element:04X}"
+        """TODO: Implement this function"""
+        pass
 
     @property
     def group(self) -> int:
