@@ -843,17 +843,6 @@ def _expand_segmented_lut(
             lut.extend(data[offset : offset + length])
             offset += length
         elif opcode == 1:
-            # C.7.9.2.2: Linear segment
-            if lut:
-                y0 = lut[-1]
-            elif last_value:
-                # Indirect segment with linear segment at 0th offset
-                y0 = last_value
-            else:
-                raise ValueError(
-                    "Error expanding a segmented palette color lookup table: "
-                    "the first segment cannot be a linear segment"
-                )
 
             y1 = data[offset]
             offset += 1
@@ -872,16 +861,6 @@ def _expand_segmented_lut(
                     "the first segment cannot be an indirect segment"
                 )
 
-            if "B" in fmt:
-                # 8-bit segment entries
-                ii = [data[offset + vv] for vv in indirect_ii]
-                byte_offset = (ii[0] << 8 | ii[1]) << 16 | (ii[2] << 8 | ii[3])
-                offset += 4
-            else:
-                # 16-bit segment entries
-                byte_offset = data[offset + 1] << 16 | data[offset]
-                offset += 2
-
             lut.extend(_expand_segmented_lut(data[byte_offset:], fmt, length, lut[-1]))
         else:
             raise ValueError(
@@ -890,7 +869,5 @@ def _expand_segmented_lut(
             )
 
         segments_read += 1
-        if segments_read == nr_segments:
-            return lut
 
     return lut
