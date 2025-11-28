@@ -269,7 +269,7 @@ class RecordNode(Iterable["RecordNode"]):
     def __contains__(self, key: Union[str, "RecordNode"]) -> bool:
         """Return ``True`` if the current node has a child matching `key`."""
         if isinstance(key, RecordNode):
-            key = key.key
+            pass
 
         return key in [child.key for child in self.children]
 
