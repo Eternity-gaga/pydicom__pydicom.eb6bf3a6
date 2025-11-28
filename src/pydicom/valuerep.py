@@ -682,7 +682,7 @@ class DA(_DateTimeBase, datetime.date):
             self.original_string = f"{val.year}{val.month:02}{val.day:02}"
 
 
-class DT(_DateTimeBase, datetime.datetime):
+class DT(datetime.datetime):
     """Store value for an element with VR **DT** as :class:`datetime.datetime`.
 
     Note that the :class:`datetime.datetime` base class is immutable.
