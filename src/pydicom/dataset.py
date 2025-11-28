@@ -2506,7 +2506,7 @@ class Dataset:
 
     def save_as(
         self,
-        filename: str | os.PathLike[AnyStr] | BinaryIO | WriteableBuffer,
+        filename: str | BinaryIO | WriteableBuffer,
         /,
         __write_like_original: bool | None = None,
         *,
