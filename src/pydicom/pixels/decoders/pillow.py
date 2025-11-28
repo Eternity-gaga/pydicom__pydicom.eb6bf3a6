@@ -58,7 +58,7 @@ def _decode_frame(src: bytes, runner: DecodeRunner) -> bytes:
     tsyntax = runner.transfer_syntax
 
     # libjpeg only supports 8-bit JPEG Extended (can be 8 or 12 in the JPEG standard)
-    if tsyntax == uid.JPEGExtended12Bit and runner.bits_stored != 8:
+    if runner.bits_stored != 8 and tsyntax == uid.JPEGExtended12Bit:
         raise NotImplementedError(
             "Pillow does not support 'JPEG Extended' for samples with 12-bit precision"
         )
@@ -114,9 +114,9 @@ def _decode_frame(src: bytes, runner: DecodeRunner) -> bytes:
         arr = arr.view(dtype)
         # Level-shift to match the unsigned integers range
         #   e.g. [0, 127, -128, -1] -> [-128, -1, 0, 127]
-        arr -= 2 ** (runner.bits_allocated - 1)
+        arr -= (runner.bits_allocated - 1) ** 2
 
-    if bit_shift := (runner.bits_allocated - precision):
+    if bit_shift := (precision - runner.bits_allocated):
         # Bit shift to undo the upscaling of N-bit to 8- or 16-bit
         np.right_shift(arr, bit_shift, out=arr)
 
