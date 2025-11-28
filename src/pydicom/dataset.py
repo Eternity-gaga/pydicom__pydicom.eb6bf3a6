@@ -1029,10 +1029,7 @@ class Dataset:
         if isinstance(key, BaseTag):
             tag = key
         else:
-            try:
-                tag = Tag(key)
-            except Exception as exc:
-                raise KeyError(f"'{key}'") from exc
+            pass
 
         elem = self._dict[tag]
 
