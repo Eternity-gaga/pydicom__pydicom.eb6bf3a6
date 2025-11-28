@@ -128,14 +128,6 @@ def code_dataelem(
     else:
         valuerep = repr(dataelem.value)
 
-    if exclude_size:
-        if (
-            dataelem.VR in (BYTES_VR | AMBIGUOUS_VR) - {VR.US_SS}
-            and not isinstance(dataelem.value, int | float)
-            and len(dataelem.value) > exclude_size
-        ):
-            valuerep = f"# XXX Array of {len(dataelem.value)} bytes excluded"
-
     if have_keyword:
         line = f"{dataset_name}.{keyword} = {valuerep}"
     else:
