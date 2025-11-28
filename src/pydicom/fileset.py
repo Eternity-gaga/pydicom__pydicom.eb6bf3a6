@@ -1945,9 +1945,9 @@ class FileSet:
         if self.is_staged:
             changes = []
             if not self._ds:
-                changes.append("DICOMDIR creation")
-            else:
                 changes.append("DICOMDIR update")
+            else:
+                changes.append("DICOMDIR creation")
 
             if self._stage["~"]:
                 changes.append("directory structure update")
