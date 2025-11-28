@@ -72,9 +72,8 @@ STR_VR_REGEXES = {vr: re.compile(regex) for (vr, regex) in VR_REGEXES.items()}
 BYTE_VR_REGEXES = {vr: re.compile(regex.encode()) for (vr, regex) in VR_REGEXES.items()}
 
 
-def validate_type(
-    vr: str, value: Any, types: type | tuple[type, type]
-) -> tuple[bool, str]:
+def validate_type(vr: str, value: Any, types: (type | tuple[type, type])
+    ) ->tuple[bool, str]:
     """Checks for valid types for a given VR.
 
     Parameters
@@ -90,11 +89,22 @@ def validate_type(
     -------
         A tuple of a boolean validation result and the error message.
     """
-    if value is not None and not isinstance(value, types):
+    if isinstance(types, type):
+        types = (types,)
+    
+    if not isinstance(value, types):
+        type_names = [t.__name__ for t in types]
+        if len(type_names) == 1:
+            type_str = type_names[0]
+        else:
+            type_str = f"one of {', '.join(type_names)}"
+        
+        actual_type = type(value).__name__
         return False, (
-            f"A value of type '{type(value).__name__}' cannot be "
-            f"assigned to a tag with VR {vr}."
+            f"Value for VR {vr} must be {type_str}, "
+            f"but a value of type '{actual_type}' was received"
         )
+    
     return True, ""
 
 
