@@ -545,7 +545,7 @@ def encode_string(value: str, encodings: Sequence[str]) -> bytes:
     return _encode_string_impl(value, encodings[0], errors="replace")
 
 
-def _encode_string_parts(value: str, encodings: Sequence[str]) -> bytes:
+def _encode_string_parts(value: str, encodings: Sequence[str]) ->bytes:
     """Convert a unicode string into a byte string using the given
     list of encodings.
     This is invoked if `encode_string` failed to encode `value` with a single
@@ -573,46 +573,61 @@ def _encode_string_parts(value: str, encodings: Sequence[str]) -> bytes:
         If `value` could not be encoded with the given encodings.
 
     """
-    encoded = bytearray()
-    unencoded_part = value
-    best_encoding = default_encoding
-    while unencoded_part:
-        # find the encoding that can encode the longest part of the rest
-        # of the string still to be encoded
-        max_index = 0
-        for encoding in encodings:
+    if not value:
+        return b""
+
+    result = b""
+    remaining = value
+    current_encoding_index = 0
+
+    while remaining:
+        best_length = 0
+        best_encoding_index = 0
+        best_encoded = b""
+
+        # Find the encoding that can encode the longest prefix of remaining
+        for i, encoding in enumerate(encodings):
             try:
-                _encode_string_impl(unencoded_part, encoding)
-                # if we get here, the whole rest of the value can be encoded
-                best_encoding = encoding
-                max_index = len(unencoded_part)
-                break
-            except (UnicodeDecodeError, UnicodeEncodeError) as err:
-                if err.start > max_index:
-                    # err.start is the index of first char we failed to encode
-                    max_index = err.start
-                    best_encoding = encoding
+                encoded = _encode_string_impl(remaining, encoding)
+                # If we get here, the entire remaining string can be encoded
+                # with this encoding
+                if i != current_encoding_index:
+                    escape_seq = _get_escape_sequence_for_encoding(encoding)
+                    encoded = escape_seq + encoded
+                return result + encoded
+            except UnicodeError:
+                # Find how much of the string can be encoded with this encoding
+                # using binary search for efficiency
+                low = 0
+                high = len(remaining)
+                while low < high:
+                    mid = (low + high + 1) // 2
+                    try:
+                        _encode_string_impl(remaining[:mid], encoding)
+                        low = mid
+                    except UnicodeError:
+                        high = mid - 1
 
-        # none of the given encodings can encode the first character - give up
-        if max_index == 0:
-            raise ValueError(
-                "None of the given encodings can encode the first character"
-            )
+                if low > best_length:
+                    best_length = low
+                    best_encoding_index = i
+                    best_encoded = _encode_string_impl(
+                        remaining[:best_length], encodings[best_encoding_index]
+                    )
 
-        # encode the part that can be encoded with the found encoding
-        encoded_part = _encode_string_impl(unencoded_part[:max_index], best_encoding)
-        if best_encoding not in handled_encodings:
-            encoded += _get_escape_sequence_for_encoding(
-                best_encoding, encoded=encoded_part
-            )
-        encoded += encoded_part
-        # set remaining unencoded part of the string and handle that
-        unencoded_part = unencoded_part[max_index:]
-    # unencoded_part is empty - we are done, return the encoded string
-    if best_encoding in need_tail_escape_sequence_encodings:
-        encoded += _get_escape_sequence_for_encoding(encodings[0])
+        if best_length == 0:
+            raise ValueError(f"Could not encode character '{remaining[0]}' with any of the provided encodings")
 
-    return bytes(encoded)
+        # Add escape sequence if switching encodings
+        if best_encoding_index != current_encoding_index:
+            escape_seq = _get_escape_sequence_for_encoding(encodings[best_encoding_index])
+            result += escape_seq
+            current_encoding_index = best_encoding_index
+
+        result += best_encoded
+        remaining = remaining[best_length:]
+
+    return result
 
 
 def _encode_string_impl(value: str, encoding: str, errors: str = "strict") -> bytes:
