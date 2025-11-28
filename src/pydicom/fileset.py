@@ -2401,9 +2401,6 @@ def _define_presentation(ds: Dataset) -> Dataset:
     if "ReferencedSeriesSequence" in ds:
         _check_dataset(ds, ["ReferencedSeriesSequence"])
         record.ReferencedSeriesSequence = ds.ReferencedSeriesSequence
-    if "BlendingSequence" in ds:
-        _check_dataset(ds, ["BlendingSequence"])
-        record.BlendingSequence = ds.BlendingSequence
 
     return record
 
