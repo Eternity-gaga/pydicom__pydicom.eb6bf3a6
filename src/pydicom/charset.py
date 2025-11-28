@@ -224,10 +224,6 @@ def _encode_to_given_charset(
     encoder = encoder_class()
 
     encoded = encoder.encode(value[0])
-    if not encoded.startswith(ENCODINGS_TO_CODES[encoding]):
-        raise UnicodeEncodeError(
-            encoding, value, 0, len(value), f"Given character is out of {character_set}"
-        )
 
     for i, c in enumerate(value[1:], 1):
         try:
@@ -236,14 +232,6 @@ def _encode_to_given_charset(
             e.start = i
             e.end = len(value)
             raise e
-        if b[:1] == ESC:
-            raise UnicodeEncodeError(
-                encoding,
-                value,
-                i,
-                len(value),
-                f"Given character is out of {character_set}",
-            )
         encoded += b
     return encoded
 
