@@ -2584,11 +2584,21 @@ def _define_implant_assy(ds: Dataset) -> Dataset:
 
 def _define_implant_group(ds: Dataset) -> Dataset:
     """Return a IMPLANT GROUP directory record from `ds`."""
-    _check_dataset(ds, ["ImplantTemplateGroupName", "ImplantTemplateGroupIssuer"])
+    _check_dataset(
+        ds,
+        [
+            "ImplantTemplateGroupName",
+            "Manufacturer",
+            "ProcedureTypeCodeSequence"
+        ],
+    )
 
     record = Dataset()
     record.ImplantTemplateGroupName = ds.ImplantTemplateGroupName
-    record.ImplantTemplateGroupIssuer = ds.ImplantTemplateGroupIssuer
+    record.Manufacturer = ds.Manufacturer
+    record.ProcedureTypeCodeSequence = ds.ProcedureTypeCodeSequence
+    record.ImplantTemplateGroupDescription = ds.get("ImplantTemplateGroupDescription")
+    record.ImplantTemplateGroupIssuer = ds.get("ImplantTemplateGroupIssuer")
 
     return record
 
