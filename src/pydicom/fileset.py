@@ -1325,7 +1325,7 @@ class FileSet:
         return self._charset
 
     @descriptor_character_set.setter
-    def descriptor_character_set(self, val: str | None) -> None:
+    def descriptor_character_set(self, val: None | str) -> None:
         """Set the *Specific Character Set of File-set Descriptor File*.
 
         The descriptor file itself is used for user comments related to the
