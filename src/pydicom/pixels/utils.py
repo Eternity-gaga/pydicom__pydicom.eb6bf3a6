@@ -945,7 +945,6 @@ def get_nr_frames(ds: "Dataset", warn: bool = True) -> int:
                 "non-conformant. It's recommended that this value be "
                 "changed to 1"
             )
-        nr_frames = 1
 
     return nr_frames
 
