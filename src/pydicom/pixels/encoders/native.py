@@ -50,12 +50,6 @@ def _encode_frame(src: bytes, runner: EncodeRunner) -> bytes:
     seg_lengths = []
 
     columns = runner.columns
-    for sample_nr in range(runner.samples_per_pixel):
-        for byte_offset in reversed(range(bytes_allocated)):
-            idx = byte_offset + bytes_allocated * sample_nr
-            segment = _encode_segment(src[idx::nr_segments], columns)
-            rle_data.extend(segment)
-            seg_lengths.append(len(segment))
 
     # Add the number of segments to the header
     rle_header = bytearray(pack("<L", len(seg_lengths)))
