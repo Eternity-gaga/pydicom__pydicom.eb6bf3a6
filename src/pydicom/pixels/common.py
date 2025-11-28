@@ -635,11 +635,8 @@ class RunnerBase:
                 )
 
 
-class RunnerOptions(TypedDict, total=False):
+class RunnerOptions(TypedDict, total=(False)):
     """Options accepted by RunnerBase"""
-
-    ## Pixel data description options
-    # Required
     bits_allocated: int
     bits_stored: int
     columns: int
@@ -650,10 +647,5 @@ class RunnerOptions(TypedDict, total=False):
     rows: int
     samples_per_pixel: int
     transfer_syntax_uid: UID
-
-    # Conditionally required if samples_per_pixel > 1
     planar_configuration: int
-
-    # Optional
-    # The Extended Offset Table values
     extended_offsets: tuple[bytes, bytes] | tuple[list[int], list[int]]
