@@ -42,14 +42,8 @@ def mask_match(tag: int) -> str | None:
     return None
 
 
-def add_dict_entry(
-    tag: int,
-    VR: str,
-    keyword: str,
-    description: str,
-    VM: str = "1",
-    is_retired: str = "",
-) -> None:
+def add_dict_entry(tag: int, VR: str, keyword: str, description: str, VM:
+    str='1', is_retired: str='') ->None:
     """Update the DICOM dictionary with a new non-private entry.
 
     Parameters
@@ -95,7 +89,20 @@ def add_dict_entry(
     >>> ds.TestTwo = ['1', '2', '3']
 
     """
-    add_dict_entries({tag: (VR, VM, description, is_retired, keyword)})
+    if BaseTag(tag).is_private:
+        raise ValueError(
+            'Private tags cannot be added using "add_dict_entry" - '
+            'use "add_private_dict_entry" instead'
+        )
+
+    # Create the new dictionary entry
+    new_entry = (VR, VM, description, is_retired, keyword)
+    
+    # Update the main dictionary
+    DicomDictionary[tag] = new_entry
+    
+    # Update the reverse keyword lookup
+    keyword_dict[keyword] = tag
 
 
 def add_dict_entries(
