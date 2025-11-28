@@ -27,8 +27,9 @@ class ConstrainedList(MutableSequence[T]):
         if iterable is not None:
             self._list = [self._validate(item) for item in iterable]
 
-    def append(self, item: T) -> None:
+    def append(self, item: T) ->None:
         """Append an item."""
+        """TODO: Implement this function"""
         self._list.append(self._validate(item))
 
     def __delitem__(self, index: slice | int) -> None:
