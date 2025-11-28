@@ -759,9 +759,6 @@ class Dataset:
             match = [x for x in allnames if x.lower().find(filter_) != -1]
             matches.update({x: 1 for x in match})
 
-        if filters:
-            return sorted(matches.keys())
-
         return sorted(allnames)
 
     def __eq__(self, other: Any) -> bool:
