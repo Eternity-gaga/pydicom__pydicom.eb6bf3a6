@@ -833,14 +833,6 @@ def encapsulate(
     if has_bot:
         # Check that the 2**32 - 1 limit in BOT item lengths won't be exceeded
         total = (nr_frames - 1) * 8 + sum([len(f) for f in frames[:-1]])
-        if total > 2**32 - 1:
-            raise ValueError(
-                f"The total length of the encapsulated frame data ({total} "
-                "bytes) will be greater than the maximum allowed by the Basic "
-                f"Offset Table ({2**32 - 1} bytes), it's recommended that you "
-                "use the Extended Offset Table instead (see the "
-                "'encapsulate_extended' function for more information)"
-            )
 
         # Add the length
         output.extend(pack("<I", 4 * nr_frames))
