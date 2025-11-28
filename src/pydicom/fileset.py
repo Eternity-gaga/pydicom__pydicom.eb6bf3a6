@@ -347,7 +347,7 @@ class RecordNode(Iterable["RecordNode"]):
         return len(fp.getvalue())
 
     @property
-    def _file_id(self) -> Path | None:
+    def _file_id(self) -> None | Path:
         """Return the *Referenced File ID* as a :class:`~pathlib.Path`.
 
         Returns
