@@ -100,9 +100,8 @@ def convert_tag(byte_string: bytes, is_little_endian: bool, offset: int = 0) -> 
     return TupleTag(value)
 
 
-def convert_AE_string(
-    byte_string: bytes, is_little_endian: bool, struct_format: str | None = None
-) -> str | MutableSequence[str]:
+def convert_AE_string(byte_string: bytes, is_little_endian: bool,
+    struct_format: (str | None)=None) ->(str | MutableSequence[str]):
     """Return a decoded 'AE' value.
 
     Elements with VR of 'AE' have non-significant leading and trailing spaces.
@@ -121,13 +120,11 @@ def convert_AE_string(
     str
         The decoded 'AE' value without non-significant spaces.
     """
-    # Differs from convert_string because leading spaces are non-significant
-    values = byte_string.decode(default_encoding).split("\\")
-    values = [s.strip() for s in values]
+    decoded = byte_string.decode(default_encoding).strip()
+    values = decoded.split('\\')
     if len(values) == 1:
         return values[0]
-
-    return MultiValue(str, values)
+    return MultiValue(str, [v.strip() for v in values])
 
 
 def convert_ATvalue(
