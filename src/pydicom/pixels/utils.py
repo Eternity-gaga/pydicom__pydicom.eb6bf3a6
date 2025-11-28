@@ -134,8 +134,6 @@ def _array_common(
             "in the DICOM File Format"
         )
 
-    tsyntax = UID(tsyntax)
-
     # Get the *Image Pixel* module 0028 elements, any extended offsets and
     #   any other tags wanted by the user
     ds = read_dataset(
@@ -146,8 +144,6 @@ def _array_common(
         specific_tags=specific_tags,
     )
     ds.file_meta = file_meta
-
-    opts = as_pixel_options(ds, **kwargs)
     opts["transfer_syntax_uid"] = tsyntax
 
     # We are either at the start of the element tag for a pixel data
@@ -163,7 +159,6 @@ def _array_common(
 
     endianness = "><"[tsyntax.is_little_endian]
     if tsyntax.is_implicit_VR:
-        vr = None
         group, elem, length = unpack(f"{endianness}HHL", data)
     else:
         # Is always 32-bit extended length for pixel data VRs
