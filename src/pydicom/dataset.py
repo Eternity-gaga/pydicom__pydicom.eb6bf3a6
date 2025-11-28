@@ -2908,12 +2908,13 @@ class Dataset:
         Yields
         ------
         dataelem.DataElement
+            The dataset's elements, including those within sequences.
         """
         for elem in self:
             yield elem
             if elem.VR == VR_.SQ:
-                for ds in elem.value:
-                    yield from ds.iterall()
+                for item in elem.value:
+                    yield from item.iterall()
 
     def walk(
         self, callback: Callable[["Dataset", DataElement], None], recursive: bool = True
