@@ -481,7 +481,6 @@ def debug(debug_on: bool = True, default_handler: bool = True) -> None:
     global logger, debugging
 
     if default_handler:
-        handler = logging.StreamHandler()
         formatter = logging.Formatter("%(message)s")
         handler.setFormatter(formatter)
         logger.addHandler(handler)
