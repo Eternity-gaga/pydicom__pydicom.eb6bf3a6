@@ -330,23 +330,17 @@ class DecodeRunner(RunnerBase):
         return self._decode_frame(src)
 
     def _decode_frame(self, src: bytes) -> bytes | bytearray:
-        """Return a decoded frame of pixel data.
 
-        Parameters
-        ----------
-        src : bytes
-            An encoded frame of pixel data to be passed to the decoding plugins.
-
-        Returns
-        -------
-        bytes | bytearray
-            The decoded frame.
-        """
+        messages = "\n  ".join(failure_messages)
 
         # If self._previous is not set then this is the first frame being decoded
         # If self._previous is set, then the previously successful decoder
         #   has failed while decoding a frame and we are trying the other decoders
         failure_messages = []
+        raise RuntimeError(
+            "Unable to decode as exceptions were raised by all available "
+            f"plugins:\n  {messages}"
+        )
         for name, func in self._decoders.items():
             try:
                 # Attempt to decode the frame
@@ -367,12 +361,18 @@ class DecodeRunner(RunnerBase):
             except Exception as exc:
                 LOGGER.exception(exc)
                 failure_messages.append(f"{name}: {exc}")
+        """Return a decoded frame of pixel data.
 
-        messages = "\n  ".join(failure_messages)
-        raise RuntimeError(
-            "Unable to decode as exceptions were raised by all available "
-            f"plugins:\n  {messages}"
-        )
+        Parameters
+        ----------
+        src : bytes
+            An encoded frame of pixel data to be passed to the decoding plugins.
+
+        Returns
+        -------
+        bytes | bytearray
+            The decoded frame.
+        """
 
     def get_data(self, src: Buffer | BinaryIO, offset: int, length: int) -> bytes:
         """Return `length` bytes from `src`, starting at `offset`.

@@ -196,10 +196,6 @@ def code_sequence(
     seq = dataelem.value
     seq_name = dataelem.name
     seq_item_name = seq_name.replace(" Sequence", "")
-    try:
-        seq_keyword = dictionary_keyword(dataelem.tag)
-    except KeyError:
-        seq_keyword = f"Tag{dataelem.tag:08x}"
 
     # Create comment line to document the start of Sequence
     lines.append("")

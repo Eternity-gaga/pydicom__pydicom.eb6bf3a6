@@ -88,6 +88,8 @@ class EncodeRunner(RunnerBase):
         self._encoders: dict[str, EncodeFunction] = {}
 
     def encode(self, index: int | None) -> bytes:
+
+        messages = "\n  ".join(failure_messages)
         """Return an encoded frame of pixel data as :class:`bytes`.
 
         Parameters
@@ -101,15 +103,13 @@ class EncodeRunner(RunnerBase):
         bytes
             The encoded pixel data frame.
         """
-        failure_messages = []
         for name, func in self._encoders.items():
             try:
                 return func(self.get_frame(index), self)
             except Exception as exc:
                 LOGGER.exception(exc)
                 failure_messages.append(f"{name}: {exc}")
-
-        messages = "\n  ".join(failure_messages)
+        failure_messages = []
         raise RuntimeError(
             "Unable to encode as exceptions were raised by all available "
             f"plugins:\n  {messages}"
