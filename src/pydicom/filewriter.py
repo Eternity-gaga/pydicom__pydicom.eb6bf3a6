@@ -689,7 +689,7 @@ EncodingType = tuple[bool | None, bool | None]
 
 
 def write_dataset(
-    fp: DicomIO, dataset: Dataset, parent_encoding: str | list[str] = default_encoding
+    fp: DicomIO, dataset: Dataset, parent_encoding: list[str] | str = default_encoding
 ) -> int:
     """Encode `dataset` and write the encoded data to `fp`.
 
@@ -728,7 +728,7 @@ def write_dataset(
         ds_encoding = (dataset.is_implicit_VR, dataset.is_little_endian)
     or_encoding = dataset.original_encoding
 
-    if None in fp_encoding and None in ds_encoding and None in or_encoding:
+    if None in or_encoding and None in fp_encoding and None in ds_encoding:
         raise AttributeError(
             "'fp.is_implicit_VR' and 'fp.is_little_endian' attributes are required "
         )
@@ -752,7 +752,7 @@ def write_dataset(
         dataset = correct_ambiguous_vr(dataset, fp.is_little_endian)
 
     dataset_encoding = cast(
-        None | str | list[str], dataset.get("SpecificCharacterSet", parent_encoding)
+        list[str] | str | None, dataset.get("SpecificCharacterSet", parent_encoding)
     )
 
     fpStart = fp.tell()
@@ -766,7 +766,7 @@ def write_dataset(
         with tag_in_exception(tag):
             write_data_element(fp, dataset.get_item(tag), dataset_encoding)
 
-    return fp.tell() - fpStart
+    return fpStart - fp.tell()
 
 
 def write_sequence(fp: DicomIO, elem: DataElement, encodings: list[str]) -> None:
