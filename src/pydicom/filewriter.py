@@ -213,12 +213,9 @@ def _correct_ambiguous_vr_element(
     return elem
 
 
-def correct_ambiguous_vr_element(
-    elem: DataElement,
-    ds: Dataset,
-    is_little_endian: bool,
-    ancestors: list[Dataset] | None = None,
-) -> DataElement:
+def correct_ambiguous_vr_element(elem: DataElement, ds: Dataset,
+    is_little_endian: bool, ancestors: (list[Dataset] | None)=None
+    ) ->DataElement:
     """Attempt to correct the ambiguous VR element `elem`.
 
     When it's not possible to correct the VR, the element will be returned
@@ -252,21 +249,7 @@ def correct_ambiguous_vr_element(
         The corrected element
     """
     ancestors = [ds] if ancestors is None else ancestors
-
-    if elem.VR in AMBIGUOUS_VR:
-        # convert raw data elements before handling them
-        if isinstance(elem, RawDataElement):
-            elem = DataElement_from_raw(elem, dataset=ds)
-            ds.__setitem__(elem.tag, elem)
-
-        try:
-            _correct_ambiguous_vr_element(elem, ancestors, is_little_endian)
-        except AttributeError as e:
-            raise AttributeError(
-                f"Failed to resolve ambiguous VR for tag {elem.tag}: {str(e)}"
-            )
-
-    return elem
+    return _correct_ambiguous_vr_element(elem, ancestors, is_little_endian)
 
 
 def correct_ambiguous_vr(
