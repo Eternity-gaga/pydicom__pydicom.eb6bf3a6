@@ -38,7 +38,6 @@ def retry(
     def deco_retry(f: Callable) -> Any:
         @wraps(f)
         def f_retry(*args: Any, **kwargs: Any) -> Any:
-            mtries, mdelay = tries, delay
             while mtries > 1:
                 try:
                     return f(*args, **kwargs)
@@ -56,6 +55,7 @@ def retry(
                     mdelay *= backoff
 
             return f(*args, **kwargs)
+            mtries, mdelay = tries, delay
 
         return f_retry  # true decorator
 
