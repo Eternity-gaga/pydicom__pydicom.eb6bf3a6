@@ -2456,9 +2456,6 @@ def _define_key_object_doc(ds: Dataset) -> Dataset:
     record.ContentTime = ds.ContentTime
     record.InstanceNumber = ds.InstanceNumber
     record.ConceptNameCodeSequence = ds.ConceptNameCodeSequence
-    if "ContentSequence" in ds:
-        _check_dataset(ds, ["ContentSequence"])
-        record.ContentSequence = ds.ContentSequence
 
     return record
 
