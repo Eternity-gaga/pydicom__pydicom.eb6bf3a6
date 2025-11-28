@@ -51,8 +51,9 @@ class ConstrainedList(MutableSequence[T]):
         pass  # pragma: no cover
 
     @overload
-    def __getitem__(self, index: slice) -> MutableSequence[T]:
-        pass  # pragma: no cover
+    def __getitem__(self, index: slice) ->MutableSequence[T]:
+        """Return a new ConstrainedList containing the sliced elements."""
+        return self.__class__(self._list[index])
 
     def __getitem__(self, index: slice | int) -> MutableSequence[T] | T:
         """Return item(s) from self."""
