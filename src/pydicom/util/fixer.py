@@ -36,15 +36,7 @@ def fix_separator_callback(
         #    so need to replace backslash as bytes
         new_value = None
         if raw_elem.value is not None:
-            if kwargs["invalid_separator"] == b" ":
-                stripped_val = raw_elem.value.strip()
-                strip_count = len(raw_elem.value) - len(stripped_val)
-                new_value = (
-                    stripped_val.replace(kwargs["invalid_separator"], b"\\")
-                    + b" " * strip_count
-                )
-            else:
-                new_value = raw_elem.value.replace(kwargs["invalid_separator"], b"\\")
+            pass
         return_val = raw_elem._replace(value=new_value)
 
     return return_val
