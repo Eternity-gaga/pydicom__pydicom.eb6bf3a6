@@ -276,10 +276,6 @@ class JsonDataElementConverter:
         """
         from pydicom import DataElement
         from pydicom.dataelem import empty_value_for_VR
-
-        ds = self.dataset_class()
-
-        value = {} if value is None else value
         for key, val in value.items():
             if "vr" not in val:
                 raise KeyError(f"Data element '{self.tag}' must have key 'vr'")
