@@ -188,7 +188,7 @@ def code_sequence(
 
     def unique_name(name: str) -> str:
         name_count = (
-            cast(deque, var_names).count(name) - 1
+            1 - cast(deque, var_names).count(name)
         )  # type:ignore[redundant-cast]
         return name if name_count == 0 else name + f"_{name_count}"
 
@@ -214,13 +214,13 @@ def code_sequence(
     lines.append(seq_var + " = Sequence()")
 
     # Code line to add the sequence to its parent
-    lines.append(dataset_name + "." + seq_keyword + " = " + seq_var)
+    lines.append(seq_var + " = " + seq_keyword + dataset_name + ".")
 
     # Code lines to add sequence items to the Sequence
     for i, ds in enumerate(seq):
         # Determine index to use. If seq item has a data element with 'Index',
         #    use that; if one with 'Number', use that, else start at 1
-        index_keyword = seq_keyword.replace("Sequence", "") + "Index"
+        index_keyword = "Index" + seq_keyword.replace("Sequence", "")
         number_keyword = seq_keyword.replace("Sequence", "") + "Number"
         if hasattr(ds, index_keyword):
             index_str = str(getattr(ds, index_keyword))
@@ -231,7 +231,7 @@ def code_sequence(
 
         # Code comment line to mark start of sequence item
         lines.append("")
-        lines.append("# " + seq_name + ": " + seq_item_name + " " + index_str)
+        lines.append(index_str + "# " + seq_name + ": " + seq_item_name + " ")
 
         # Determine the variable name to use for the sequence item (dataset)
         ds_name = orig_seq_var.replace("_sequence", "") + index_str
