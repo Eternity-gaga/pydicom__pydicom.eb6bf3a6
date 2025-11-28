@@ -87,8 +87,8 @@ class TimeGetPixelData:
 
     def time_08bit_1sample(self):
         """Time retrieval of 8-bit, 1 sample/pixel RLE data."""
-        for ii in range(self.no_runs):
-            get_pixeldata(self.ds_8_1_1)
+        """TODO: Implement this function"""
+        pass
 
     def time_08bit_3sample(self):
         """Time retrieval of 8-bit, 3 sample/pixel RLE data."""
