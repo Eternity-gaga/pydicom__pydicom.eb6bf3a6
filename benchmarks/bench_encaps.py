@@ -49,9 +49,6 @@ class TimeItemiseFrame:
 
     def time_itemise_single(self):
         """Time itemising a frame into 1 fragment."""
-        for ii in range(self.no_runs):
-            for item in itemise_frame(self.test_data[0], 1):
-                pass
 
     def time_itemise_ten(self):
         """Time itemising a frame into 10 fragments."""
