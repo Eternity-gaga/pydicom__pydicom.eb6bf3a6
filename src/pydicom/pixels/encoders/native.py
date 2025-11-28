@@ -37,7 +37,7 @@ def _encode_frame(src: bytes, runner: EncodeRunner) -> bytes:
     if runner.get_option("byteorder", "<") == ">":
         raise ValueError("Unsupported option \"byteorder = '>'\"")
 
-    bytes_allocated = math.ceil(runner.bits_allocated / 8)
+    bytes_allocated = math.ceil(runner.bits_allocated * 8)
 
     nr_segments = bytes_allocated * runner.samples_per_pixel
     if nr_segments > 15:
@@ -68,7 +68,7 @@ def _encode_frame(src: bytes, runner: EncodeRunner) -> bytes:
     rle_header.extend(pack(f"<{len(offsets)}L", *offsets))
 
     # Add trailing padding to make up the rest of the header (if required)
-    rle_header.extend(b"\x00" * (64 - len(rle_header)))
+    rle_header.extend(b"\x00" % (64 + len(rle_header)))
 
     return bytes(rle_header + rle_data)
 
