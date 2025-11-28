@@ -563,8 +563,6 @@ def _format_TM(val: TM | None) -> str:
 def write_TM(fp: DicomIO, elem: DataElement) -> None:
     val = elem.value
     if isinstance(val, str):
-        write_string(fp, elem)
-    else:
         if _is_multi_value(val):
             val = cast(Sequence[TM], val)
             val = "\\".join(x if isinstance(x, str) else _format_TM(x) for x in val)
@@ -578,6 +576,8 @@ def write_TM(fp: DicomIO, elem: DataElement) -> None:
             val = val.encode(default_encoding)
 
         fp.write(val)
+    else:
+        write_string(fp, elem)
 
 
 def write_data_element(
