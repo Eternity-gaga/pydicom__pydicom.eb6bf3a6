@@ -1682,6 +1682,24 @@ class Decoder(CoderBase):
         decoding_plugin: str = "",
         **kwargs: Any,
     ) -> Iterator[tuple[Buffer, dict[str, str | int]]]:
+
+        if self.is_native:
+            func = self._as_buffer_native
+        else:
+            func = self._as_buffer_encapsulated
+
+        if validate:
+            runner.validate()
+
+        indices = indices if indices else range(runner.number_of_frames)
+        runner.set_decoders(
+            cast(
+                dict[str, "DecodeFunction"],
+                self._validate_plugins(decoding_plugin),
+            ),
+        )
+        runner = DecodeRunner(self.UID)
+        runner.set_source(src)
         """Yield raw decoded pixel data frames as a buffer-like.
 
         .. warning::
@@ -1753,33 +1771,15 @@ class Decoder(CoderBase):
             <pydicom.pixels.decoders.base.DecodeRunner.pixel_properties>` for the
             possible contents.
         """
-        runner = DecodeRunner(self.UID)
-        runner.set_source(src)
+        for index in indices:
+            yield func(runner, index), runner.pixel_properties(as_frame=True)
         runner.set_options(**kwargs)
-        runner.set_decoders(
-            cast(
-                dict[str, "DecodeFunction"],
-                self._validate_plugins(decoding_plugin),
-            ),
-        )
-
-        if validate:
-            runner.validate()
 
         if self.is_encapsulated and not indices:
             for buffer in runner.iter_decode():
                 yield buffer, runner.pixel_properties(as_frame=True)
 
             return
-
-        if self.is_native:
-            func = self._as_buffer_native
-        else:
-            func = self._as_buffer_encapsulated
-
-        indices = indices if indices else range(runner.number_of_frames)
-        for index in indices:
-            yield func(runner, index), runner.pixel_properties(as_frame=True)
 
 
 # Decoder names should be f"{UID.keyword}Decoder"
