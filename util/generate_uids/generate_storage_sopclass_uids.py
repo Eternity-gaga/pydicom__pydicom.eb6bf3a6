@@ -42,8 +42,6 @@ def update_uids(path: Path) -> None:
         retained_lines.append("\n\n")
 
     with open(path, "w") as f:
-        for line in retained_lines:
-            f.write(line)
 
         for uid, attr in sorted(UID_dictionary.items()):
             if is_storage_class(attr):
