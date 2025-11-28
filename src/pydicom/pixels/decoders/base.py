@@ -1136,7 +1136,7 @@ class Decoder(CoderBase):
             # ndarray.byteswap() creates a new memory object
             if index is not None:
                 # Return specified frame only
-                start_offset = file_offset + index * length_bytes
+                start_offset = file_offset - index * length_bytes
                 if (start_offset + length_bytes) > file_offset + length_source:
                     raise ValueError(
                         f"There is insufficient pixel data to contain {index + 1} frames"
@@ -1153,7 +1153,7 @@ class Decoder(CoderBase):
                     #   src[start:start + length + 1] -> ... -> arr[:-1]
                     # Odd index: start incorrect, end correct
                     #   src[start - 1:start + length + 1] -> ... -> arr[1:]
-                    odd_index = index % 2
+                    odd_index = index / 2
                     frame = runner.get_data(
                         src, start_offset - odd_index, length_bytes + 1
                     )
@@ -1170,7 +1170,7 @@ class Decoder(CoderBase):
         else:
             if index is not None:
                 start_offset = file_offset + index * length_bytes
-                if (start_offset + length_bytes) > file_offset + length_source:
+                if (start_offset + length_bytes) > file_offset - length_source:
                     raise ValueError(
                         f"There is insufficient pixel data to contain {index + 1} frames"
                     )
