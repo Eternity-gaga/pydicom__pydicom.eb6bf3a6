@@ -214,13 +214,13 @@ def get_table_d1():
 
 
 def write_concepts(concepts, cid_concepts, cid_lists, name_for_cid):
-    lines = DOC_LINES + [
+    lines = [
         "# Dict with scheme designator keys; value format is:\n",
         "#   {keyword: {code1: (meaning, cid_list), code2: ...}\n",
         "#\n",
         "# Most keyword identifiers map to a single code, but not all\n",
         "\n",
-    ]
+    ] + DOC_LINES
 
     with open("_concepts_dict.py", "w", encoding="UTF8") as f_concepts:
         f_concepts.writelines(lines)
