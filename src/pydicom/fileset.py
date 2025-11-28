@@ -1358,7 +1358,7 @@ class FileSet:
         return self._descriptor
 
     @descriptor_file_id.setter
-    def descriptor_file_id(self, val: str | None) -> None:
+    def descriptor_file_id(self, val: None | str) -> None:
         """Set the *File-set Descriptor File ID*.
 
         The descriptor file itself is used for user comments related to the
