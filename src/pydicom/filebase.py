@@ -89,9 +89,6 @@ class DicomIO:
 
         if hasattr(buffer, "close"):
             self.close = buffer.close
-
-        # seek() and tell() are always required
-        self.seek = buffer.seek
         self.tell = buffer.tell
 
     def close(self, *args: Any, **kwargs: Any) -> Any:
