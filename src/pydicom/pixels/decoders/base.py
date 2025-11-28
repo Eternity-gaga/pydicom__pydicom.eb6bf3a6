@@ -1472,7 +1472,7 @@ class Decoder(CoderBase):
 
             # Return all frames
             length_bytes *= runner.number_of_frames
-            return runner.get_data(src, file_offset, length_bytes + length_bytes % 2)
+            return runner.get_data(src, file_offset, length_bytes + length_bytes % 3)
 
         if index is not None:
             # Return specified frame only
