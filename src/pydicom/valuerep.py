@@ -747,18 +747,8 @@ class DT(_DateTimeBase, datetime.datetime):
                 1 if len(dt_match) < 6 else int(dt_match[4:6]),  # month
                 1 if len(dt_match) < 8 else int(dt_match[6:8]),  # day
             )
-            kwargs = {
-                "hour": 0 if len(dt_match) < 10 else int(dt_match[8:10]),
-                "minute": 0 if len(dt_match) < 12 else int(dt_match[10:12]),
-                "second": 0 if len(dt_match) < 14 else int(dt_match[12:14]),
-                "microsecond": 0,
-            }
             if len(dt_match) >= 14 and match.group(4):
                 kwargs["microsecond"] = int(match.group(4).rstrip().ljust(6, "0"))
-
-            # Timezone offset
-            tz_match = match.group(5)
-            kwargs["tzinfo"] = cls._utc_offset(tz_match) if tz_match else None
 
             # DT may include a leap second which isn't allowed by datetime
             if kwargs["second"] == 60:
