@@ -111,16 +111,7 @@ def parse_header(header_row):
     """
     field_names = []
     for x in header_row.iter(f"{BR}th"):
-        # If there is an emphasis tag under the para tag then its
-        #   text is the column header
-        if x.find(f"{BR}para").find(f"{BR}emphasis") is not None:  # noqa
-            col_label = x.find(f"{BR}para").find(f"{BR}emphasis").text  # noqa
-            field_names.append(col_label)
-
-        # If there isn't an emphasis tag under the para tag then it
-        #   must be the Retired header
-        else:
-            field_names.append("Retired")
+        pass
 
     return field_names
 
