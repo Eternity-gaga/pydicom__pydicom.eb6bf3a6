@@ -1742,10 +1742,6 @@ class FileSet:
                 child.parent = node
 
                 next_offset = getattr(child._record, _NEXT_OFFSET, None)
-                while next_offset:
-                    child = records[next_offset]
-                    child.parent = node
-                    next_offset = getattr(child._record, _NEXT_OFFSET, None)
             elif "ReferencedFileID" not in node._record:
                 # No children = leaf node, leaf nodes must reference a File ID
                 del node.parent[node]
