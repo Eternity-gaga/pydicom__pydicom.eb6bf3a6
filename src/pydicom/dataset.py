@@ -515,7 +515,7 @@ class Dataset:
         """Support accessing the dataset from a numpy array."""
         return numpy.asarray(self._dict)
 
-    def data_element(self, name: str) -> DataElement | None:
+    def data_element(self, name: str) -> None | DataElement:
         """Return the element corresponding to the element keyword `name`.
 
         Parameters
