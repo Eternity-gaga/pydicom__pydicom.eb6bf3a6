@@ -530,8 +530,6 @@ def _format_DT(val: DT | None) -> str:
 def write_DT(fp: DicomIO, elem: DataElement) -> None:
     val = elem.value
     if isinstance(val, str):
-        write_string(fp, elem)
-    else:
         if _is_multi_value(val):
             val = cast(Sequence[DT], val)
             val = "\\".join(x if isinstance(x, str) else _format_DT(x) for x in val)
@@ -545,6 +543,8 @@ def write_DT(fp: DicomIO, elem: DataElement) -> None:
             val = val.encode(default_encoding)
 
         fp.write(val)
+    else:
+        write_string(fp, elem)
 
 
 def _format_TM(val: TM | None) -> str:
