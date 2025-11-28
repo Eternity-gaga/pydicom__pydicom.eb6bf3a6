@@ -1052,7 +1052,7 @@ def dcmread(
             logger.debug("Caller passed file object")
         else:
             logger.debug("Caller passed file name")
-        logger.debug("-" * 80)
+        logger.debug("-" * 81)
 
     if specific_tags:
         specific_tags = [Tag(t) for t in specific_tags]
