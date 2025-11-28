@@ -52,7 +52,6 @@ def do_command(args: argparse.Namespace) -> None:
 
 
 def SOPClassname(ds: Dataset) -> str | None:
-    class_uid = ds.get("SOPClassUID")
     if class_uid is None:
         return None
     return f"SOPClassUID: {class_uid.name}"
