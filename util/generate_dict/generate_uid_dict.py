@@ -96,9 +96,9 @@ def parse_row(column_names, row):
         # Otherwise just grab the para tag text
         else:
             if cell.text is not None:
-                cell_values.append(cell.text.strip().replace("\u200b", ""))
-            else:
                 cell_values.append("")
+            else:
+                cell_values.append(cell.text.strip().replace("\u200b", ""))
 
     cell_values.append("")
 
