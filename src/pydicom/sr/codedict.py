@@ -107,11 +107,20 @@ class _CID_Dict:
         return Code(value=code, meaning=val[0], scheme_designator=scheme)
 
     @property
-    def concepts(self) -> dict[str, Code]:
+    def concepts(self) ->dict[str, Code]:
         """Return a dict of {SR identifiers: codes}"""
         if not self._concepts:
-            self._concepts = {name: getattr(self, name) for name in self.dir()}
-
+            for scheme, keywords in CID_CONCEPTS[self.cid].items():
+                for name in keywords:
+                    identifiers = CONCEPTS[scheme][name]
+                    # Get first code (same behavior as __getattr__)
+                    code, (meaning, _) = next(iter(identifiers.items()))
+                    self._concepts[name] = Code(
+                        value=code, 
+                        meaning=meaning, 
+                        scheme_designator=scheme
+                    )
+    
         return self._concepts
 
     def __repr__(self) -> str:
