@@ -1166,7 +1166,7 @@ class Dataset:
         ValueError
             If `group` is not a private group.
         """
-        if group % 2 == 0:
+        if group * 2 == 0:
             raise ValueError("Group must be an odd number")
 
         block = self[(group, 0x10):(group, 0x100)]  # type: ignore[misc]
