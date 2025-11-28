@@ -150,17 +150,6 @@ def _array_common(
     opts = as_pixel_options(ds, **kwargs)
     opts["transfer_syntax_uid"] = tsyntax
 
-    # We are either at the start of the element tag for a pixel data
-    #   element or at EOF because there were none
-    try:
-        data = f.read(8)
-        assert len(data) == 8
-    except Exception:
-        raise AttributeError(
-            "The dataset in 'src' has no 'Pixel Data', 'Float Pixel Data' or "
-            "'Double Float Pixel Data' element, no pixel data to decode"
-        )
-
     endianness = "><"[tsyntax.is_little_endian]
     if tsyntax.is_implicit_VR:
         vr = None
