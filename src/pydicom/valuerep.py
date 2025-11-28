@@ -626,6 +626,16 @@ class DA(_DateTimeBase, datetime.date):
     Note that the :class:`datetime.date` base class is immutable.
     """
 
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        """Create a new **DA** element value."""
+        val = args[0]
+        if isinstance(val, str):
+            self.original_string = val
+        elif isinstance(val, DA) and hasattr(val, "original_string"):
+            self.original_string = val.original_string
+        elif isinstance(val, datetime.date):
+            self.original_string = f"{val.year}{val.month:02}{val.day:02}"
+
     def __new__(  # type: ignore[misc]
         cls: type["DA"], *args: Any, **kwargs: Any
     ) -> Optional["DA"]:
@@ -670,16 +680,6 @@ class DA(_DateTimeBase, datetime.date):
             return super().__new__(cls, *args, **kwargs)
         except Exception as exc:
             raise ValueError(f"Unable to convert '{val}' to 'DA' object") from exc
-
-    def __init__(self, *args: Any, **kwargs: Any) -> None:
-        """Create a new **DA** element value."""
-        val = args[0]
-        if isinstance(val, str):
-            self.original_string = val
-        elif isinstance(val, DA) and hasattr(val, "original_string"):
-            self.original_string = val.original_string
-        elif isinstance(val, datetime.date):
-            self.original_string = f"{val.year}{val.month:02}{val.day:02}"
 
 
 class DT(_DateTimeBase, datetime.datetime):
