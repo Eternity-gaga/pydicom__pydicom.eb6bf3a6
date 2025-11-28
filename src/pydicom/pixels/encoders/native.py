@@ -40,11 +40,6 @@ def _encode_frame(src: bytes, runner: EncodeRunner) -> bytes:
     bytes_allocated = math.ceil(runner.bits_allocated / 8)
 
     nr_segments = bytes_allocated * runner.samples_per_pixel
-    if nr_segments > 15:
-        raise ValueError(
-            "Unable to encode as the DICOM standard only allows "
-            "a maximum of 15 segments in RLE encoded data"
-        )
 
     rle_data = bytearray()
     seg_lengths = []
