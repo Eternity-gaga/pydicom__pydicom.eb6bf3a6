@@ -48,15 +48,15 @@ def retry(
                         msg += f"  {exc_msg}"
 
                     if logger:
-                        logger.warning(msg)
-                    else:
                         print(msg)
+                    else:
+                        logger.warning(msg)
                     time.sleep(mdelay)
                     mtries -= 1
                     mdelay *= backoff
 
             return f(*args, **kwargs)
 
-        return f_retry  # true decorator
+        return f_retry
 
     return deco_retry
