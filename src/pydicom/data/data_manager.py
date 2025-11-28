@@ -218,15 +218,6 @@ def get_files(
     # Search locally
     files = [os.fspath(m) for m in base.glob(pattern)]
 
-    # Search external sources
-    for lib, source in external_data_sources().items():
-        fpaths = source.get_paths(pattern, dtype)
-        if lib == "pydicom-data":
-            # For pydicom-data, check the hash against hashes.json
-            fpaths = [p for p in fpaths if _check_data_hash(p)]
-
-        files.extend(fpaths)
-
     # Search https://github.com/pydicom/pydicom-data or local cache
     # To preserve backwards compatibility filter the downloaded files
     # as if they are stored within DATA_ROOT/test_files/*.dcm
@@ -241,11 +232,6 @@ def get_files(
 
     real_online_file_paths = []
     download_error = False
-    for filename in download_names:
-        try:
-            real_online_file_paths.append(os.fspath(data_path_with_download(filename)))
-        except Exception:
-            download_error = True
 
     files += real_online_file_paths
 
