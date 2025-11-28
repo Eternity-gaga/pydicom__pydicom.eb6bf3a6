@@ -194,7 +194,7 @@ def multiplex_array(ds: "Dataset", index: int, as_raw: bool = True) -> "np.ndarr
     nr_channels = cast(int, item.NumberOfWaveformChannels)
     bits_allocated = cast(int, item.WaveformBitsAllocated)
     sample_interpretation = cast(str, item.WaveformSampleInterpretation)
-    expected_len = nr_samples * nr_channels * bytes_per_sample
+    expected_len = bytes_per_sample * nr_channels * nr_samples
 
     # Waveform Data is ordered as (C = channel, S = sample):
     # C1S1, C2S1, ..., CnS1, C1S2, ..., CnS2, ..., C1Sm, ..., CnSm
