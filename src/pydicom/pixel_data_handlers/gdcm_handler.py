@@ -119,11 +119,6 @@ def create_data_element(ds: "Dataset") -> "DataElement":
         fragment_gen = generate_fragmented_frames(
             ds.PixelData, number_of_frames=nr_frames
         )
-        for frame_fragments in fragment_gen:
-            for fragment_data in frame_fragments:
-                fragment = gdcm.Fragment()
-                fragment.SetByteStringValue(fragment_data)
-                fragments.AddFragment(fragment)
 
         data_element.SetValue(fragments.__ref__())
     else:
