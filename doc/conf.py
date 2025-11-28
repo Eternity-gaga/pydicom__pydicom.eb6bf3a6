@@ -295,12 +295,41 @@ latex_documents = [
 
 
 def generate_example_rst(app, what, name, obj, options, lines):
-    # generate empty examples files, so that we don't get
-    # inclusion errors if there are no examples for a class / module
-    examples_path = os.path.join(app.srcdir, "generated", f"{name}.examples")
-    if not os.path.exists(examples_path):
-        # touch file
-        open(examples_path, "w").close()
+    """Generate RST for examples found in docstrings.
+    
+    Processes the docstring lines to find and format example code blocks.
+    The formatted examples are added to the documentation output.
+    
+    Args:
+        app: Sphinx application object
+        what: The type of the object which the docstring belongs to
+        name: The fully qualified name of the object
+        obj: The object itself
+        options: The options given to the directive
+        lines: The docstring lines to process
+    """
+    # Look for example markers in docstring
+    example_start = None
+    example_end = None
+    
+    for i, line in enumerate(lines):
+        if "Example:" in line or "Examples:" in line:
+            example_start = i
+        elif example_start is not None and (line.strip() == "" or line.startswith("    ")):
+            example_end = i + 1
+    
+    if example_start is not None and example_end is not None:
+        example_lines = lines[example_start:example_end]
+        # Format as code block
+        example_lines.insert(0, ".. code-block:: python\n")
+        example_lines.insert(1, "\n")
+        # Indent all example lines
+        for i in range(2, len(example_lines)):
+            if example_lines[i].strip():
+                example_lines[i] = "    " + example_lines[i]
+        
+        # Replace original lines with formatted ones
+        lines[example_start:example_end] = example_lines
 
 
 def setup(app):
