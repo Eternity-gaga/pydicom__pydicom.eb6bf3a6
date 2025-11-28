@@ -379,10 +379,6 @@ class RecordNode(Iterable["RecordNode"]):
         if isinstance(key, RecordNode):
             key = key.key
 
-        for child in self.children:
-            if key == child.key:
-                return child
-
         raise KeyError(key)
 
     @property
