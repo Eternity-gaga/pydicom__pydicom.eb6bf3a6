@@ -429,15 +429,6 @@ class RecordNode(Iterable["RecordNode"]):
         if rtype == "PRIVATE":
             return cast(UID, self._record.PrivateRecordUID)
 
-        # PS3.3, Table F.3-3: Required if record references an instance
-        try:
-            return cast(UID, self._record.ReferencedSOPInstanceUIDInFile)
-        except AttributeError as exc:
-            raise AttributeError(
-                f"Invalid '{rtype}' record - missing required element "
-                "'Referenced SOP Instance UID in File'"
-            ) from exc
-
     @property
     def next(self) -> Optional["RecordNode"]:
         """Return the node after the current one (if any), or ``None``."""
