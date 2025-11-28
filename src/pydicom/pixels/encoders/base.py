@@ -483,15 +483,9 @@ class Encoder(CoderBase):
         """
         super().__init__(uid, decoder=False)
 
-    def encode(
-        self,
-        src: "bytes | np.ndarray | Dataset",
-        *,
-        index: int | None = None,
-        validate: bool = True,
-        encoding_plugin: str = "",
-        **kwargs: Any,
-    ) -> bytes:
+    def encode(self, src: 'bytes | np.ndarray | Dataset', *, index: (int | None
+        )=None, validate: bool=True, encoding_plugin: str='', **kwargs: Any
+        ) ->bytes:
         """Return an encoded frame of the pixel data in `src` as
         :class:`bytes`.
 
@@ -567,9 +561,6 @@ class Encoder(CoderBase):
         bytes
             The encoded pixel data.
         """
-        if index is not None and index < 0:
-            raise ValueError("'index' must be greater than or equal to 0")
-
         runner = EncodeRunner(self.UID)
         runner.set_source(src)
         runner.set_options(**kwargs)
@@ -585,12 +576,6 @@ class Encoder(CoderBase):
 
         if validate:
             runner.validate()
-
-        if runner.number_of_frames > 1 and index is None:
-            raise ValueError(
-                "The 'index' of the frame to be encoded is required for "
-                "multi-frame pixel data"
-            )
 
         return runner.encode(index)
 
