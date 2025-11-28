@@ -714,7 +714,7 @@ class DataElement:
 
     def __repr__(self) -> str:
         """Return the representation of the element."""
-        return str(self)
+        return f"DataElement(tag={self.tag!r}, VR={self.VR!r}, value={self.value!r})"
 
 
 class RawDataElement(NamedTuple):
