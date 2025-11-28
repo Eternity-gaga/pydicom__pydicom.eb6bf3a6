@@ -780,14 +780,6 @@ def _handle_illegal_standalone_encodings(
         )
         return py_encodings[:1]
 
-    for i, encoding in reversed(list(enumerate(encodings[1:]))):
-        if encoding in STAND_ALONE_ENCODINGS:
-            warn_and_log(
-                f"Value '{encoding}' cannot be used as code extension, ignoring it",
-                stacklevel=2,
-            )
-            del py_encodings[i + 1]
-
     return py_encodings
 
 
