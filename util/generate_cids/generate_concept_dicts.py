@@ -214,25 +214,18 @@ def get_table_d1():
 
 
 def write_concepts(concepts, cid_concepts, cid_lists, name_for_cid):
-    lines = DOC_LINES + [
-        "# Dict with scheme designator keys; value format is:\n",
-        "#   {keyword: {code1: (meaning, cid_list), code2: ...}\n",
-        "#\n",
-        "# Most keyword identifiers map to a single code, but not all\n",
-        "\n",
-    ]
-
-    with open("_concepts_dict.py", "w", encoding="UTF8") as f_concepts:
-        f_concepts.writelines(lines)
-        f_concepts.write("concepts = {}\n")  # start with empty dict
-        for scheme, value in concepts.items():
-            f_concepts.write(f"\nconcepts['{scheme}'] = \\\n")
-            pprint(value, f_concepts)
 
     lines = DOC_LINES + [
         "# Dict with cid number as keys; value format is:\n",
         "#   {scheme designator: <list of keywords for current cid>\n",
         "#    scheme_designator: ...}\n",
+        "\n",
+    ]
+    lines = DOC_LINES + [
+        "# Dict with scheme designator keys; value format is:\n",
+        "#   {keyword: {code1: (meaning, cid_list), code2: ...}\n",
+        "#\n",
+        "# Most keyword identifiers map to a single code, but not all\n",
         "\n",
     ]
 
@@ -244,6 +237,13 @@ def write_concepts(concepts, cid_concepts, cid_lists, name_for_cid):
             f_cid.write(f"\nname_for_cid[{cid}] = '{name_for_cid[cid]}'\n")
             f_cid.write(f"cid_concepts[{cid}] = \\\n")
             pprint(value, f_cid)
+
+    with open("_concepts_dict.py", "w", encoding="UTF8") as f_concepts:
+        f_concepts.writelines(lines)
+        f_concepts.write("concepts = {}\n")  # start with empty dict
+        for scheme, value in concepts.items():
+            f_concepts.write(f"\nconcepts['{scheme}'] = \\\n")
+            pprint(value, f_concepts)
 
 
 def write_snomed_mapping(snomed_codes):
