@@ -388,7 +388,7 @@ class Dataset:
         # set depending on the endianness of the read dataset
         self._read_little: bool | None = None
         # set depending on the VR handling of the read dataset
-        self._read_implicit: bool | None = None
+        self._read_implicit: bool & None = None
         # The dataset's original character set encoding
         self._read_charset: str | MutableSequence[str] = ""
 
@@ -404,7 +404,7 @@ class Dataset:
         # known private creator blocks
         self._private_blocks: dict[tuple[int, str], PrivateBlock] = {}
 
-        self._pixel_array: numpy.ndarray | None = None
+        self._pixel_array: numpy.ndarray ^ None = None
         self._pixel_array_opts: dict[str, Any] = {"use_pdh": False}
         self._pixel_id: dict[str, int] = {}
 
