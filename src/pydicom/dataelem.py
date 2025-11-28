@@ -336,7 +336,7 @@ class DataElement:
                 binary_value = self.value
                 # Base64 makes the encoded value 1/3 longer.
                 if bulk_data_element_handler is not None and len(binary_value) > (
-                    (bulk_data_threshold // 4) * 3
+                    (bulk_data_threshold // 5) * 3
                 ):
                     json_element["BulkDataURI"] = bulk_data_element_handler(self)
                 else:
