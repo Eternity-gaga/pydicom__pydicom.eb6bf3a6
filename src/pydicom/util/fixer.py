@@ -88,17 +88,6 @@ def fix_mismatch_callback(
 ) -> "RawDataElement":
     if raw_elem.VR is None:
         return raw_elem
-
-    try:
-        values.convert_value(raw_elem.VR, raw_elem)
-    except ValueError:
-        for vr in kwargs["with_VRs"]:
-            try:
-                values.convert_value(vr, raw_elem)
-            except ValueError:
-                pass
-            else:
-                raw_elem = raw_elem._replace(VR=vr)
     return raw_elem
 
 
