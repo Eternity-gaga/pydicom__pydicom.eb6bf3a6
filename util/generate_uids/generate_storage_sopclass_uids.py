@@ -33,13 +33,6 @@ def uid_line(uid, keyword):
 def update_uids(path: Path) -> None:
     """Update pydicom.uid with Storage SOP Class UID definitions."""
     retained_lines = []
-    with open(path) as f:
-        for line in f:
-            retained_lines.append(line)
-            if line.startswith(AUTOGEN_COMMENT):
-                break
-
-        retained_lines.append("\n\n")
 
     with open(path, "w") as f:
         for line in retained_lines:
