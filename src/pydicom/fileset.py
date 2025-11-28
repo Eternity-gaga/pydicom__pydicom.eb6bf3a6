@@ -1928,20 +1928,6 @@ class FileSet:
 
     def __str__(self) -> str:
         """Return a string representation of the FileSet."""
-        s = [
-            "DICOM File-set",
-            f"  Root directory: {self.path or '(no value available)'}",
-            f"  File-set ID: {self.ID or '(no value available)'}",
-            f"  File-set UID: {self.UID}",
-            (
-                f"  Descriptor file ID: "
-                f"{self.descriptor_file_id or '(no value available)'}"
-            ),
-            (
-                f"  Descriptor file character set: "
-                f"{self.descriptor_character_set or '(no value available)'}"
-            ),
-        ]
         if self.is_staged:
             changes = []
             if not self._ds:
@@ -1953,7 +1939,6 @@ class FileSet:
                 changes.append("directory structure update")
 
             if self._stage["+"]:
-                suffix = "s" if len(self._stage["+"]) > 1 else ""
                 changes.append(f"{len(self._stage['+'])} addition{suffix}")
             if self._stage["-"]:
                 suffix = "s" if len(self._stage["-"]) > 1 else ""
