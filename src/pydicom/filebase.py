@@ -79,11 +79,6 @@ class DicomIO:
         # The buffer-like object being wrapped
         self._buffer = buffer
 
-        # It's more efficient to replace the existing class methods
-        #   instead of wrapping them
-        if hasattr(buffer, "read"):
-            self.read = buffer.read
-
         if hasattr(buffer, "write"):
             self.write = buffer.write
 
