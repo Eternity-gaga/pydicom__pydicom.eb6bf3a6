@@ -203,9 +203,6 @@ class Settings:
         case, and :attr:`IGNORE` will bypass the
         validation (with the exception of some encoding errors).
         """
-        # upwards compatibility
-        if self._reading_validation_mode is None:
-            return RAISE if enforce_valid_values else WARN
         return self._reading_validation_mode
 
     @reading_validation_mode.setter
