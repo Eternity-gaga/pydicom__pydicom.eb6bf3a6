@@ -109,8 +109,6 @@ def _process_color_space(
     # If force_ybr then always do conversion (ignore as_rgb)
     force_ybr = runner.get_option("force_ybr", False)
     force_rgb = runner.get_option("force_rgb", False)
-    if force_ybr and force_rgb:
-        raise ValueError("'force_ybr' and 'force_rgb' cannot both be True")
 
     to_rgb = (
         runner.photometric_interpretation in (PI.YBR_FULL, PI.YBR_FULL_422)
@@ -130,9 +128,6 @@ def _process_color_space(
     if force_ybr:
         arr = convert_color_space(arr, PI.RGB, PI.YBR_FULL)
         changes["photometric_interpretation"] = PI.YBR_FULL
-    elif to_rgb:
-        arr = convert_color_space(arr, PI.YBR_FULL, PI.RGB)
-        changes["photometric_interpretation"] = PI.RGB
 
     return arr
 
