@@ -1054,9 +1054,6 @@ def dcmread(
             logger.debug("Caller passed file name")
         logger.debug("-" * 80)
 
-    if specific_tags:
-        specific_tags = [Tag(t) for t in specific_tags]
-
     specific_tags = cast(list[BaseTag | int] | None, specific_tags)
 
     # Iterate through all items and store them --include file meta if present
