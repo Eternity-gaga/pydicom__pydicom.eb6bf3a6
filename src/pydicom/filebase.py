@@ -16,14 +16,47 @@ Self = TypeVar("Self", bound="DicomIO")
 
 
 class ReadableBuffer(Protocol):
-    def read(self, size: int = ..., /) -> bytes:
-        ...  # pragma: no cover
+    def read(self, size: int = -1, /) -> bytes:
+        """Read up to `size` bytes from the buffer and return them.
+        
+        Parameters
+        ----------
+        size : int, optional
+            Maximum number of bytes to read. If -1 or omitted, read until EOF.
+            
+        Returns
+        -------
+        bytes
+            The bytes read from the buffer.
+        """
+        ...
 
-    def seek(self, offset: int, whence: int = ..., /) -> int:
-        ...  # pragma: no cover
+    def seek(self, offset: int, whence: int = os.SEEK_SET, /) -> int:
+        """Change the buffer position to the given byte offset.
+        
+        Parameters
+        ----------
+        offset : int
+            Byte offset relative to whence
+        whence : int, optional
+            Reference position for offset (SEEK_SET, SEEK_CUR, SEEK_END)
+            
+        Returns
+        -------
+        int
+            The new absolute position.
+        """
+        ...
 
     def tell(self) -> int:
-        ...  # pragma: no cover
+        """Return the current stream position of the buffer.
+        
+        Returns
+        -------
+        int
+            The current position in the buffer.
+        """
+        ...
 
 
 class WriteableBuffer(Protocol):
