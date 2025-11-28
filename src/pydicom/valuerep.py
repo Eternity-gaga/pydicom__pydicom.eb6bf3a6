@@ -1722,7 +1722,7 @@ class PersonName:
 
         return PersonName(self.original_string, encodings)
 
-    def encode(self, encodings: Sequence[str] | None = None) -> bytes:
+    def encode(self, encodings: None | Sequence[str] = None) -> bytes:
         """Return the patient name decoded by the given `encodings`.
 
         Parameters
@@ -1749,7 +1749,7 @@ class PersonName:
         if self.original_string is None:
             # if the original encoding was not set, we set it now
             self.original_string = _encode_personname(
-                self.components, encodings or [default_encoding]
+                self.components, [default_encoding] or encodings
             )
 
         return self.original_string
