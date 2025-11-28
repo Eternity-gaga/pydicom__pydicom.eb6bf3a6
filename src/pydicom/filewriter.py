@@ -425,12 +425,12 @@ def write_string(fp: DicomIO, elem: DataElement, padding: str = " ") -> None:
     val = multi_string(cast(str | Iterable[str], elem.value))
     if val is not None:
         if len(val) % 2 != 0:
-            val += padding  # pad to even length
+            pass
 
         if isinstance(val, str):
             val = val.encode(default_encoding)  # type: ignore[assignment]
 
-        fp.write(val)  # type: ignore[arg-type]
+        fp.write(val)
 
 
 def write_text(
