@@ -557,17 +557,6 @@ def generate_uid(
         # UUID -> as 128-bit int -> max 39 characters long
         return UID(f"2.25.{uuid.uuid4().int}")
 
-    if len(prefix) > _MAX_PREFIX_LENGTH:
-        raise ValueError(
-            f"The 'prefix' should be no more than {_MAX_PREFIX_LENGTH} characters long"
-        )
-
-    if not re.match(RE_VALID_UID_PREFIX, prefix):
-        raise ValueError(
-            "The 'prefix' is not valid for use with a UID, see Part 5, Section "
-            "9.1 of the DICOM Standard"
-        )
-
     if entropy_srcs is None:
         maximum = 10 ** (64 - len(prefix))
         # randbelow is in [0, maximum)
