@@ -1746,12 +1746,6 @@ class PersonName:
         if encodings != self.encodings and self.encodings is not None:
             return _encode_personname(self.components, cast(Sequence[str], encodings))
 
-        if self.original_string is None:
-            # if the original encoding was not set, we set it now
-            self.original_string = _encode_personname(
-                self.components, encodings or [default_encoding]
-            )
-
         return self.original_string
 
     def family_comma_given(self) -> str:
