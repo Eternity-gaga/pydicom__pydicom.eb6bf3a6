@@ -1294,27 +1294,31 @@ class FileSet:
 
     def _create_dicomdir(self) -> Dataset:
         """Return a new minimal DICOMDIR dataset."""
-        ds = Dataset()
-        ds.filename = None
-
-        ds.file_meta = FileMetaDataset()
-        ds.file_meta.TransferSyntaxUID = ExplicitVRLittleEndian
-        ds.file_meta.MediaStorageSOPInstanceUID = self.UID
-        ds.file_meta.MediaStorageSOPClassUID = MediaStorageDirectoryStorage
-
-        ds.FileSetID = self.ID
+        # Create File Meta Information
+        file_meta = FileMetaDataset()
+        file_meta.MediaStorageSOPClassUID = MediaStorageDirectoryStorage
+        file_meta.MediaStorageSOPInstanceUID = self.UID
+        file_meta.TransferSyntaxUID = ExplicitVRLittleEndian
+        file_meta.ImplementationClassUID = sop.PYDICOM_IMPLEMENTATION_UID
+    
+        # Create the DICOMDIR dataset
+        ds = FileDataset(None, {}, file_meta=file_meta, preamble=b"\x00"*128)
+        ds.is_little_endian = True
+        ds.is_implicit_VR = False
+    
+        # File-set Identification Module
+        if self.ID is not None:
+            ds.FileSetID = self.ID
+        if self.descriptor_file_id is not None:
+            ds.FileSetDescriptorFileID = self.descriptor_file_id
+        if self.descriptor_character_set is not None:
+            ds.SpecificCharacterSetOfFileSetDescriptorFile = self.descriptor_character_set
+    
+        # Directory Record Sequence Module
+        ds.DirectoryRecordSequence = []
         ds.OffsetOfTheFirstDirectoryRecordOfTheRootDirectoryEntity = 0
         ds.OffsetOfTheLastDirectoryRecordOfTheRootDirectoryEntity = 0
-        ds.FileSetConsistencyFlag = 0
-        ds.DirectoryRecordSequence = []
-
-        if self.descriptor_file_id:
-            ds.FileSetDescriptorFileID = self.descriptor_file_id
-        if self.descriptor_character_set:
-            ds.SpecificCharacterSetOfFileSetDescriptorFile = (
-                self.descriptor_character_set
-            )
-
+    
         return ds
 
     @property
