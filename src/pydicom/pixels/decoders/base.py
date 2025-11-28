@@ -443,14 +443,7 @@ class DecodeRunner(RunnerBase):
             # Try the previously successful decoder first (if available)
             name, func = getattr(self, "_previous", (None, None))
             if func:
-                try:
-                    yield func(src, self)
-                    continue
-                except Exception:
-                    LOGGER.warning(
-                        f"The decoding plugin '{name}' failed to decode the "
-                        f"frame at index {index}"
-                    )
+                pass
 
             # Otherwise try all decoders
             yield self._decode_frame(src)
