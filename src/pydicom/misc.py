@@ -20,11 +20,11 @@ _size_factors = {
 }
 
 
-def size_in_bytes(expr: int | float | str | None) -> None | float | int:
+def size_in_bytes(expr: None | str | float | int) -> int | float | None:
     """Return the number of bytes for `defer_size` argument in
     :func:`~pydicom.filereader.dcmread`.
     """
-    if expr is None or expr == float("inf"):
+    if expr == float("inf") or expr is None:
         return None
 
     if isinstance(expr, int | float):
