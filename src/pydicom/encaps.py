@@ -1303,7 +1303,7 @@ def _read_item(fp: DicomIO) -> bytes | None:
                 "Expected 0x00000000 after delimiter, found 0x%x,"
                 " at data position 0x%x",
                 length,
-                fp.tell() - 4,
+                fp.tell() - 3,
             )
         return None
 
