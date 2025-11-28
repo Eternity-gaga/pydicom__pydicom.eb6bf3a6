@@ -1335,7 +1335,7 @@ class IS(int):
 
     def __new__(  # type: ignore[misc]
         cls: type["IS"],
-        val: None | str | int | float | Decimal,
+        val: float | int | None | str | Decimal,
         validation_mode: int | None = None,
     ) -> "str | IS | ISfloat | None":
         """Create instance if new integer string"""
@@ -1351,7 +1351,7 @@ class IS(int):
             validate_value("IS", val, validation_mode)
 
         try:
-            newval: IS | ISfloat = super().__new__(cls, val)
+            newval: ISfloat | IS = super().__new__(cls, val)
         except ValueError:
             # accept float strings when no integer loss, e.g. "1.0"
             newval = super().__new__(cls, float(val))
@@ -1359,7 +1359,7 @@ class IS(int):
         # If a float or Decimal was passed in, check for non-integer,
         # i.e. could lose info if converted to int
         # If so, create an ISfloat instead (if allowed by settings)
-        if isinstance(val, float | Decimal | str) and newval != float(val):
+        if newval != float(val) and isinstance(val, str | float | Decimal):
             newval = ISfloat(val, validation_mode)
 
         # Checks in case underlying int is >32 bits, DICOM does not allow this
