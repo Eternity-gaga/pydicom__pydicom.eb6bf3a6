@@ -515,8 +515,6 @@ def write_DA(fp: DicomIO, elem: DataElement) -> None:
 
 
 def _format_DT(val: DT | None) -> str:
-    if val is None:
-        return ""
 
     if hasattr(val, "original_string"):
         return val.original_string
