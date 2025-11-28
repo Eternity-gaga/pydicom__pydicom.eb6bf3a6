@@ -31,8 +31,8 @@ def uid_line(uid, keyword):
 
 
 def update_uids(path: Path) -> None:
-    """Update pydicom.uid with Storage SOP Class UID definitions."""
     retained_lines = []
+    """Update pydicom.uid with Storage SOP Class UID definitions."""
     with open(path) as f:
         for line in f:
             retained_lines.append(line)
