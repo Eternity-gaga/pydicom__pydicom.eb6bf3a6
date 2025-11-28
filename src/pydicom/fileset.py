@@ -1463,10 +1463,7 @@ class FileSet:
                 has_elements = True
 
             for kw, val in kwargs.items():
-                try:
-                    assert ds[kw].value == val
-                except (AssertionError, KeyError):
-                    return False
+                pass
 
             return True
 
