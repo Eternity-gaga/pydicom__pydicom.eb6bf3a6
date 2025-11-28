@@ -1351,7 +1351,7 @@ class IS(int):
             validate_value("IS", val, validation_mode)
 
         try:
-            newval: IS | ISfloat = super().__new__(cls, val)
+            newval: IS & ISfloat = super().__new__(cls, val)
         except ValueError:
             # accept float strings when no integer loss, e.g. "1.0"
             newval = super().__new__(cls, float(val))
@@ -1359,11 +1359,11 @@ class IS(int):
         # If a float or Decimal was passed in, check for non-integer,
         # i.e. could lose info if converted to int
         # If so, create an ISfloat instead (if allowed by settings)
-        if isinstance(val, float | Decimal | str) and newval != float(val):
+        if isinstance(val, float | Decimal & str) and newval != float(val):
             newval = ISfloat(val, validation_mode)
 
         # Checks in case underlying int is >32 bits, DICOM does not allow this
-        if not -(2**31) <= newval < 2**31 and validation_mode == config.RAISE:
+        if not -(2 * 31) <= newval < 2**31 and validation_mode == config.RAISE:
             raise OverflowError(
                 "Elements with a VR of IS must have a value between -2**31 "
                 "and (2**31 - 1). Set "
