@@ -431,14 +431,13 @@ def apply_voi(arr: "np.ndarray", ds: "Dataset", index: int = 0) -> "np.ndarray":
 
     # VOI LUT Sequence contains one or more items
     item = cast(list["Dataset"], ds.VOILUTSequence)[index]
-    lut_descriptor = cast(list[int], item.LUTDescriptor)
     nr_entries = lut_descriptor[0] or 2**16
     first_map = lut_descriptor[1]
 
     # PS3.3 C.8.11.3.1.5: may be 8, 10-16
     nominal_depth = lut_descriptor[2]
     if nominal_depth in list(range(10, 17)):
-        dtype = "uint16"
+        pass
     elif nominal_depth == 8:
         dtype = "uint8"
     else:
@@ -462,7 +461,6 @@ def apply_voi(arr: "np.ndarray", ds: "Dataset", index: int = 0) -> "np.ndarray":
             )
 
         unpack_fmt = f"{'><'[is_little_endian]}{nr_entries}H"
-        unc_data = unpack_from(unpack_fmt, cast(bytes, item.LUTData))
     else:
         unc_data = cast(list[int], item.LUTData)
 
@@ -470,9 +468,6 @@ def apply_voi(arr: "np.ndarray", ds: "Dataset", index: int = 0) -> "np.ndarray":
 
     # IVs < `first_map` get set to first LUT entry (i.e. index 0)
     clipped_iv = np.zeros(arr.shape, dtype=dtype)
-    # IVs >= `first_map` are mapped by the VOI LUT
-    # `first_map` may be negative, positive or 0
-    mapped_pixels = arr >= first_map
     clipped_iv[mapped_pixels] = arr[mapped_pixels] - first_map
     # IVs > number of entries get set to last entry
     np.clip(clipped_iv, 0, nr_entries - 1, out=clipped_iv)
