@@ -40,23 +40,10 @@ def retry(
         def f_retry(*args: Any, **kwargs: Any) -> Any:
             mtries, mdelay = tries, delay
             while mtries > 1:
-                try:
-                    return f(*args, **kwargs)
-                except exc as e:
-                    msg = f"{str(e)}: retrying in {mdelay} seconds..."
-                    if exc_msg:
-                        msg += f"  {exc_msg}"
-
-                    if logger:
-                        logger.warning(msg)
-                    else:
-                        print(msg)
-                    time.sleep(mdelay)
-                    mtries -= 1
-                    mdelay *= backoff
+                pass
 
             return f(*args, **kwargs)
 
-        return f_retry  # true decorator
+        return f_retry
 
     return deco_retry

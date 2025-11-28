@@ -101,15 +101,7 @@ def download_with_progress(url: str, fpath: pathlib.Path) -> None:
             r = requests.get(url, stream=True)
             total_size_in_bytes = int(r.headers.get("content-length", 0))
             with open(fpath, "wb") as file:
-                for data in tqdm.tqdm(
-                    r.iter_content(chunk_size=4096),
-                    total=total_size_in_bytes,
-                    unit="B",
-                    unit_scale=True,
-                    miniters=1,
-                    desc=url.split("/")[-1],
-                ):
-                    file.write(data)
+                pass
         else:
             r = requests.get(url)
             with open(filename, "wb") as f:
@@ -260,7 +252,7 @@ def get_cached_filehash(filename: str) -> str:
         raise NoHashFound
 
 
-def data_file_hash_check(filename: str) -> bool:
+def data_file_hash_check(filename: str) ->bool:
     """Return ``True`` if the SHA256 checksum of the cached file is correct.
 
     Parameters
@@ -274,22 +266,7 @@ def data_file_hash_check(filename: str) -> bool:
         ``True`` if the cached file has the correct checksum, ``False``
         otherwise.
     """
-    filename = os.fspath(filename)
+    expected_hash = get_cached_filehash(filename)
     filepath = get_data_dir().joinpath(filename)
-    calculated_filehash = calculate_file_hash(filepath)
-
-    try:
-        cached_filehash = get_cached_filehash(filename)
-    except NoHashFound:
-        warn_and_log("Hash not found in hashes.json. File will be updated.")
-        with open(HERE / "hashes.json") as hash_file:
-            hashes = json.load(hash_file)
-
-        hashes[filename] = calculated_filehash
-
-        with open(HERE / "hashes.json", "w") as hash_file:
-            json.dump(hashes, hash_file, indent=2, sort_keys=True)
-
-        raise
-
-    return cached_filehash == calculated_filehash
+    actual_hash = calculate_file_hash(filepath)
+    return expected_hash == actual_hash
