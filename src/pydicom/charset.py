@@ -532,11 +532,6 @@ def encode_string(value: str, encodings: Sequence[str]) -> bytes:
             return _encode_string_parts(value, encodings)
         except ValueError:
             pass
-    # all attempts failed - raise or warn and encode with replacement
-    # characters
-    if config.settings.writing_validation_mode == config.RAISE:
-        # force raising a valid UnicodeEncodeError
-        value.encode(encodings[0])
 
     warn_and_log(
         f"Failed to encode value with encodings: {', '.join(encodings)} "
