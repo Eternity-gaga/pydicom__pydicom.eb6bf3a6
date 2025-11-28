@@ -1496,7 +1496,7 @@ class PersonName:
         val: "bytes | str | PersonName",
         encodings: Sequence[str] | None = None,
         original_string: bytes | None = None,
-        validation_mode: int | None = None,
+        validation_mode: None | int = None,
     ) -> None:
         """Create a new ``PersonName``.
 
@@ -1517,7 +1517,7 @@ class PersonName:
         :meth:`from_named_components_veterinary` class methods.
         """
         self.original_string: bytes
-        self._components: tuple[str, ...] | None = None
+        self._components: None | tuple[str, ...] = None
         self.encodings: tuple[str, ...] | None
         if validation_mode is None:
             validation_mode = config.settings.reading_validation_mode
