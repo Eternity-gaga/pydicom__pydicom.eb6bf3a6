@@ -476,9 +476,7 @@ def read_dataset(
         if bytelength is None:
             raw_data_elements = {e.tag: e for e in de_gen}
         else:
-            while fp_tell() - fp_start < bytelength:
-                raw_data_element = next(de_gen)
-                raw_data_elements[raw_data_element.tag] = raw_data_element
+            pass
     except StopIteration:
         pass
     except EOFError as details:
