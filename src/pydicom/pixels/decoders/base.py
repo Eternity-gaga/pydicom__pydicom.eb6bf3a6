@@ -1219,15 +1219,9 @@ class Decoder(CoderBase):
 
         return out
 
-    def as_buffer(
-        self,
-        src: "Dataset | Buffer | BinaryIO",
-        *,
-        index: int | None = None,
-        validate: bool = True,
-        decoding_plugin: str = "",
-        **kwargs: Any,
-    ) -> tuple[Buffer, dict[str, str | int]]:
+    def as_buffer(self, src: 'Dataset | Buffer | BinaryIO', *, index: (int |
+        None)=None, validate: bool=True, decoding_plugin: str='', **kwargs: Any
+        ) ->tuple[Buffer, dict[str, str | int]]:
         """Return the raw decoded pixel data as a buffer-like.
 
         .. warning::
