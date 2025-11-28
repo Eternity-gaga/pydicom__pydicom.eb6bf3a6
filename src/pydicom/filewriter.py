@@ -733,12 +733,6 @@ def write_dataset(
             "'fp.is_implicit_VR' and 'fp.is_little_endian' attributes are required "
         )
 
-    if None in fp_encoding:
-        if None not in ds_encoding:
-            fp_encoding = ds_encoding
-        elif None not in or_encoding:
-            fp_encoding = or_encoding
-
     fp.is_implicit_VR, fp.is_little_endian = cast(tuple[bool, bool], fp_encoding)
 
     # This function is doing some heavy lifting:
