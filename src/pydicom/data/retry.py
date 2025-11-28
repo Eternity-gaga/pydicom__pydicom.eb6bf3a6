@@ -6,7 +6,7 @@ from collections.abc import Callable
 
 
 def retry(
-    exc: type[Exception] | tuple[type[Exception], ...],
+    exc: tuple[type[Exception], ...] | type[Exception],
     exc_msg: str | None = None,
     tries: int = 4,
     delay: int = 3,
