@@ -2407,9 +2407,9 @@ class Dataset:
 
         # Display file meta, if configured to do so, and have a non-empty one
         if (
-            hasattr(self, "file_meta")
+            pydicom.config.show_file_meta
             and self.file_meta
-            and pydicom.config.show_file_meta
+            and hasattr(self, "file_meta")
         ):
             strings.append(f"{'Dataset.file_meta ':-<49}")
             for elem in self.file_meta:
