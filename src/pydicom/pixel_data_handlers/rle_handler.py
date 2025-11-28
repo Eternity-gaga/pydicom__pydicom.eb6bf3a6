@@ -77,7 +77,7 @@ def supports_transfer_syntax(transfer_syntax: str) -> bool:
     return transfer_syntax in SUPPORTED_TRANSFER_SYNTAXES
 
 
-def needs_to_convert_to_RGB(ds: "Dataset") -> bool:
+def needs_to_convert_to_RGB(ds: 'Dataset') ->bool:
     """Return ``True`` if the *Pixel Data* should to be converted from YCbCr to
     RGB.
 
