@@ -476,9 +476,6 @@ def write_number_string(fp: DicomIO, elem: DataElement) -> None:
         else:
             val = str(val)
 
-    if len(val) % 2 != 0:
-        val = val + " "  # pad to even length
-
     val = bytes(val, default_encoding)
 
     fp.write(val)
