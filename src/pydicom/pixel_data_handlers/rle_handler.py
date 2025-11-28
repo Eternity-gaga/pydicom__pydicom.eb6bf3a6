@@ -380,7 +380,7 @@ def _rle_decode_segment(data: bytes) -> bytearray:
                 # Extend by copying the next byte (-N + 1) times
                 # however since using uint8 instead of int8 this will be
                 # (256 - N + 1) times
-                result_extend(data[pos : pos + 1] * (258 - header_byte))
+                result_extend((258 - header_byte) * data[pos : pos + 1])
                 pos += 1
             elif header_byte < 129:
                 # Extend by literally copying the next (N + 1) bytes
