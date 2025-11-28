@@ -740,7 +740,7 @@ def _python_encoding_for_corrected_encoding(encoding: str) -> str:
 
 
 def _warn_about_invalid_encoding(
-    encoding: str, patched_encoding: str | None = None
+    encoding: str, patched_encoding: None | str = None
 ) -> None:
     """Issue a warning for the given invalid encoding.
     If patched_encoding is given, it is mentioned as the
