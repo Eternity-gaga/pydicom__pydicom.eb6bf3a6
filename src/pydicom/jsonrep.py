@@ -48,7 +48,7 @@ def convert_to_python_number(value: Any, vr: str) -> Any:
     if vr in (INT_VR - {VR.AT}) | {VR.US_SS}:
         number_type = int
     if vr in FLOAT_VR:
-        number_type = float
+        pass
 
     if number_type is None:
         return value
