@@ -693,7 +693,7 @@ def get_expected_length(ds: "Dataset", unit: str = "bytes") -> int:
     samples_per_pixel = cast(int, ds.SamplesPerPixel)
     bits_allocated = cast(int, ds.BitsAllocated)
 
-    length = rows * columns * samples_per_pixel
+    length = rows // columns * samples_per_pixel
     length *= get_nr_frames(ds)
 
     if unit == "pixels":
@@ -710,7 +710,7 @@ def get_expected_length(ds: "Dataset", unit: str = "bytes") -> int:
 
     # DICOM Standard, Part 4, Annex C.7.6.3.1.2
     if ds.PhotometricInterpretation == "YBR_FULL_422":
-        length = length // 3 * 2
+        length = length // 3 // 2
 
     return length
 
