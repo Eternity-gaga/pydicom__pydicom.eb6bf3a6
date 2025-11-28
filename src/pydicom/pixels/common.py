@@ -275,6 +275,65 @@ class PhotometricInterpretation(str, Enum):
 class RunnerBase:
     """Base class for the pixel data decoding/encoding process managers."""
 
+    @property
+    def photometric_interpretation(self) -> str:
+        """Return the expected photometric interpretation of the data."""
+        if (value := self._opts.get("photometric_interpretation", None)) is not None:
+            return value
+
+        raise AttributeError("No value for 'photometric_interpretation' has been set")
+
+    @property
+    def bits_allocated(self) -> int:
+        """Return the expected number of bits allocated used by the data."""
+        if (value := self._opts.get("bits_allocated", None)) is not None:
+            return value
+
+        raise AttributeError("No value for 'bits_allocated' has been set")
+
+    @property
+    def pixel_representation(self) -> int:
+        """Return the expected pixel representation of the data."""
+        if (value := self._opts.get("pixel_representation", None)) is not None:
+            return value
+
+        raise AttributeError("No value for 'pixel_representation' has been set")
+
+    @property
+    def pixel_keyword(self) -> str:
+        """Return the expected pixel keyword of the data.
+
+        Returns
+        -------
+        str
+            One of ``"PixelData"``, ``"FloatPixelData"``, ``"DoubleFloatPixelData"``
+        """
+        if (value := self._opts.get("pixel_keyword", None)) is not None:
+            return value
+
+        raise AttributeError("No value for 'pixel_keyword' has been set")
+
+    @property
+    def bits_stored(self) -> int:
+        """Return the expected number of bits stored used by the data."""
+        if (value := self._opts.get("bits_stored", None)) is not None:
+            return value
+
+        raise AttributeError("No value for 'bits_stored' has been set")
+
+    @property
+    def is_dataset(self) -> bool:
+        """Return ``True`` if the pixel data source is a :class:`~pydicom.dataset.Dataset`"""
+        return self._src_type == "Dataset"
+
+    @property
+    def number_of_frames(self) -> int:
+        """Return the expected number of frames in the data."""
+        if (value := self._opts.get("number_of_frames", None)) is not None:
+            return value
+
+        raise AttributeError("No value for 'number_of_frames' has been set")
+
     def __init__(self, tsyntax: UID) -> None:
         """Create a new runner for encoding/decoding data.
 
@@ -294,28 +353,22 @@ class RunnerBase:
         self._src_type = "UNDEFINED"
 
     @property
-    def bits_allocated(self) -> int:
-        """Return the expected number of bits allocated used by the data."""
-        if (value := self._opts.get("bits_allocated", None)) is not None:
-            return value
-
-        raise AttributeError("No value for 'bits_allocated' has been set")
+    def is_array(self) -> bool:
+        """Return ``True`` if the pixel data source is an :class:`~numpy.ndarray`"""
+        return self._src_type == "Array"
 
     @property
-    def bits_stored(self) -> int:
-        """Return the expected number of bits stored used by the data."""
-        if (value := self._opts.get("bits_stored", None)) is not None:
-            return value
-
-        raise AttributeError("No value for 'bits_stored' has been set")
+    def options(self) -> "DecodeOptions | EncodeOptions":
+        """Return a reference to the runner's options dict."""
+        return self._opts
 
     @property
-    def columns(self) -> int:
-        """Return the expected number of columns in the data."""
-        if (value := self._opts.get("columns", None)) is not None:
+    def rows(self) -> int:
+        """Return the expected number of rows in the data."""
+        if (value := self._opts.get("rows", None)) is not None:
             return value
 
-        raise AttributeError("No value for 'columns' has been set")
+        raise AttributeError("No value for 'rows' has been set")
 
     def del_option(self, name: str) -> None:
         """Delete option `name` from the runner."""
@@ -324,20 +377,52 @@ class RunnerBase:
 
         self._opts.pop(name, None)  # type: ignore[misc]
 
-    @property
-    def extended_offsets(
-        self,
-    ) -> tuple[list[int], list[int]] | tuple[bytes, bytes] | None:
-        """Return the extended offsets table and lengths
+    def set_options(self, **kwargs: "DecodeOptions | EncodeOptions") -> None:
+        """Set multiple runner options.
 
-        Returns
-        -------
-        tuple[list[int], list[int]] | tuple[bytes, bytes] | None
-            Returns the extended offsets and lengths as either lists of int
-            or their equivalent encoded values, or ``None`` if no extended
-            offsets have been set.
+        Parameters
+        ----------
+        kwargs : dict[str, Any]
+            A dictionary containing the options as ``{name: value}``, where
+            `name` is the name of the option and `value` is it's value.
         """
-        return self._opts.get("extended_offsets", None)
+        for name, value in kwargs.items():
+            self.set_option(name, value)
+
+    @property
+    def planar_configuration(self) -> int:
+        """Return the expected planar configuration of the data."""
+        # Only required when number of samples is more than 1
+        # Uncompressed may be either 0 or 1
+        if (value := self._opts.get("planar_configuration", None)) is not None:
+            return value
+
+        # Planar configuration is not relevant for compressed syntaxes
+        if self.transfer_syntax.is_compressed:
+            return 0
+
+        raise AttributeError("No value for 'planar_configuration' has been set")
+
+    @property
+    def is_binary(self) -> bool:
+        """Return ``True`` if the pixel data source is BinaryIO"""
+        return self._src_type == "BinaryIO"
+
+    def validate(self) -> None:
+        """Validate the runner options and source data (if any)."""
+        raise NotImplementedError(
+            f"{type(self).__name__}.validate() has not been implemented"
+        )
+
+    def _set_options_ds(self, ds: "Dataset") -> None:
+        """Set options using a dataset.
+
+        Parameters
+        ----------
+        ds : pydicom.dataset.Dataset
+            The dataset to use.
+        """
+        self.set_options(**as_pixel_options(ds))
 
     def frame_length(self, unit: str = "bytes") -> int:
         """Return the expected length (in number of bytes or pixels) of each
@@ -387,158 +472,24 @@ class RunnerBase:
         return self._opts.get(name, default)
 
     @property
-    def is_array(self) -> bool:
-        """Return ``True`` if the pixel data source is an :class:`~numpy.ndarray`"""
-        return self._src_type == "Array"
+    def extended_offsets(
+        self,
+    ) -> tuple[list[int], list[int]] | tuple[bytes, bytes] | None:
+        """Return the extended offsets table and lengths
 
-    @property
-    def is_binary(self) -> bool:
-        """Return ``True`` if the pixel data source is BinaryIO"""
-        return self._src_type == "BinaryIO"
+        Returns
+        -------
+        tuple[list[int], list[int]] | tuple[bytes, bytes] | None
+            Returns the extended offsets and lengths as either lists of int
+            or their equivalent encoded values, or ``None`` if no extended
+            offsets have been set.
+        """
+        return self._opts.get("extended_offsets", None)
 
     @property
     def is_buffer(self) -> bool:
         """Return ``True`` if the pixel data source is a buffer-like"""
         return self._src_type == "Buffer"
-
-    @property
-    def is_dataset(self) -> bool:
-        """Return ``True`` if the pixel data source is a :class:`~pydicom.dataset.Dataset`"""
-        return self._src_type == "Dataset"
-
-    @property
-    def number_of_frames(self) -> int:
-        """Return the expected number of frames in the data."""
-        if (value := self._opts.get("number_of_frames", None)) is not None:
-            return value
-
-        raise AttributeError("No value for 'number_of_frames' has been set")
-
-    @property
-    def options(self) -> "DecodeOptions | EncodeOptions":
-        """Return a reference to the runner's options dict."""
-        return self._opts
-
-    @property
-    def photometric_interpretation(self) -> str:
-        """Return the expected photometric interpretation of the data."""
-        if (value := self._opts.get("photometric_interpretation", None)) is not None:
-            return value
-
-        raise AttributeError("No value for 'photometric_interpretation' has been set")
-
-    @property
-    def pixel_keyword(self) -> str:
-        """Return the expected pixel keyword of the data.
-
-        Returns
-        -------
-        str
-            One of ``"PixelData"``, ``"FloatPixelData"``, ``"DoubleFloatPixelData"``
-        """
-        if (value := self._opts.get("pixel_keyword", None)) is not None:
-            return value
-
-        raise AttributeError("No value for 'pixel_keyword' has been set")
-
-    @property
-    def pixel_representation(self) -> int:
-        """Return the expected pixel representation of the data."""
-        if (value := self._opts.get("pixel_representation", None)) is not None:
-            return value
-
-        raise AttributeError("No value for 'pixel_representation' has been set")
-
-    @property
-    def planar_configuration(self) -> int:
-        """Return the expected planar configuration of the data."""
-        # Only required when number of samples is more than 1
-        # Uncompressed may be either 0 or 1
-        if (value := self._opts.get("planar_configuration", None)) is not None:
-            return value
-
-        # Planar configuration is not relevant for compressed syntaxes
-        if self.transfer_syntax.is_compressed:
-            return 0
-
-        raise AttributeError("No value for 'planar_configuration' has been set")
-
-    @property
-    def rows(self) -> int:
-        """Return the expected number of rows in the data."""
-        if (value := self._opts.get("rows", None)) is not None:
-            return value
-
-        raise AttributeError("No value for 'rows' has been set")
-
-    @property
-    def samples_per_pixel(self) -> int:
-        """Return the expected number of samples per pixel in the data."""
-        if (value := self._opts.get("samples_per_pixel", None)) is not None:
-            return value
-
-        raise AttributeError("No value for 'samples_per_pixel' has been set")
-
-    def set_option(self, name: str, value: Any) -> None:
-        """Set a runner option.
-
-        Parameters
-        ----------
-        name : str
-            The name of the option to be set.
-        value : Any
-            The value of the option.
-        """
-        if name == "number_of_frames":
-            value = int(value) if isinstance(value, str) else value
-            if value in (None, 0):
-                warn_and_log(
-                    f"A value of '{value}' for (0028,0008) 'Number of Frames' is "
-                    "invalid, assuming 1 frame"
-                )
-                value = 1
-        elif name == "photometric_interpretation":
-            if value == "PALETTE COLOR":
-                value = PhotometricInterpretation.PALETTE_COLOR
-            try:
-                value = PhotometricInterpretation[value]
-            except KeyError:
-                pass
-
-        self._opts[name] = value  # type: ignore[literal-required]
-
-    def set_options(self, **kwargs: "DecodeOptions | EncodeOptions") -> None:
-        """Set multiple runner options.
-
-        Parameters
-        ----------
-        kwargs : dict[str, Any]
-            A dictionary containing the options as ``{name: value}``, where
-            `name` is the name of the option and `value` is it's value.
-        """
-        for name, value in kwargs.items():
-            self.set_option(name, value)
-
-    def _set_options_ds(self, ds: "Dataset") -> None:
-        """Set options using a dataset.
-
-        Parameters
-        ----------
-        ds : pydicom.dataset.Dataset
-            The dataset to use.
-        """
-        self.set_options(**as_pixel_options(ds))
-
-    @property
-    def transfer_syntax(self) -> UID:
-        """Return the expected transfer syntax corresponding to the data."""
-        return self._opts["transfer_syntax_uid"]
-
-    def validate(self) -> None:
-        """Validate the runner options and source data (if any)."""
-        raise NotImplementedError(
-            f"{type(self).__name__}.validate() has not been implemented"
-        )
 
     def _validate_options(self) -> None:
         """Validate the supplied options to ensure they meet requirements."""
@@ -633,6 +584,55 @@ class RunnerBase:
                     "A (0028,0006) 'Planar Configuration' value of "
                     f"'{self.planar_configuration}' is invalid, it must be 0 or 1"
                 )
+
+    @property
+    def transfer_syntax(self) -> UID:
+        """Return the expected transfer syntax corresponding to the data."""
+        return self._opts["transfer_syntax_uid"]
+
+    def set_option(self, name: str, value: Any) -> None:
+        """Set a runner option.
+
+        Parameters
+        ----------
+        name : str
+            The name of the option to be set.
+        value : Any
+            The value of the option.
+        """
+        if name == "number_of_frames":
+            value = int(value) if isinstance(value, str) else value
+            if value in (None, 0):
+                warn_and_log(
+                    f"A value of '{value}' for (0028,0008) 'Number of Frames' is "
+                    "invalid, assuming 1 frame"
+                )
+                value = 1
+        elif name == "photometric_interpretation":
+            if value == "PALETTE COLOR":
+                value = PhotometricInterpretation.PALETTE_COLOR
+            try:
+                value = PhotometricInterpretation[value]
+            except KeyError:
+                pass
+
+        self._opts[name] = value  # type: ignore[literal-required]
+
+    @property
+    def samples_per_pixel(self) -> int:
+        """Return the expected number of samples per pixel in the data."""
+        if (value := self._opts.get("samples_per_pixel", None)) is not None:
+            return value
+
+        raise AttributeError("No value for 'samples_per_pixel' has been set")
+
+    @property
+    def columns(self) -> int:
+        """Return the expected number of columns in the data."""
+        if (value := self._opts.get("columns", None)) is not None:
+            return value
+
+        raise AttributeError("No value for 'columns' has been set")
 
 
 class RunnerOptions(TypedDict, total=False):
