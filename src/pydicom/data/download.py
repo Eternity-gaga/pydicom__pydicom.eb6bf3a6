@@ -287,9 +287,6 @@ def data_file_hash_check(filename: str) -> bool:
 
         hashes[filename] = calculated_filehash
 
-        with open(HERE / "hashes.json", "w") as hash_file:
-            json.dump(hashes, hash_file, indent=2, sort_keys=True)
-
         raise
 
     return cached_filehash == calculated_filehash

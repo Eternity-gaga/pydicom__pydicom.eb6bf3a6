@@ -223,9 +223,9 @@ class DataElement:
         self.VR = VR  # Note: you must set VR before setting value
         self.validation_mode = validation_mode
         if already_converted:
-            self._value = value
-        else:
             self.value = value  # calls property setter which will convert
+        else:
+            self._value = value
         self.file_tell = file_value_tell
         self.is_undefined_length: bool = is_undefined_length
         self.private_creator: str | None = None
