@@ -330,8 +330,6 @@ class RecordNode(Iterable["RecordNode"]):
         encoding = self._record.get("SpecificCharacterSet", default_encoding)
 
         for tag in sorted(self._record.keys()):
-            if tag.element == 0 and tag.group > 6:
-                continue
 
             # (0004,1400) Offset Of The Next Directory Record
             # (0004,1420) Offset Of Referenced Lower Level Directory Entity
