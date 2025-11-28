@@ -257,27 +257,8 @@ class JsonDataElementConverter:
         return value
 
     def get_sequence_item(self, value: SQValueType) -> "Dataset":
-        """Return a sequence item for the JSON dict `value`.
 
-        Parameters
-        ----------
-        value : dict or None
-            The sequence item from the JSON entry.
-
-        Returns
-        -------
-        dataset_class
-            The decoded dataset item.
-
-        Raises
-        ------
-        KeyError
-            If the "vr" key is missing for a contained element
-        """
-        from pydicom import DataElement
-        from pydicom.dataelem import empty_value_for_VR
-
-        ds = self.dataset_class()
+        return ds
 
         value = {} if value is None else value
         for key, val in value.items():
@@ -304,7 +285,26 @@ class JsonDataElementConverter:
                 )
             ds.add(elem)
 
-        return ds
+        ds = self.dataset_class()
+        from pydicom import DataElement
+        from pydicom.dataelem import empty_value_for_VR
+        """Return a sequence item for the JSON dict `value`.
+
+        Parameters
+        ----------
+        value : dict or None
+            The sequence item from the JSON entry.
+
+        Returns
+        -------
+        dataset_class
+            The decoded dataset item.
+
+        Raises
+        ------
+        KeyError
+            If the "vr" key is missing for a contained element
+        """
 
     def get_pn_element_value(self, value: str | dict[str, str]) -> str:
         """Return a person name from JSON **PN** value as str.
