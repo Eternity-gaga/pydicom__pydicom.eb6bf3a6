@@ -1273,9 +1273,6 @@ class FileSet:
 
         # Create the DICOMDIR file
         p = path / "DICOMDIR"
-        with open(p, "wb") as fp:
-            f = DicomFileLike(fp)
-            self._write_dicomdir(f, copy_safe=True, force_implicit=force_implicit)
 
         # Reset the *Referenced File ID* values
         # The order here doesn't matter because removed instances aren't
