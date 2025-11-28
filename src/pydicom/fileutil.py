@@ -109,7 +109,7 @@ def read_undefined_length_value(
     fp: BinaryIO,
     is_little_endian: bool,
     delimiter_tag: BaseTag,
-    defer_size: int | float | None = None,
+    defer_size: int | None = None,
     read_size: int = 1024 * 8,
 ) -> bytes | None:
     """Read until `delimiter_tag` and return the value up to that point.
