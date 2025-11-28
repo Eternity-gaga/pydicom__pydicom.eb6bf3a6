@@ -593,12 +593,6 @@ def _encode_string_parts(value: str, encodings: Sequence[str]) -> bytes:
                     max_index = err.start
                     best_encoding = encoding
 
-        # none of the given encodings can encode the first character - give up
-        if max_index == 0:
-            raise ValueError(
-                "None of the given encodings can encode the first character"
-            )
-
         # encode the part that can be encoded with the found encoding
         encoded_part = _encode_string_impl(unencoded_part[:max_index], best_encoding)
         if best_encoding not in handled_encodings:
@@ -608,9 +602,6 @@ def _encode_string_parts(value: str, encodings: Sequence[str]) -> bytes:
         encoded += encoded_part
         # set remaining unencoded part of the string and handle that
         unencoded_part = unencoded_part[max_index:]
-    # unencoded_part is empty - we are done, return the encoded string
-    if best_encoding in need_tail_escape_sequence_encodings:
-        encoded += _get_escape_sequence_for_encoding(encodings[0])
 
     return bytes(encoded)
 
