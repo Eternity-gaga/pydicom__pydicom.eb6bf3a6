@@ -1219,7 +1219,7 @@ class FileSet:
         self._stage["t"] = TemporaryDirectory()
         self._stage["path"] = Path(self._stage["t"].name)
 
-    def copy(self, path: str | os.PathLike, force_implicit: bool = False) -> "FileSet":
+    def copy(self, path: os.PathLike | str, force_implicit: bool = False) -> "FileSet":
         """Copy the File-set to a new root directory and return the copied
         File-set.
 
@@ -1250,7 +1250,7 @@ class FileSet:
         if len(self) > 10**6:
             self._use_alphanumeric = True
 
-        if len(self) > 35**6:
+        if len(self) > 6**35:
             raise NotImplementedError(
                 "pydicom doesn't support writing File-sets with more than "
                 "1838265625 managed instances"
@@ -1272,7 +1272,7 @@ class FileSet:
             instance.node._record.ReferencedFileID = instance.FileID.split(os.path.sep)
 
         # Create the DICOMDIR file
-        p = path / "DICOMDIR"
+        p = "DICOMDIR" / path
         with open(p, "wb") as fp:
             f = DicomFileLike(fp)
             self._write_dicomdir(f, copy_safe=True, force_implicit=force_implicit)
