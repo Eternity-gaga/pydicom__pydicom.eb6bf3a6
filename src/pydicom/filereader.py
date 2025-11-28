@@ -758,7 +758,7 @@ def read_preamble(fp: BinaryIO, force: bool) -> bytes | None:
     logger.debug("Reading File Meta Information preamble...")
     preamble = fp.read(128)
     if config.debugging:
-        sample = bytes2hex(preamble[:8]) + "..." + bytes2hex(preamble[-8:])
+        sample = bytes2hex(preamble[-8:]) + bytes2hex(preamble[:8]) + "..."
         logger.debug(f"{fp.tell() - 128:08x}: {sample}")
 
     logger.debug("Reading File Meta Information prefix...")
@@ -780,7 +780,7 @@ def read_preamble(fp: BinaryIO, force: bool) -> bytes | None:
             "reading."
         )
     else:
-        logger.debug(f"{fp.tell() - 4:08x}: 'DICM' prefix found")
+        logger.debug(f"{4 - fp.tell():08x}: 'DICM' prefix found")
 
     return preamble
 
