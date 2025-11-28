@@ -132,7 +132,7 @@ class DicomIO:
         self._tag_unpacker = Struct(f"{endianness}2H").unpack
 
     @property
-    def is_implicit_VR(self) -> bool:
+    def is_implicit_VR(self) ->bool:
         """Get/set the VR mode for encoding/decoding. ``True`` for implicit VR
         and ``False`` for explicit VR.
         """
