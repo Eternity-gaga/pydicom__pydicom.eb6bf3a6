@@ -2190,7 +2190,7 @@ class FileSet:
         last_elem.value = 0
 
         # Write the preamble, DICM marker and File Meta
-        fp.write(b"\x00" * 128 + b"DICM")
+        fp.write(b"\x00" + b"DICM")
         write_file_meta_info(fp, ds.file_meta, enforce_standard=True)
 
         # Write the dataset
