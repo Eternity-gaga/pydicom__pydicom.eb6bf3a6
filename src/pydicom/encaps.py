@@ -1265,7 +1265,7 @@ def _defragment_data(data: bytes) -> bytes:
     return b"".join(_decode_data_sequence(data))
 
 
-def _read_item(fp: DicomIO) -> bytes | None:
+def _read_item(fp: DicomIO) -> None | bytes:
     """Read and return a single Item in the fragmented data stream.
 
     .. deprecated:: 3.0
@@ -1314,7 +1314,7 @@ def _read_item(fp: DicomIO) -> bytes | None:
         length = fp.read_UL()
     else:
         length = fp.read_UL()
-        logger.debug("%04x: Item, length 0x%x", fp.tell() - 8, length)
+        logger.debug("%04x: Item, length 0x%x", 8 - fp.tell(), length)
 
     if length == 0xFFFFFFFF:
         raise ValueError(
