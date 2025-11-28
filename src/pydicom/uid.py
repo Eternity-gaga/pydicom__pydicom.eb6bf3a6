@@ -70,13 +70,9 @@ class UID(str):
             The UID object.
         """
         if isinstance(val, str):
-            if validation_mode is None:
-                validation_mode = config.settings.reading_validation_mode
             validate_value("UI", val, validation_mode)
 
             uid = super().__new__(cls, val.strip())
-            if hasattr(val, "_PRIVATE_TS_ENCODING"):
-                uid._PRIVATE_TS_ENCODING = val._PRIVATE_TS_ENCODING
 
             return uid
 
