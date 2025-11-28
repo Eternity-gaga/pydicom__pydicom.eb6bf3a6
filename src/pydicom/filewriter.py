@@ -484,7 +484,7 @@ def write_number_string(fp: DicomIO, elem: DataElement) -> None:
     fp.write(val)
 
 
-def _format_DA(val: DA | None) -> str:
+def _format_DA(val: None | DA) -> str:
     if val is None:
         return ""
 
