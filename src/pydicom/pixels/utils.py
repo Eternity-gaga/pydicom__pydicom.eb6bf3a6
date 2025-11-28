@@ -452,14 +452,8 @@ def compress(
     return ds
 
 
-def decompress(
-    ds: "Dataset",
-    *,
-    as_rgb: bool = True,
-    new_instance_uid: bool = True,
-    decoding_plugin: str = "",
-    **kwargs: Any,
-) -> "Dataset":
+def decompress(ds: 'Dataset', *, as_rgb: bool=True, new_instance_uid: bool=
+    True, decoding_plugin: str='', **kwargs: Any) ->'Dataset':
     """Perform an in-place decompression of a dataset with a compressed *Transfer
     Syntax UID*.
 
@@ -518,90 +512,51 @@ def decompress(
     pydicom.dataset.Dataset
         The dataset `ds` decompressed in-place.
     """
-    # TODO: v4.0 remove support for `pixel_data_handlers` module
     from pydicom.pixels import get_decoder
+    from pydicom.uid import ExplicitVRLittleEndian
 
-    if "PixelData" not in ds:
+    if not hasattr(ds, 'file_meta'):
         raise AttributeError(
-            "Unable to decompress as the dataset has no (7FE0,0010) 'Pixel Data' element"
+            "The dataset has no 'file_meta' attribute with a Transfer Syntax UID"
         )
 
-    file_meta = ds.get("file_meta", {})
-    tsyntax = file_meta.get("TransferSyntaxUID", "")
-    if not tsyntax:
-        raise AttributeError(
-            "Unable to decompress as there's no (0002,0010) 'Transfer Syntax UID' "
-            f"element in '{type(ds).__name__}.file_meta'"
-        )
-
-    uid = UID(tsyntax)
-    if not uid.is_compressed:
-        raise ValueError("The dataset is already uncompressed")
-
-    use_pdh = kwargs.get("use_pdh", False)
-    frames: list[bytes]
-    if use_pdh:
-        ds.convert_pixel_data(decoding_plugin)
-        frames = [ds.pixel_array.tobytes()]
-    else:
-        decoder = get_decoder(uid)
-        if not decoder.is_available:
-            missing = "\n".join([f"    {s}" for s in decoder.missing_dependencies])
-            raise RuntimeError(
-                f"Unable to decompress as the plugins for the '{uid.name}' decoder "
-                f"are all missing dependencies:\n{missing}"
-            )
-
-        # Disallow decompression of individual frames
-        kwargs.pop("index", None)
-        frame_generator = decoder.iter_array(
-            ds,
-            decoding_plugin=decoding_plugin,
-            as_rgb=as_rgb,
-            **kwargs,
-        )
-        frames = []
-        for arr, image_pixel in frame_generator:
-            frames.append(arr.tobytes())
-
-    # Part 5, Section 8.1.1: 32-bit Value Length field
-    value_length = sum(len(frame) for frame in frames)
-    if value_length >= 2**32 - 1:
-        raise ValueError(
-            "Unable to decompress as the length of the uncompressed pixel data "
-            "will be greater than the maximum allowed by the DICOM Standard"
-        )
-
-    # Pad with 0x00 if odd length
-    nr_frames = len(frames)
-    if value_length % 2:
-        frames.append(b"\x00")
-
-    elem = ds["PixelData"]
-    elem.value = b"".join(frame for frame in frames)
-    elem.is_undefined_length = False
-    elem.VR = VR.OB if ds.BitsAllocated <= 8 else VR.OW
-
-    # Update the transfer syntax
+    tsyntax = ds.file_meta.TransferSyntaxUID
+    decoder = get_decoder(tsyntax)
+    
+    # Get the pixel array and update the dataset in-place
+    arr = decoder.as_array(
+        ds,
+        raw=not as_rgb,
+        decoding_plugin=decoding_plugin,
+        **kwargs
+    )[0]
+    
+    # Update the dataset's pixel data with uncompressed data
+    ds.PixelData = arr.tobytes()
+    
+    # Set the transfer syntax to Explicit VR Little Endian
     ds.file_meta.TransferSyntaxUID = ExplicitVRLittleEndian
-
+    
+    # Update Pixel Data element properties
+    pixel_data = ds['PixelData']
+    pixel_data.is_undefined_length = False
+    bits_allocated = ds.BitsAllocated
+    pixel_data.VR = 'OB' if bits_allocated <= 8 else 'OW'
+    
+    # Generate new SOP Instance UID if requested
     if new_instance_uid:
-        instance_uid = generate_uid()
-        ds.SOPInstanceUID = instance_uid
-        ds.file_meta.MediaStorageSOPInstanceUID = instance_uid
-
-    if not use_pdh:
-        # Update the image pixel elements
-        ds.PhotometricInterpretation = image_pixel["photometric_interpretation"]
-        if cast(int, image_pixel["samples_per_pixel"]) > 1:
-            ds.PlanarConfiguration = cast(int, image_pixel["planar_configuration"])
-
-        if "NumberOfFrames" in ds or nr_frames > 1:
-            ds.NumberOfFrames = nr_frames
-
-        ds._pixel_array = None
-        ds._pixel_id = {}
-
+        from pydicom.uid import generate_uid
+        new_uid = generate_uid()
+        ds.SOPInstanceUID = new_uid
+        if hasattr(ds.file_meta, 'MediaStorageSOPInstanceUID'):
+            ds.file_meta.MediaStorageSOPInstanceUID = new_uid
+    
+    # Clear any cached pixel array
+    if hasattr(ds, '_pixel_array'):
+        del ds._pixel_array
+    if hasattr(ds, '_pixel_id'):
+        del ds._pixel_id
+    
     return ds
 
 
