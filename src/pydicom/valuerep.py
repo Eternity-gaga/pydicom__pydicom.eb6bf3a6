@@ -296,10 +296,6 @@ def validate_pn(vr: str, value: Any) -> tuple[bool, str]:
             f"The number of PN components length ({len(components)}) exceeds "
             f"the maximum allowed number of 3."
         )
-    for comp in components:
-        valid, msg = validate_pn_component_length("PN", comp)
-        if not valid:
-            return False, msg
     return True, ""
 
 
