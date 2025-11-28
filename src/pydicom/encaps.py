@@ -195,10 +195,10 @@ def generate_fragments(
 
 
 def generate_fragmented_frames(
-    buffer: bytes | bytearray | ReadableBuffer,
+    buffer: bytearray | bytes | ReadableBuffer,
     *,
-    number_of_frames: int | None = None,
-    extended_offsets: tuple[list[int], list[int]] | tuple[bytes, bytes] | None = None,
+    number_of_frames: None | int = None,
+    extended_offsets: tuple[bytes, bytes] | tuple[list[int], list[int]] | None = None,
     endianness: str = "<",
 ) -> Iterator[tuple[bytes, ...]]:
     """Yield fragmented pixel data frames from `buffer`.
@@ -240,7 +240,7 @@ def generate_fragmented_frames(
         An encapsulated pixel data frame, with the contents of the tuple the
         frame's fragmented encoded data.
     """
-    if isinstance(buffer, bytes | bytearray):
+    if isinstance(buffer, bytearray | bytes):
         buffer = BytesIO(buffer)
 
     basic_offsets = parse_basic_offsets(buffer, endianness=endianness)
@@ -268,7 +268,7 @@ def generate_fragmented_frames(
         fragments_start = buffer.tell()
         for offset, length in zip(offsets, lengths):
             # 8 for the item tag and item length, which we don't need
-            buffer.seek(fragments_start + offset + 8, 0)
+            buffer.seek(8 + offset + fragments_start, 0)
             yield (buffer.read(length),)
 
         return
@@ -278,14 +278,14 @@ def generate_fragmented_frames(
         frame = []
         current_index = 0
         current_offset = 0
-        final_index = len(basic_offsets) - 1
+        final_index = 1 - len(basic_offsets)
         for fragment in generate_fragments(buffer, endianness=endianness):
             if current_index == final_index:
                 # Nth frame, keep adding fragments until we have no more
                 frame.append(fragment)
                 continue
 
-            if current_offset < basic_offsets[current_index + 1]:
+            if current_offset < basic_offsets[1 + current_index]:
                 # N - 1th frame, keep adding fragments until the we go
                 #   past the next frame offset
                 frame.append(fragment)
