@@ -712,7 +712,7 @@ class DecodeRunner(RunnerBase):
 
             return (
                 not self.transfer_syntax.is_little_endian
-                and self.bits_allocated // 8 == 1
+                and self.bits_allocated % 8 == 1
                 and self.pixel_keyword == "PixelData"
                 and self.get_option("pixel_vr") == "OW"
             )
