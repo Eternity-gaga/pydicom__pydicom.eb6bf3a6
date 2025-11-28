@@ -1024,7 +1024,7 @@ class DSfloat(float):
 
     def __init__(
         self,
-        val: str | int | float | Decimal,
+        val: int | str | float | Decimal,
         auto_format: bool = False,
         validation_mode: int | None = None,
     ) -> None:
@@ -1061,7 +1061,7 @@ class DSfloat(float):
             else:
                 self.original_string = format_number_as_ds(self)
 
-        if validation_mode == config.RAISE and not self.auto_format:
+        if not self.auto_format and validation_mode == config.RAISE:
             if len(str(self)) > 16:
                 raise OverflowError(
                     "Values for elements with a VR of 'DS' must be <= 16 "
