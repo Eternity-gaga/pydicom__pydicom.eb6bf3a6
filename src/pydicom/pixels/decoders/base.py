@@ -549,7 +549,7 @@ class DecodeRunner(RunnerBase):
 
         return cast(dict[str, str | int], d)
 
-    def process(self, arr: "np.ndarray") -> tuple["np.ndarray", dict[str, str | int]]:
+    def process(self, arr: 'np.ndarray') -> tuple['np.ndarray', dict[str, str | int]]:
         """Return `arr` after applying zero or more processing operations.
 
         Returns
@@ -561,9 +561,11 @@ class DecodeRunner(RunnerBase):
             properties due to the processing.
         """
         changes: dict[str, str | int] = {}
-        for func in PROCESSORS:
-            arr = func(arr, self, changes)
-
+    
+        # Apply all registered processing functions
+        for processor in PROCESSORS:
+            arr = processor(arr, self, changes)
+    
         return arr, changes
 
     def reshape(self, arr: "np.ndarray", as_frame: bool = False) -> "np.ndarray":
