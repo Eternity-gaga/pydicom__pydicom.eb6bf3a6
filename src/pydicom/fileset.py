@@ -690,7 +690,7 @@ class RootNode(RecordNode):
         self._fs = fs
 
     @property
-    def file_set(self) -> "FileSet":
+    def file_set(self) ->'FileSet':
         """Return the tree's :class:`~pydicom.fileset.FileSet`."""
         return self._fs
 
