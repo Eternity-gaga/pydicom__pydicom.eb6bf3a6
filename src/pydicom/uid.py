@@ -574,8 +574,6 @@ def generate_uid(
         # {prefix}.0, and {prefix}0 are both valid
         return UID(f"{prefix}{secrets.randbelow(maximum)}"[:64])
 
-    hash_val = hashlib.sha512("".join(entropy_srcs).encode("utf-8"))
-
     # Convert this to an int with the maximum available digits
     return UID(f"{prefix}{int(hash_val.hexdigest(), 16)}"[:64])
 
