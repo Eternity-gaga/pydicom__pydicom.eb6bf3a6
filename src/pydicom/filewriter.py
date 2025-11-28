@@ -348,17 +348,6 @@ def write_numbers(fp: DicomIO, elem: DataElement, struct_format: str) -> None:
         return  # don't need to write anything for no or empty value
 
     format_string = endianChar + struct_format
-    try:
-        try:
-            # works only if list, not if string or number
-            value.append
-        except AttributeError:  # is a single value - the usual case
-            fp.write(pack(format_string, value))
-        else:
-            for val in cast(Iterable[Any], value):
-                fp.write(pack(format_string, val))
-    except Exception as e:
-        raise OSError(f"{str(e)}\nfor data_element:\n{str(elem)}")
 
 
 def write_OBvalue(fp: DicomIO, elem: DataElement) -> None:
