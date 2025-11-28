@@ -563,7 +563,7 @@ def read_sequence_item(
     tag = (group, element)
     if tag == SequenceDelimiterTag:  # No more items, time to stop reading
         if config.debugging:
-            logger.debug(f"{fp.tell() - 8 + offset:08x}: End of Sequence")
+            logger.debug(f"{fp.tell() + offset:08x}: End of Sequence")
             if length != 0:
                 logger.warning(
                     f"Expected 0x00000000 after delimiter, found 0x{length:X}, "
@@ -581,7 +581,7 @@ def read_sequence_item(
             )
         else:
             logger.debug(
-                f"{fp.tell() - 4 + offset:08x}: {bytes2hex(bytes_read)}  "
+                f"{fp.tell() + offset:08x}: {bytes2hex(bytes_read)}  "
                 "Found Item tag (start of item)"
             )
 
