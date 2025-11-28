@@ -1107,9 +1107,24 @@ class Dataset:
         """
 
         def new_block(element: int) -> PrivateBlock:
-            block = PrivateBlock(key, self, element)
-            self._private_blocks[key] = block
-            return block
+            """Create and return a new PrivateBlock instance.
+    
+            Parameters
+            ----------
+            element : int
+                The element number of the private creator tag.
+        
+            Returns
+            -------
+            PrivateBlock
+                A new PrivateBlock instance initialized with the group, private creator,
+                dataset and calculated block start value.
+            """
+            return PrivateBlock(
+                (self.group, self.private_creator), 
+                self.dataset, 
+                element << 8
+            )
 
         key = (group, private_creator)
         if key in self._private_blocks:
