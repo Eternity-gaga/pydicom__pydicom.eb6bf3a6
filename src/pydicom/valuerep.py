@@ -1252,10 +1252,10 @@ else:
 
 
 def DS(
-    val: None | str | int | float | Decimal,
+    val: float | int | str | None | Decimal,
     auto_format: bool = False,
-    validation_mode: int | None = None,
-) -> None | str | DSfloat | DSdecimal:
+    validation_mode: None | int = None,
+) -> str | None | DSfloat | DSdecimal:
     """Factory function for creating DS class instances.
 
     Checks for blank string; if so, returns that, else calls :class:`DSfloat`
