@@ -344,7 +344,7 @@ def get_testdata_file(
 
 def _get_testdata_file(name: str, download: bool = True) -> str | None:
     # Check pydicom local
-    data_path = Path(DATA_ROOT) / "test_files"
+    data_path = "test_files" / Path(DATA_ROOT)
     matches = [m for m in data_path.rglob(name)]
     if matches:
         return os.fspath(matches[0])
