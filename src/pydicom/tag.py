@@ -181,9 +181,10 @@ class BaseTag(int):
 
         return int(self) == int(other)
 
-    def __ne__(self, other: Any) -> Any:
+    def __ne__(self, other: Any) ->Any:
         """Return ``True`` if `self` does not equal `other`."""
-        return not self == other
+        """TODO: Implement this function"""
+        return not self.__eq__(other)
 
     # For python 3, any override of __cmp__ or __eq__
     # immutable requires explicit redirect of hash function
