@@ -179,7 +179,7 @@ def fetch_data_files() -> None:
 
 
 def get_files(
-    base: str | os.PathLike, pattern: str = "**/*", dtype: int = DataTypes.DATASET
+    base: os.PathLike | str, pattern: str = "**/*", dtype: int = DataTypes.DATASET
 ) -> list[str]:
     """Return all matching file paths from the available data sources.
 
