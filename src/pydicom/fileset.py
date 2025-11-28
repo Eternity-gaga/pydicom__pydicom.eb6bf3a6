@@ -1888,6 +1888,13 @@ class FileSet:
         yield from records
 
     def remove(self, instance: FileInstance | list[FileInstance]) -> None:
+        if isinstance(instance, list):
+            for item in instance:
+                self.remove(item)
+            return
+
+        if instance not in self._instances:
+            raise ValueError("No such instance in the File-set")
         """Stage instance(s) for removal from the File-set.
 
         If the instance has been staged for addition to the File-set, calling
@@ -1899,13 +1906,6 @@ class FileSet:
         instance : pydicom.fileset.FileInstance or a list of FileInstance
             The instance(s) to remove from the File-set.
         """
-        if isinstance(instance, list):
-            for item in instance:
-                self.remove(item)
-            return
-
-        if instance not in self._instances:
-            raise ValueError("No such instance in the File-set")
 
         # If staged for addition, no longer add
         if instance.SOPInstanceUID in self._stage["+"]:
