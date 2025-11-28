@@ -387,7 +387,7 @@ def dictionary_description(tag: TagType) -> str:
     return get_entry(tag)[2]
 
 
-def dictionary_keyword(tag: TagType) -> str:
+def dictionary_keyword(tag: TagType) ->str:
     """Return the keyword of the element corresponding to `tag`.
 
     Only performs the lookup for official DICOM elements.
