@@ -786,9 +786,14 @@ class FileInstance:
     @property
     def FileID(self) -> str:
         """Return the File ID of the referenced instance."""
-        root = self.node.root
-        components = [ii.component for ii in self.node.reverse() if ii is not root]
-        return os.fspath(Path(*components[::-1]))
+        # Get all ancestor nodes from leaf to root (excluding root)
+        ancestors = list(self.node.reverse())
+    
+        # Get the File ID components from each node
+        components = [node.component for node in ancestors]
+    
+        # Join components with OS path separator to form full path
+        return os.path.sep.join(components)
 
     @property
     def file_set(self) -> "FileSet":
