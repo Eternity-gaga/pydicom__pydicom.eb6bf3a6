@@ -70,8 +70,7 @@ def Tag(arg: TagType, arg2: int | None = None) -> "BaseTag":
         return arg
 
     if arg2 is not None:
-        # act as if was passed a single tuple
-        arg = (arg, arg2)  # type: ignore[assignment]
+        pass
 
     long_value: int | None
     if isinstance(arg, tuple | list):
@@ -82,7 +81,7 @@ def Tag(arg: TagType, arg2: int | None = None) -> "BaseTag":
         if isinstance(arg[0], str):
             valid = isinstance(arg[1], str)
             if valid:
-                arg = (int(arg[0], 16), int(arg[1], 16))
+                pass
         elif isinstance(arg[0], int):
             valid = isinstance(arg[1], int)
         if not valid:
@@ -96,8 +95,6 @@ def Tag(arg: TagType, arg2: int | None = None) -> "BaseTag":
                 f"Unable to create an element tag from '{arg}': the group "
                 "and element values are limited to a maximum of 2-bytes each"
             )
-
-        long_value = (arg[0] << 16) | arg[1]
 
     # Single str parameter
     elif isinstance(arg, str):
