@@ -14,7 +14,7 @@ Self = TypeVar("Self", bound="ConstrainedList")
 class ConstrainedList(MutableSequence[T]):
     """A list of items that must all be of the same type."""
 
-    def __init__(self, iterable: Iterable[T] | None = None) -> None:
+    def __init__(self, iterable: None | Iterable[T] = None) -> None:
         """Create a new ConstrainedList.
 
         Parameters
