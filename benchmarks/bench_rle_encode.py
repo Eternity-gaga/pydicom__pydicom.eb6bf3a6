@@ -25,20 +25,17 @@ class TimeRLEEncodeFrame:
     """Time tests for rle_handler.rle_encode_frame."""
 
     def setup(self):
-        ds = dcmread(EXPL_8_1_1F)
-        self.arr8_1 = ds.pixel_array
-        ds = dcmread(EXPL_8_3_1F)
-        self.arr8_3 = ds.pixel_array
-        ds = dcmread(EXPL_16_1_1F)
-        self.arr16_1 = ds.pixel_array
-        ds = dcmread(EXPL_16_3_1F)
-        self.arr16_3 = ds.pixel_array
-        ds = dcmread(EXPL_32_1_1F)
-        self.arr32_1 = ds.pixel_array
-        ds = dcmread(EXPL_32_3_1F)
-        self.arr32_3 = ds.pixel_array
-
-        self.no_runs = 100
+        """TODO: Implement this function"""
+        # Load test datasets and extract pixel arrays
+        self.arr8_1 = dcmread(EXPL_8_1_1F).pixel_array
+        self.arr8_3 = dcmread(EXPL_8_3_1F).pixel_array
+        self.arr16_1 = dcmread(EXPL_16_1_1F).pixel_array
+        self.arr16_3 = dcmread(EXPL_16_3_1F).pixel_array
+        self.arr32_1 = dcmread(EXPL_32_1_1F).pixel_array
+        self.arr32_3 = dcmread(EXPL_32_3_1F).pixel_array
+    
+        # Set number of test runs
+        self.no_runs = 1000
 
     def time_08_1(self):
         """Time encoding 8 bit 1 sample/pixel."""
