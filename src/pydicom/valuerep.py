@@ -626,51 +626,6 @@ class DA(_DateTimeBase, datetime.date):
     Note that the :class:`datetime.date` base class is immutable.
     """
 
-    def __new__(  # type: ignore[misc]
-        cls: type["DA"], *args: Any, **kwargs: Any
-    ) -> Optional["DA"]:
-        """Create an instance of DA object.
-
-        Raise an exception if the string cannot be parsed or the argument
-        is otherwise incompatible.
-
-        The arguments (``*args`` and ``**kwargs``) are either the ones
-        inherited from :class:`datetime.date`, or the first argument is
-        a string conformant to the DA definition in the DICOM Standard,
-        Part 5, :dcm:`Table 6.2-1<part05/sect_6.2.html#table_6.2-1>`,
-        or it is a :class:`datetime.date` object, or an object of type
-        :class:`~pydicom.valuerep.DA`.
-        """
-        if not args or args[0] is None:
-            return None
-
-        val = args[0]
-        if isinstance(val, str):
-            if val.strip() == "":
-                return None  # empty date
-
-            if len(val) == 8:
-                year = int(val[0:4])
-                month = int(val[4:6])
-                day = int(val[6:8])
-                return super().__new__(cls, year, month, day)
-
-            if len(val) == 10 and val[4] == "." and val[7] == ".":
-                # ACR-NEMA Standard 300, predecessor to DICOM
-                # for compatibility with a few old pydicom example files
-                year = int(val[0:4])
-                month = int(val[5:7])
-                day = int(val[8:10])
-                return super().__new__(cls, year, month, day)
-
-        if isinstance(val, datetime.date):
-            return super().__new__(cls, val.year, val.month, val.day)
-
-        try:
-            return super().__new__(cls, *args, **kwargs)
-        except Exception as exc:
-            raise ValueError(f"Unable to convert '{val}' to 'DA' object") from exc
-
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         """Create a new **DA** element value."""
         val = args[0]
