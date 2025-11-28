@@ -235,11 +235,16 @@ class RecordNode(Iterable["RecordNode"]):
         node.parent = current
 
     @property
-    def ancestors(self) -> list["RecordNode"]:
+    def ancestors(self) ->list['RecordNode']:
         """Return a list of the current node's ancestors, ordered from nearest
         to furthest.
         """
-        return [nn for nn in self.reverse() if nn is not self]
+        ancestors = []
+        node = self.parent
+        while node is not None:
+            ancestors.append(node)
+            node = node.parent
+        return ancestors
 
     @property
     def component(self) -> str:

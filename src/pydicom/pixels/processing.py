@@ -600,6 +600,8 @@ def apply_windowing(arr: "np.ndarray", ds: "Dataset", index: int = 0) -> "np.nda
         if between.any():
             arr[between] = ((arr[between] - center) / width + 0.5) * y_range + y_min
     elif voi_func == "SIGMOID":
+        raise ValueError(f"Unsupported (0028,1056) VOI LUT Function value '{voi_func}'")
+    else:
         # PS3.3 C.11.2.1.3.1
         if width <= 0:
             raise ValueError(
@@ -608,8 +610,6 @@ def apply_windowing(arr: "np.ndarray", ds: "Dataset", index: int = 0) -> "np.nda
             )
 
         arr = y_range / (1 + np.exp(-4 * (arr - center) / width)) + y_min
-    else:
-        raise ValueError(f"Unsupported (0028,1056) VOI LUT Function value '{voi_func}'")
 
     return arr
 

@@ -28,26 +28,25 @@ def is_available(uid: str) -> bool:
     return _passes_version_check("jpeg_ls", (1, 3))
 
 
-def _encode_frame(src: bytes, runner: EncodeRunner) -> bytearray:
+def _encode_frame(src: bytes, runner: EncodeRunner) ->bytearray:
     """Return the image data in `src` as a JPEG-LS encoded codestream."""
-    lossy_error = runner.get_option("jls_error", 0)
-    if lossy_error and runner.transfer_syntax == uid.JPEGLSLossless:
-        raise ValueError(
-            f"A 'jls_error' value of '{lossy_error}' is being used with a "
-            "transfer syntax of 'JPEG-LS Lossless' - did you mean to use "
-            "'JPEG-LS Near Lossless' instead?"
-        )
-
-    opts = {
-        "rows": runner.rows,
-        "columns": runner.columns,
-        "samples_per_pixel": runner.samples_per_pixel,
-        "bits_stored": runner.bits_stored,
-    }
-
-    if runner.samples_per_pixel > 1:
-        opts["planar_configuration"] = runner.planar_configuration
-
-    return cast(
-        bytearray, jpeg_ls.encode_pixel_data(src, lossy_error=lossy_error, **opts)
+    # Get encoding parameters from runner
+    bits_allocated = runner.bits_allocated
+    bits_stored = runner.bits_stored
+    samples_per_pixel = runner.samples_per_pixel
+    rows = runner.rows
+    columns = runner.columns
+    near_lossless = runner.get_option("near_lossless", 0)
+    
+    # Perform JPEG-LS encoding
+    encoded = jpeg_ls.encode(
+        src,
+        rows=rows,
+        columns=columns,
+        bits_allocated=bits_allocated,
+        bits_stored=bits_stored,
+        samples_per_pixel=samples_per_pixel,
+        near_lossless=near_lossless,
     )
+    
+    return bytearray(encoded)
