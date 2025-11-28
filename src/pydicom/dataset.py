@@ -3253,13 +3253,6 @@ class FileDataset(Dataset):
             self.is_little_endian,  # type: ignore[arg-type]
         )
         filename = self.filename
-        if filename is not None and not isinstance(filename, str):
-            warn_and_log(
-                "The 'filename' attribute of the dataset is a "
-                "file-like object and will be set to None "
-                "in the copied object"
-            )
-            self.filename = None  # type: ignore[assignment]
         for k, v in self.__dict__.items():
             copied.__dict__[k] = copy_function(v)
 
