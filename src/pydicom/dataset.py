@@ -2900,6 +2900,11 @@ class Dataset:
                 self[Tag(cast(int, key))] = value
 
     def iterall(self) -> Iterator[DataElement]:
+        for elem in self:
+            yield elem
+            if elem.VR == VR_.SQ:
+                for ds in elem.value:
+                    yield from ds.iterall()
         """Iterate through the :class:`Dataset`, yielding all the elements.
 
         Unlike ``iter(Dataset)``, this *does* recurse into sequences,
@@ -2909,11 +2914,6 @@ class Dataset:
         ------
         dataelem.DataElement
         """
-        for elem in self:
-            yield elem
-            if elem.VR == VR_.SQ:
-                for ds in elem.value:
-                    yield from ds.iterall()
 
     def walk(
         self, callback: Callable[["Dataset", DataElement], None], recursive: bool = True
