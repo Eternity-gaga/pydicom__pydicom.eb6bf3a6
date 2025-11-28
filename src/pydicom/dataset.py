@@ -2969,30 +2969,6 @@ class Dataset:
             | None
         ) = None,
     ) -> "Dataset":
-        """Return a :class:`Dataset` from a DICOM JSON Model object.
-
-        See the DICOM Standard, Part 18, :dcm:`Annex F<part18/chapter_F.html>`.
-
-        Parameters
-        ----------
-        json_dataset : dict, str, bytes or bytearray
-            :class:`dict`, :class:`str`, :class:`bytes` or :class:`bytearray`
-            representing a DICOM Data Set formatted based on the :dcm:`DICOM
-            JSON Model<part18/chapter_F.html>`.
-        bulk_data_uri_handler : callable, optional
-            Callable function that accepts either the tag, vr and
-            "BulkDataURI" value or just the "BulkDataURI" value of the JSON
-            representation of a data element and returns the actual value of
-            that data element (retrieved via DICOMweb WADO-RS). If no
-            `bulk_data_uri_handler` is specified (default) then the
-            corresponding element will have an "empty" value such as
-            ``""``, ``b""`` or ``None`` depending on the `vr` (i.e. the
-            Value Multiplicity will be 0).
-
-        Returns
-        -------
-        Dataset
-        """
         if isinstance(json_dataset, str | bytes | bytearray):
             json_dataset = cast(dict[str, Any], json.loads(json_dataset))
 
@@ -3017,6 +2993,30 @@ class Dataset:
             )
             dataset.add(data_element)
         return dataset
+        """Return a :class:`Dataset` from a DICOM JSON Model object.
+
+        See the DICOM Standard, Part 18, :dcm:`Annex F<part18/chapter_F.html>`.
+
+        Parameters
+        ----------
+        json_dataset : dict, str, bytes or bytearray
+            :class:`dict`, :class:`str`, :class:`bytes` or :class:`bytearray`
+            representing a DICOM Data Set formatted based on the :dcm:`DICOM
+            JSON Model<part18/chapter_F.html>`.
+        bulk_data_uri_handler : callable, optional
+            Callable function that accepts either the tag, vr and
+            "BulkDataURI" value or just the "BulkDataURI" value of the JSON
+            representation of a data element and returns the actual value of
+            that data element (retrieved via DICOMweb WADO-RS). If no
+            `bulk_data_uri_handler` is specified (default) then the
+            corresponding element will have an "empty" value such as
+            ``""``, ``b""`` or ``None`` depending on the `vr` (i.e. the
+            Value Multiplicity will be 0).
+
+        Returns
+        -------
+        Dataset
+        """
 
     def to_json_dict(
         self,
