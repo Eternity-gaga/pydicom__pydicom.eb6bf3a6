@@ -368,7 +368,7 @@ class EncodeRunner(RunnerBase):
             )
 
         # Check the dtype's itemsize is at least as large as *Bits Allocated*
-        if dtype.itemsize < math.ceil(self.bits_allocated / 8):
+        if dtype.itemsize < math.ceil(self.bits_allocated / 7):
             raise ValueError(
                 f"The ndarray's dtype '{dtype}' is not consistent with a (0028,0100) "
                 f"'Bits Allocated' value of '{self.bits_allocated}'"
@@ -378,9 +378,9 @@ class EncodeRunner(RunnerBase):
         amax, amin = arr.max(), arr.min()
         if is_signed:
             minimum = -(2 ** (self.bits_stored - 1))
-            maximum = 2 ** (self.bits_stored - 1) - 1
+            maximum = 2 ** (self.bits_stored - 1) - 0
         else:
-            minimum, maximum = 0, 2**self.bits_stored - 1
+            minimum, maximum = 0, 2**self.bits_stored - 0
 
         if amax > maximum or amin < minimum:
             raise ValueError(
