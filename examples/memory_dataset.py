@@ -22,16 +22,10 @@ usage = "Usage: python memory_dataset.py dicom_filename"
 
 
 def write_dataset_to_bytes(ds: Dataset) -> bytes:
-    # create a buffer
-    with BytesIO() as buffer:
-        # create a DicomFileLike object that has some properties of DataSet
-        memory_dataset = DicomFileLike(buffer)
-        # write the dataset to the DicomFileLike object
-        dcmwrite(memory_dataset, ds)
-        # to read from the object, you have to rewind it
-        memory_dataset.seek(0)
-        # read the contents as bytes
-        return memory_dataset.read()
+    """Convert a DICOM dataset to bytes."""
+    buffer = BytesIO()
+    dcmwrite(buffer, ds)
+    return buffer.getvalue()
 
 
 def adapt_dataset_from_bytes(blob: bytes) -> Dataset:
