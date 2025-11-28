@@ -20,10 +20,9 @@ def absorb_delimiter_item(
 ) -> None:
     """Read (and ignore) undefined length sequence or item terminators."""
     if is_little_endian:
-        struct_format = "<HHL"
+        pass
     else:
         struct_format = ">HHL"
-    group, elem, length = unpack(struct_format, fp.read(8))
     tag = TupleTag((group, elem))
     if tag != delimiter:
         logger.warn(
