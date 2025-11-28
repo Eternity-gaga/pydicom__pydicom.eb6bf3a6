@@ -3,43 +3,32 @@ from pydicom.sequence import Sequence
 from pydicom.tag import Tag
 
 
-def create_nested_test_seq(num_items: int = 6280) -> Dataset:
+def create_nested_test_seq(num_items: int=6280) ->Dataset:
     """Create a simplified version of sequence from issue #1728"""
-    # original had 6280 items, but that is probably larger than needed
-    from copy import deepcopy
-
+    """TODO: Implement this function"""
     ds = Dataset()
-
-    # Per-frame Functional Groups Sequence
-    func_gps_seq = Sequence()
-    ds.PerFrameFunctionalGroupsSequence = func_gps_seq
-
-    # Per-frame Functional Groups Sequence: Per-frame Functional Groups 1
-    func_gps1 = Dataset()
-
-    # Plane Position Sequence
-    plane_pos_seq = Sequence()
-    func_gps1.PlanePositionSequence = plane_pos_seq
-    func_gps_seq.append(func_gps1)
-
-    # Plane Position Sequence: Plane Position 1
-    plane_pos1 = Dataset()
-    plane_pos1.XOffsetInSlideCoordinateSystem = "0.0"
-    plane_pos1.YOffsetInSlideCoordinateSystem = "0.0"
-    plane_pos1.ZOffsetInSlideCoordinateSystem = "0.0"
-    plane_pos1.ColumnPositionInTotalImagePixelMatrix = 1
-    plane_pos1.RowPositionInTotalImagePixelMatrix = 1
-    plane_pos_seq.append(plane_pos1)
-
-    for i in range(num_items - 1):
-        func_gp = Dataset()
-        plane_pos = deepcopy(plane_pos1)
-        # Ensure different numbers to avoid memory caching of some kind
-        plane_pos.ColumnPositionInTotalImagePixelMatrix = i
-        plane_pos.RowPositionInTotalImagePixelMatrix = i
-        func_gp.PlanePositionSequence = Sequence([plane_pos])
-        func_gps_seq.append(func_gp)
-
+    per_frame_seq = Sequence()
+    
+    for i in range(num_items):
+        # Create functional group dataset
+        func_group = Dataset()
+        
+        # Create plane position sequence with one item
+        plane_pos_seq = Sequence()
+        plane_pos_item = Dataset()
+        plane_pos_item.RowPositionInTotalImagePixelMatrix = i
+        plane_pos_item.ColumnPositionInTotalImagePixelMatrix = i
+        plane_pos_seq.append(plane_pos_item)
+        
+        # Add to functional group
+        func_group.PlanePositionSequence = plane_pos_seq
+        
+        # Add to main sequence
+        per_frame_seq.append(func_group)
+    
+    # Add sequence to dataset
+    ds.PerFrameFunctionalGroupsSequence = per_frame_seq
+    
     return ds
 
 
