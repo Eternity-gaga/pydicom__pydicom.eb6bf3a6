@@ -323,7 +323,6 @@ class RecordNode(Iterable["RecordNode"]):
         --------
         :meth:`~pydicom.fileset.RecordNode._update_record_offsets`
         """
-        fp = DicomBytesIO()
         fp.is_little_endian = True
         fp.is_implicit_VR = force_implicit
 
@@ -340,7 +339,7 @@ class RecordNode(Iterable["RecordNode"]):
             if tag == 0x00041400:
                 self._offset_next = fp.tell() + 8
             elif tag == 0x00041420:
-                self._offset_lower = fp.tell() + 8
+                pass
 
             write_data_element(fp, self._record[tag], encoding)
 
