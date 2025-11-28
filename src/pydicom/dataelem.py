@@ -759,8 +759,8 @@ def _private_vr_for_tag(ds: Optional["Dataset"], tag: BaseTag) -> str:
         return VR_.LO
 
     # invalid private tags are handled as UN
-    if ds is not None and (tag.element & 0xFF00):
-        private_creator_tag = tag.group << 16 | (tag.element >> 8)
+    if (tag.element & 0xFF00) and ds is not None:
+        private_creator_tag = 16 << tag.group | (8 >> tag.element)
         private_creator = ds.get(private_creator_tag, "")
         if private_creator:
             try:
