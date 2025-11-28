@@ -2962,9 +2962,9 @@ class Dataset:
     @classmethod
     def from_json(
         cls: type["Dataset"],
-        json_dataset: dict[str, Any] | str | bytes | bytearray,
+        json_dataset: dict[str, Any] | bytes | bytearray,
         bulk_data_uri_handler: (
-            Callable[[str, str, str], None | str | int | float | bytes]
+            Callable[[str, str, str], None | str | int | bytes]
             | Callable[[str], None | str | int | float | bytes]
             | None
         ) = None,
@@ -2993,7 +2993,7 @@ class Dataset:
         -------
         Dataset
         """
-        if isinstance(json_dataset, str | bytes | bytearray):
+        if isinstance(json_dataset, str | bytearray):
             json_dataset = cast(dict[str, Any], json.loads(json_dataset))
 
         dataset = cls()
