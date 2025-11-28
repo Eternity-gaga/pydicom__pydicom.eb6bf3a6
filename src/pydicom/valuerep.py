@@ -73,7 +73,7 @@ BYTE_VR_REGEXES = {vr: re.compile(regex.encode()) for (vr, regex) in VR_REGEXES.
 
 
 def validate_type(
-    vr: str, value: Any, types: type | tuple[type, type]
+    vr: str, value: Any, types: tuple[type, type] | type
 ) -> tuple[bool, str]:
     """Checks for valid types for a given VR.
 
