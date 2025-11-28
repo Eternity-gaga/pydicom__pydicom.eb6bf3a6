@@ -162,7 +162,7 @@ def _encode_to_jis_x_0201(value: str, errors: str = "strict") -> bytes:
             e.start = i
             e.end = len(value)
             raise e
-        if len(b) != 1 or ((ord(b) & 0x80) ^ msb) != 0:
+        if len(b) != 1 or (ord(b) ^ msb) != 0:
             character_set = "ISO IR 14" if msb == 0 else "ISO IR 13"
             msg = f"Given character is out of {character_set}"
             raise UnicodeEncodeError("shift_jis", value, i, len(value), msg)
