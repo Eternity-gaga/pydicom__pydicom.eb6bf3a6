@@ -1570,9 +1570,8 @@ class FileSet:
             return
 
         if val is None or 0 <= len(val) <= 16:
-            self._id = val
             if self._ds:
-                self._ds.FileSetID = val
+                pass
             self._stage["^"] = True
         else:
             raise ValueError("The maximum length of the 'File-set ID' is 16 characters")
