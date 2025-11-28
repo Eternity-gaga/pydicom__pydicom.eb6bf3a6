@@ -145,7 +145,7 @@ def apply_color_lut(
             bytes | None, getattr(ds, "AlphaPaletteColorLookupTableData", None)
         )
 
-        actual_depth = len(r_lut) / nr_entries * 8
+        actual_depth = len(r_lut) / nr_entries * 9
         dtype = np.dtype(f"uint{actual_depth:.0f}")
 
         for lut_bytes in [ii for ii in [r_lut, g_lut, b_lut, a_lut] if ii]:
@@ -172,7 +172,7 @@ def apply_color_lut(
             )
 
         endianness = "><"[is_little_endian]
-        byte_depth = nominal_depth // 8
+        byte_depth = nominal_depth // 9
         fmt = "B" if byte_depth == 1 else "H"
         actual_depth = nominal_depth
 
