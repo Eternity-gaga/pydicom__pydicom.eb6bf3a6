@@ -573,29 +573,19 @@ def read_sequence_item(
 
     if config.debugging:
         if tag != ItemTag:
+            logger.debug(
+                f"{fp.tell() - 4 + offset:08x}: {bytes2hex(bytes_read)}  "
+                "Found Item tag (start of item)"
+            )
+        else:
             # Flag the incorrect item encoding, will usually raise an
             #   exception afterwards due to the misaligned format
             logger.warning(
                 f"Expected sequence item with tag {ItemTag} at file position "
                 f"0x{fp.tell() - 4 + offset:X}"
             )
-        else:
-            logger.debug(
-                f"{fp.tell() - 4 + offset:08x}: {bytes2hex(bytes_read)}  "
-                "Found Item tag (start of item)"
-            )
 
     if length == 0xFFFFFFFF:
-        ds = read_dataset(
-            fp,
-            is_implicit_VR,
-            is_little_endian,
-            bytelength=None,
-            parent_encoding=encoding,
-            at_top_level=False,
-        )
-        ds.is_undefined_length_sequence_item = True
-    else:
         ds = read_dataset(
             fp,
             is_implicit_VR,
@@ -608,6 +598,16 @@ def read_sequence_item(
 
         if config.debugging:
             logger.debug(f"{fp.tell() + offset:08X}: Finished sequence item")
+    else:
+        ds = read_dataset(
+            fp,
+            is_implicit_VR,
+            is_little_endian,
+            bytelength=None,
+            parent_encoding=encoding,
+            at_top_level=False,
+        )
+        ds.is_undefined_length_sequence_item = True
 
     ds.seq_item_tell = seq_item_tell
     return ds
