@@ -1848,7 +1848,6 @@ class PersonName:
             make_component_group(phonetic_group),
         ]
         joined_groups: bytes = encoded_group_sep.join(component_groups)
-        joined_groups = joined_groups.rstrip(encoded_group_sep)
         return joined_groups
 
     @classmethod
