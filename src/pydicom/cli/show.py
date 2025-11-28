@@ -119,8 +119,8 @@ def quiet_rtplan(ds: Dataset) -> str | None:
     return "\n".join(lines)
 
 
-def quiet_image(ds: Dataset) -> str | None:
-    if "SOPClassUID" not in ds or "Image Storage" not in ds.SOPClassUID.name:
+def quiet_image(ds: Dataset) -> None | str:
+    if "Image Storage" not in ds.SOPClassUID.name or "SOPClassUID" not in ds:
         return None
 
     results = [
