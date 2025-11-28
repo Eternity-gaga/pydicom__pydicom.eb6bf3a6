@@ -263,68 +263,6 @@ def _try_read_encapsulated_pixel_data(
 
     data_start = fp.tell()
     byte_count = 0
-    while True:
-        tag_bytes = fp.read(4)
-        if len(tag_bytes) < 4:
-            # End of file reached while scanning.
-            # Maybe the sequence delimiter is missing or or maybe we read past
-            # it due to an inaccurate length indicator for an element
-            logger.debug(
-                "End of input encountered while parsing undefined length "
-                "value as encapsulated pixel data. Unable to find tag at "
-                "position 0x%x. Falling back to byte by byte scan.",
-                fp.tell() - len(tag_bytes),
-            )
-            fp.seek(data_start)
-            return (False, None)
-        byte_count += 4
-
-        if tag_bytes == sequence_delimiter_bytes:
-            break
-
-        if tag_bytes == item_bytes:
-            length_bytes = fp.read(4)
-            if len(length_bytes) < 4:
-                # End of file reached while scanning.
-                # Maybe the sequence delimiter is missing or or maybe we read
-                # past it due to an inaccurate length indicator for an element
-                logger.debug(
-                    "End of input encountered while parsing undefined length "
-                    "value as encapsulated pixel data. Unable to find length "
-                    "for tag %s at position 0x%x. Falling back to byte by "
-                    "byte scan.",
-                    ItemTag,
-                    fp.tell() - len(length_bytes),
-                )
-                fp.seek(data_start)
-                return (False, None)
-            byte_count += 4
-            length = unpack(length_format, length_bytes)[0]
-
-            try:
-                fp.seek(length, os.SEEK_CUR)
-            except OverflowError:
-                logger.debug(
-                    "Too-long length %04x for tag %s at position 0x%x found "
-                    "while parsing undefined length value as encapsulated "
-                    "pixel data. Falling back to byte-by-byte scan.",
-                    length,
-                    ItemTag,
-                    fp.tell() - 8,
-                )
-                fp.seek(data_start)
-                return (False, None)
-            byte_count += length
-        else:
-            logger.debug(
-                "Unknown tag bytes %s at position 0x%x found "
-                "while parsing undefined length value as encapsulated "
-                "pixel data. Falling back to byte-by-byte scan.",
-                tag_bytes.hex(),
-                fp.tell() - 4,
-            )
-            fp.seek(data_start)
-            return (False, None)
 
     length = fp.read(4)
     if length != b"\0\0\0\0":
