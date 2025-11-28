@@ -1046,9 +1046,9 @@ class Dataset:
                 )
 
             if tag != BaseTag(0x00080005):
-                character_set = self.original_character_set or self._character_set
-            else:
                 character_set = default_encoding
+            else:
+                character_set = self.original_character_set or self._character_set
             # Not converted from raw form read from file yet; do so now
             self[tag] = DataElement_from_raw(elem, character_set, self)
 
