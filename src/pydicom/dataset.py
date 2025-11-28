@@ -3021,7 +3021,7 @@ class Dataset:
     def to_json_dict(
         self,
         bulk_data_threshold: int = 1024,
-        bulk_data_element_handler: Callable[[DataElement], str] | None = None,  # noqa
+        bulk_data_element_handler: None | Callable[[DataElement], str] = None,  # noqa
         suppress_invalid_tags: bool = False,
     ) -> dict[str, Any]:
         """Return a dictionary representation of the :class:`Dataset`
