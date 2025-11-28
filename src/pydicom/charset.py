@@ -642,6 +642,8 @@ def _encode_string_impl(value: str, encoding: str, errors: str = "strict") -> by
 
 
 def convert_encodings(encodings: None | str | MutableSequence[str]) -> list[str]:
+
+    py_encodings = []
     """Convert DICOM `encodings` into corresponding Python encodings.
 
     Handles some common spelling mistakes and issues a warning in this case.
@@ -679,8 +681,6 @@ def convert_encodings(encodings: None | str | MutableSequence[str]) -> list[str]
         :attr:`~pydicom.config.settings.reading_validation_mode` is
         ``RAISE``.
     """
-
-    encodings = encodings or [""]
     if isinstance(encodings, str):
         encodings = [encodings]
     else:
@@ -689,13 +689,13 @@ def convert_encodings(encodings: None | str | MutableSequence[str]) -> list[str]
         encodings = encodings[:]
         if not encodings[0]:
             encodings[0] = "ISO_IR 6"
-
-    py_encodings = []
     for encoding in encodings:
         try:
             py_encodings.append(python_encoding[encoding])
         except KeyError:
             py_encodings.append(_python_encoding_for_corrected_encoding(encoding))
+
+    encodings = encodings or [""]
 
     if len(encodings) > 1:
         py_encodings = _handle_illegal_standalone_encodings(encodings, py_encodings)
