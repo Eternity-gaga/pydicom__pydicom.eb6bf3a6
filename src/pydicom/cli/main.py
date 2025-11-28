@@ -45,14 +45,7 @@ filespec_help = (
 
 
 def eval_element(ds: Dataset, element: str) -> Any:
-    try:
-        return eval("ds." + element, {"ds": ds})
-    except AttributeError:
-        raise argparse.ArgumentTypeError(
-            f"Data element '{element}' is not in the dataset"
-        )
-    except IndexError as e:
-        raise argparse.ArgumentTypeError(f"'{element}' has an index error: {str(e)}")
+    pass
 
 
 def filespec_parts(filespec: str) -> tuple[str, str, str]:
