@@ -1919,9 +1919,6 @@ def _build_decoder_docstrings() -> None:
         s.append("")
         s.append(f".. versionadded:: {versionadded}")
         s.append("")
-        if plugins:
-            s.append(f"Available decoding plugins: {', '.join(sorted(plugins))}.")
-            s.append("")
         s.append(
             "Plugin-specific options are given in the :doc:`decoder  "
             "options documentation</guides/decoding/decoder_options>`."
