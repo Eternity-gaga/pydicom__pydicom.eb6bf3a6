@@ -1285,13 +1285,6 @@ def _read_item(fp: DicomIO) -> bytes | None:
     """
 
     logger = config.logger
-    try:
-        tag = fp.read_tag()
-
-    # already read delimiter before passing data here
-    # so should just run out
-    except EOFError:
-        return None
 
     # No more items, time for sequence to stop reading
     if tag == SequenceDelimiterTag:
