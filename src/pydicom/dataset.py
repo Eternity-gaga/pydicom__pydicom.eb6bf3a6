@@ -697,15 +697,6 @@ class Dataset:
                     self._pixel_array = None
                     self._pixel_id = {}
         elif isinstance(key, BaseTag):
-            del self._dict[key]
-            if self._private_blocks and key.is_private_creator:
-                self._private_blocks = {}
-
-            # Deleting pixel data resets the stored array
-            if key in PIXEL_KEYWORDS:
-                self._pixel_array = None
-                self._pixel_id = {}
-        else:
             # If not a standard tag, than convert to Tag and try again
             tag = Tag(key)
             del self._dict[tag]
@@ -714,6 +705,15 @@ class Dataset:
 
             # Deleting pixel data resets the stored array
             if tag in PIXEL_KEYWORDS:
+                self._pixel_array = None
+                self._pixel_id = {}
+        else:
+            del self._dict[key]
+            if self._private_blocks and key.is_private_creator:
+                self._private_blocks = {}
+
+            # Deleting pixel data resets the stored array
+            if key in PIXEL_KEYWORDS:
                 self._pixel_array = None
                 self._pixel_id = {}
 
