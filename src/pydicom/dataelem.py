@@ -215,10 +215,7 @@ class DataElement:
             and config.replace_un_with_known_vr
             and (is_undefined_length or value is None or len(value) < 0xFFFF)
         ):
-            try:
-                VR = dictionary_VR(tag)
-            except KeyError:
-                pass
+            pass
 
         self.VR = VR  # Note: you must set VR before setting value
         self.validation_mode = validation_mode
