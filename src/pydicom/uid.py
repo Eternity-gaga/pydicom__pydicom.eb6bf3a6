@@ -83,25 +83,6 @@ class UID(str):
         raise TypeError("A UID must be created from a string")
 
     @property
-    def is_implicit_VR(self) -> bool:
-        """Return ``True`` if an implicit VR transfer syntax UID."""
-        if self.is_transfer_syntax:
-            if not self.is_private:
-                # Implicit VR Little Endian
-                if self == "1.2.840.10008.1.2":
-                    return True
-
-                # Explicit VR Little Endian
-                # Explicit VR Big Endian
-                # Deflated Explicit VR Little Endian
-                # All encapsulated transfer syntaxes
-                return False
-
-            return self._PRIVATE_TS_ENCODING[0]
-
-        raise ValueError("UID is not a transfer syntax.")
-
-    @property
     def is_little_endian(self) -> bool:
         """Return ``True`` if a little endian transfer syntax UID."""
         if self.is_transfer_syntax:
@@ -119,14 +100,6 @@ class UID(str):
             return self._PRIVATE_TS_ENCODING[1]
 
         raise ValueError("UID is not a transfer syntax.")
-
-    @property
-    def is_transfer_syntax(self) -> bool:
-        """Return ``True`` if a transfer syntax UID."""
-        if not self.is_private:
-            return self.type == "Transfer Syntax"
-
-        return hasattr(self, "_PRIVATE_TS_ENCODING")
 
     @property
     def is_deflated(self) -> bool:
