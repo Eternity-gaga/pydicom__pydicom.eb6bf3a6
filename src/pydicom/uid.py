@@ -51,6 +51,50 @@ class UID(str):
 
     _PRIVATE_TS_ENCODING: tuple[bool, bool]
 
+    def set_private_encoding(self, implicit_vr: bool, little_endian: bool) -> None:
+        """Set the corresponding dataset encoding for a privately defined transfer
+        syntax.
+
+        .. versionadded:: 3.0
+
+        Parameters
+        ----------
+        implicit_vr : bool
+            ``True`` if the corresponding dataset encoding uses implicit VR,
+            ``False`` for explicit VR.
+        little_endian : bool
+            ``True`` if the corresponding dataset encoding uses little endian
+            byte order, ``False`` for big endian byte order.
+        """
+        self._PRIVATE_TS_ENCODING = (implicit_vr, little_endian)
+
+    @property
+    def is_valid(self) -> bool:
+        """Return ``True`` if `self` is a valid UID, ``False`` otherwise."""
+        if len(self) <= 64 and re.match(RE_VALID_UID, self):
+            return True
+
+        return False
+
+    @property
+    def is_implicit_VR(self) -> bool:
+        """Return ``True`` if an implicit VR transfer syntax UID."""
+        if self.is_transfer_syntax:
+            if not self.is_private:
+                # Implicit VR Little Endian
+                if self == "1.2.840.10008.1.2":
+                    return True
+
+                # Explicit VR Little Endian
+                # Explicit VR Big Endian
+                # Deflated Explicit VR Little Endian
+                # All encapsulated transfer syntaxes
+                return False
+
+            return self._PRIVATE_TS_ENCODING[0]
+
+        raise ValueError("UID is not a transfer syntax.")
+
     def __new__(
         cls: type["UID"], val: str, validation_mode: int | None = None
     ) -> "UID":
@@ -83,23 +127,12 @@ class UID(str):
         raise TypeError("A UID must be created from a string")
 
     @property
-    def is_implicit_VR(self) -> bool:
-        """Return ``True`` if an implicit VR transfer syntax UID."""
-        if self.is_transfer_syntax:
-            if not self.is_private:
-                # Implicit VR Little Endian
-                if self == "1.2.840.10008.1.2":
-                    return True
+    def keyword(self) -> str:
+        """Return the UID keyword from the UID dictionary."""
+        if str(self) in UID_dictionary:
+            return UID_dictionary[self][4]
 
-                # Explicit VR Little Endian
-                # Explicit VR Big Endian
-                # Deflated Explicit VR Little Endian
-                # All encapsulated transfer syntaxes
-                return False
-
-            return self._PRIVATE_TS_ENCODING[0]
-
-        raise ValueError("UID is not a transfer syntax.")
+        return ""
 
     @property
     def is_little_endian(self) -> bool:
@@ -121,33 +154,22 @@ class UID(str):
         raise ValueError("UID is not a transfer syntax.")
 
     @property
-    def is_transfer_syntax(self) -> bool:
-        """Return ``True`` if a transfer syntax UID."""
-        if not self.is_private:
-            return self.type == "Transfer Syntax"
+    def is_retired(self) -> bool:
+        """Return ``True`` if the UID is retired, ``False`` otherwise or if
+        private.
+        """
+        if str(self) in UID_dictionary:
+            return bool(UID_dictionary[self][3])
 
-        return hasattr(self, "_PRIVATE_TS_ENCODING")
-
-    @property
-    def is_deflated(self) -> bool:
-        """Return ``True`` if a deflated transfer syntax UID."""
-        if self.is_transfer_syntax:
-            # Deflated Explicit VR Little Endian
-            if self == "1.2.840.10008.1.2.1.99":
-                return True
-
-            # Explicit VR Little Endian
-            # Implicit VR Little Endian
-            # Explicit VR Big Endian
-            # All encapsulated transfer syntaxes
-            return False
-
-        raise ValueError("UID is not a transfer syntax.")
+        return False
 
     @property
-    def is_encapsulated(self) -> bool:
-        """Return ``True`` if an encasulated transfer syntax UID."""
-        return self.is_compressed
+    def type(self) -> str:
+        """Return the UID type from the UID dictionary."""
+        if str(self) in UID_dictionary:
+            return UID_dictionary[self][1]
+
+        return ""
 
     @property
     def is_compressed(self) -> bool:
@@ -171,12 +193,19 @@ class UID(str):
         raise ValueError("UID is not a transfer syntax.")
 
     @property
-    def keyword(self) -> str:
-        """Return the UID keyword from the UID dictionary."""
-        if str(self) in UID_dictionary:
-            return UID_dictionary[self][4]
+    def is_transfer_syntax(self) -> bool:
+        """Return ``True`` if a transfer syntax UID."""
+        if not self.is_private:
+            return self.type == "Transfer Syntax"
 
-        return ""
+        return hasattr(self, "_PRIVATE_TS_ENCODING")
+
+    @property
+    def is_private(self) -> bool:
+        """Return ``True`` if the UID isn't an officially registered DICOM
+        UID.
+        """
+        return self[:14] != "1.2.840.10008."
 
     @property
     def name(self) -> str:
@@ -188,14 +217,6 @@ class UID(str):
         return uid_string
 
     @property
-    def type(self) -> str:
-        """Return the UID type from the UID dictionary."""
-        if str(self) in UID_dictionary:
-            return UID_dictionary[self][1]
-
-        return ""
-
-    @property
     def info(self) -> str:
         """Return the UID info from the UID dictionary."""
         if str(self) in UID_dictionary:
@@ -204,46 +225,25 @@ class UID(str):
         return ""
 
     @property
-    def is_retired(self) -> bool:
-        """Return ``True`` if the UID is retired, ``False`` otherwise or if
-        private.
-        """
-        if str(self) in UID_dictionary:
-            return bool(UID_dictionary[self][3])
-
-        return False
+    def is_encapsulated(self) -> bool:
+        """Return ``True`` if an encasulated transfer syntax UID."""
+        return self.is_compressed
 
     @property
-    def is_private(self) -> bool:
-        """Return ``True`` if the UID isn't an officially registered DICOM
-        UID.
-        """
-        return self[:14] != "1.2.840.10008."
+    def is_deflated(self) -> bool:
+        """Return ``True`` if a deflated transfer syntax UID."""
+        if self.is_transfer_syntax:
+            # Deflated Explicit VR Little Endian
+            if self == "1.2.840.10008.1.2.1.99":
+                return True
 
-    @property
-    def is_valid(self) -> bool:
-        """Return ``True`` if `self` is a valid UID, ``False`` otherwise."""
-        if len(self) <= 64 and re.match(RE_VALID_UID, self):
-            return True
+            # Explicit VR Little Endian
+            # Implicit VR Little Endian
+            # Explicit VR Big Endian
+            # All encapsulated transfer syntaxes
+            return False
 
-        return False
-
-    def set_private_encoding(self, implicit_vr: bool, little_endian: bool) -> None:
-        """Set the corresponding dataset encoding for a privately defined transfer
-        syntax.
-
-        .. versionadded:: 3.0
-
-        Parameters
-        ----------
-        implicit_vr : bool
-            ``True`` if the corresponding dataset encoding uses implicit VR,
-            ``False`` for explicit VR.
-        little_endian : bool
-            ``True`` if the corresponding dataset encoding uses little endian
-            byte order, ``False`` for big endian byte order.
-        """
-        self._PRIVATE_TS_ENCODING = (implicit_vr, little_endian)
+        raise ValueError("UID is not a transfer syntax.")
 
 
 # Many thanks to the Medical Connections for offering free
