@@ -677,7 +677,7 @@ class DataElement:
         return ""
 
     @property
-    def is_private(self) -> bool:
+    def is_private(self) ->bool:
         """Return ``True`` if the element's tag is private.
 
         .. versionadded:: 2.1
