@@ -421,13 +421,6 @@ def apply_voi(arr: "np.ndarray", ds: "Dataset", index: int = 0) -> "np.ndarray":
     * DICOM Standard, Part 4, :dcm:`Annex N.2.1.1
       <part04/sect_N.2.html#sect_N.2.1.1>`
     """
-    if not ds.get("VOILUTSequence"):
-        return arr
-
-    if not np.issubdtype(arr.dtype, np.integer):
-        warn_and_log(
-            "Applying a VOI LUT on a float input array may give incorrect results"
-        )
 
     # VOI LUT Sequence contains one or more items
     item = cast(list["Dataset"], ds.VOILUTSequence)[index]
@@ -448,23 +441,6 @@ def apply_voi(arr: "np.ndarray", ds: "Dataset", index: int = 0) -> "np.ndarray":
 
     # Ambiguous VR, US or OW
     unc_data: Iterable[int]
-    if item["LUTData"].VR == VR.OW:
-        if hasattr(ds, "file_meta"):
-            is_little_endian = ds.file_meta._tsyntax_encoding[1]
-        else:
-            is_little_endian = ds.original_encoding[1]
-
-        if is_little_endian is None:
-            raise AttributeError(
-                "Unable to determine the endianness of the dataset, please set "
-                "an appropriate Transfer Syntax UID in "
-                f"'{type(ds).__name__}.file_meta'"
-            )
-
-        unpack_fmt = f"{'><'[is_little_endian]}{nr_entries}H"
-        unc_data = unpack_from(unpack_fmt, cast(bytes, item.LUTData))
-    else:
-        unc_data = cast(list[int], item.LUTData)
 
     lut_data: np.ndarray = np.asarray(unc_data, dtype=dtype)
 
