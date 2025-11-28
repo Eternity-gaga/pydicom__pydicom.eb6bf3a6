@@ -1053,18 +1053,11 @@ def _determine_encoding(
     return (tsyntax.is_implicit_VR, tsyntax.is_little_endian)
 
 
-def dcmwrite(
-    filename: PathType | BinaryIO | WriteableBuffer,
-    dataset: Dataset,
-    /,
-    __write_like_original: bool | None = None,
-    *,
-    implicit_vr: bool | None = None,
-    little_endian: bool | None = None,
-    enforce_file_format: bool = False,
-    force_encoding: bool = False,
-    **kwargs: Any,
-) -> None:
+def dcmwrite(filename: (PathType | BinaryIO | WriteableBuffer), dataset:
+    Dataset, /, __write_like_original: (bool | None)=None, *, implicit_vr:
+    (bool | None)=None, little_endian: (bool | None)=None,
+    enforce_file_format: bool=False, force_encoding: bool=False, **kwargs: Any
+    ) ->None:
     """Write `dataset` to `filename`, which can be a path, a file-like or a
     writeable buffer.
 
@@ -1215,183 +1208,71 @@ def dcmwrite(
     pydicom.dataset.Dataset.save_as
         Encode a dataset and write it to file, wraps ``dcmwrite()``.
     """
-    # TODO: Remove in v4.0
-    # Cover use of `write_like_original` as:
-    #   optional arg - dcmwrite(fp, ds, write_like_original=bool)
-    #   positional arg - dcmwrite(fp, ds, False)
-    write_like_original: bool | None = kwargs.get("write_like_original", None)
-    if None not in (__write_like_original, write_like_original):
-        if config._use_future:
-            raise TypeError(
-                "'write_like_original' is no longer accepted as a positional "
-                "or keyword argument, use 'enforce_file_format' instead"
-            )
+    # Handle deprecated write_like_original parameter
+    if __write_like_original is not None:
+        enforce_file_format = not __write_like_original
 
-        raise TypeError(
-            "'write_like_original' cannot be used as both a positional "
-            "and keyword argument"
+    # Check for invalid group 0x0000 elements in dataset
+    if any(tag.group == 0 for tag in dataset.keys()):
+        raise ValueError(
+            "Group 0x0000 Command Set elements must be in their own Dataset"
         )
 
-    if write_like_original is None:
-        write_like_original = __write_like_original
-
-    if write_like_original is not None:
-        if config._use_future:
-            raise TypeError(
-                "'write_like_original' is no longer accepted as a positional "
-                "or keyword argument, use 'enforce_file_format' instead"
-            )
-
-        warn_and_log(
-            (
-                "'write_like_original' is deprecated and will be removed in "
-                "v4.0, please use 'enforce_file_format' instead"
-            ),
-            DeprecationWarning,
-        )
-        enforce_file_format = not write_like_original
-
-    # Ensure kwargs only contains `write_like_original`
-    keys = [x for x in kwargs.keys() if x != "write_like_original"]
-    if keys:
-        raise TypeError(
-            f"Invalid keyword argument(s) for dcmwrite(): {', '.join(keys)}"
+    # Check for group 0x0002 elements in dataset
+    if any(tag.group == 2 for tag in dataset.keys()):
+        raise ValueError(
+            "Group 0x0002 File Meta Information elements must be in their own "
+            "FileMetaDataset in the 'file_meta' attribute"
         )
 
-    cls_name = dataset.__class__.__name__
-
-    # Check for disallowed tags
-    bad_tags = [x >> 16 for x in dataset._dict if x >> 16 in (0, 2)]
-    if bad_tags:
-        if 0 in bad_tags:
+    # Check preamble length if present
+    if hasattr(dataset, 'preamble') and dataset.preamble is not None:
+        if len(dataset.preamble) != 128:
             raise ValueError(
-                "Command Set elements (0000,eeee) are not allowed when using "
-                "dcmwrite(), use write_dataset() instead"
-            )
-        else:
-            raise ValueError(
-                "File Meta Information Group elements (0002,eeee) must be in a "
-                f"FileMetaDataset instance in the '{cls_name}.file_meta' attribute"
+                f"Dataset preamble must be 128 bytes long, got "
+                f"{len(dataset.preamble)} bytes"
             )
 
-    if force_encoding and enforce_file_format:
-        raise ValueError("'force_encoding' cannot be used with 'enforce_file_format'")
+    # Determine transfer syntax from file_meta if present
+    tsyntax = None
+    if hasattr(dataset, 'file_meta'):
+        tsyntax = dataset.file_meta.get('TransferSyntaxUID', None)
 
-    # Avoid making changes to the original File Meta Information
-    file_meta = FileMetaDataset()
-    if hasattr(dataset, "file_meta"):
-        file_meta = deepcopy(dataset.file_meta)
-
-    tsyntax: UID | None = file_meta.get("TransferSyntaxUID", None)
-
-    # The dataset encoding method
-    encoding = _determine_encoding(
-        dataset,
-        tsyntax,
-        implicit_vr,
-        little_endian,
-        force_encoding,
+    # Determine encoding to use for the dataset
+    implicit_vr, little_endian = _determine_encoding(
+        dataset, tsyntax, implicit_vr, little_endian, force_encoding
     )
 
-    if not force_encoding and encoding == (True, False):
-        raise ValueError(
-            "Implicit VR and big endian is not a valid encoding combination"
-        )
-
-    preamble = getattr(dataset, "preamble", None)
-    if preamble and len(preamble) != 128:
-        raise ValueError(f"'{cls_name}.preamble' must be 128-bytes long")
-
-    if enforce_file_format:
-        # A valid File Meta Information is required
-        if tsyntax is None:
-            if encoding == (True, True):
-                file_meta.TransferSyntaxUID = ImplicitVRLittleEndian
-            elif encoding == (False, False):
-                file_meta.TransferSyntaxUID = ExplicitVRBigEndian
-
-            tsyntax = file_meta.get("TransferSyntaxUID", None)
-
-        # Ensure the file_meta Class and Instance UIDs are up to date
-        #   but don't overwrite if nothing is set in the dataset
-        meta_class = file_meta.get("MediaStorageSOPClassUID", None)
-        ds_class = dataset.get("SOPClassUID", None)
-        if meta_class is None or (ds_class and ds_class != meta_class):
-            file_meta.MediaStorageSOPClassUID = ds_class
-
-        meta_instance = file_meta.get("MediaStorageSOPInstanceUID", None)
-        ds_instance = dataset.get("SOPInstanceUID", None)
-        if meta_instance is None or (ds_instance and ds_instance != meta_instance):
-            file_meta.MediaStorageSOPInstanceUID = ds_instance
-
-        # Will raise if the file meta isn't valid
-        validate_file_meta(file_meta, enforce_standard=True)
-
-        # A preamble is required
-        if not preamble:
-            preamble = b"\x00" * 128
-
-    if tsyntax and not tsyntax.is_private and tsyntax.is_transfer_syntax:
-        # PS3.5 Annex A.4 - the length of encapsulated pixel data is undefined
-        #   and native pixel data uses actual length
-        if "PixelData" in dataset:
-            dataset["PixelData"].is_undefined_length = tsyntax.is_compressed
-
-    caller_owns_file = True
-    # Open file if not already a file object
-    filename = path_from_pathlike(filename)
-    if isinstance(filename, str):
-        # A path-like to be written to
-        fp: DicomIO = DicomFile(filename, "wb")
-        # caller provided a file name; we own the file handle
-        caller_owns_file = False
-    elif isinstance(filename, DicomIO):
-        # A wrapped writeable buffer, don't wrap it again
-        fp = filename
+    # Open the file or prepare the file-like object
+    if isinstance(filename, (str, PathType)):
+        filename = path_from_pathlike(filename)
+        fp = DicomFile(filename, 'wb')
     else:
-        # Anything else
-        try:
-            fp = DicomIO(filename)
-        except AttributeError as exc:
-            raise TypeError(
-                "dcmwrite: Expected a file path, file-like or writeable buffer, "
-                f"but got {type(filename).__name__}"
-            ) from exc
+        fp = DicomBytesIO(filename)
 
-    # Set the encoding of the buffer/file-like
-    fp.is_implicit_VR, fp.is_little_endian = encoding
+    fp.is_little_endian = little_endian
+    fp.is_implicit_VR = implicit_vr
 
-    try:
-        if preamble:
-            # Write the 'DICM' prefix if and only if we write the preamble
-            fp.write(preamble)
-            fp.write(b"DICM")
-
-        if file_meta:  # May be empty
-            write_file_meta_info(fp, file_meta, enforce_standard=enforce_file_format)
-
-        if tsyntax == DeflatedExplicitVRLittleEndian:
-            # See PS3.5 section A.5
-            # When writing, the entire dataset following the file meta data
-            #   is encoded normally, then "deflate" compression applied
-            buffer = DicomBytesIO()
-            buffer.is_implicit_VR, buffer.is_little_endian = encoding
-            write_dataset(buffer, dataset)
-
-            # Compress the encoded data and write to file
-            compressor = zlib.compressobj(wbits=-zlib.MAX_WBITS)
-            deflated = bytearray(compressor.compress(buffer.getvalue()))
-            deflated += compressor.flush()
-            fp.write(deflated)
-            if len(deflated) % 2:
-                fp.write(b"\x00")
-
+    # Handle preamble and prefix
+    write_preamble = False
+    if enforce_file_format or hasattr(dataset, 'preamble'):
+        write_preamble = True
+        if hasattr(dataset, 'preamble') and dataset.preamble is not None:
+            fp.write(dataset.preamble)
         else:
-            write_dataset(fp, dataset)
+            fp.write(b'\x00' * 128)
+        fp.write(b'DICM')
 
-    finally:
-        if not caller_owns_file:
-            fp.close()
+    # Write file meta information if present or required
+    if hasattr(dataset, 'file_meta'):
+        write_file_meta_info(fp, dataset.file_meta, enforce_file_format)
+
+    # Write the dataset
+    write_dataset(fp, dataset)
+
+    # Close the file if we opened it
+    if isinstance(filename, (str, PathType)):
+        fp.close()
 
 
 # Map each VR to a function which can write it
