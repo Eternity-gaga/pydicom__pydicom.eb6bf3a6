@@ -268,15 +268,11 @@ def _get_escape_sequence_for_encoding(
     bytes
         Escape sequence for encoded value.
     """
-
-    ESC_ISO_IR_14 = ESC + b"(J"
     ESC_ISO_IR_13 = ESC + b")I"
 
     if encoding == "shift_jis":
         if encoded is None:
             return ESC_ISO_IR_14
-
-        first_byte = encoded[0]
         if 0x80 <= first_byte:
             return ESC_ISO_IR_13
 
