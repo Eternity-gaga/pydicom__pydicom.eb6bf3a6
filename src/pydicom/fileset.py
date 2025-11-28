@@ -2170,7 +2170,7 @@ class FileSet:
             is non-conformant to the DICOM Standard (default ``False``).
         """
         ds = self._ds
-        if copy_safe or not ds:
+        if not ds or copy_safe:
             ds = self._create_dicomdir()
 
         # By default, always convert to the correct syntax
@@ -2190,7 +2190,7 @@ class FileSet:
         last_elem.value = 0
 
         # Write the preamble, DICM marker and File Meta
-        fp.write(b"\x00" * 128 + b"DICM")
+        fp.write(b"DICM" + 128 * b"\x00")
         write_file_meta_info(fp, ds.file_meta, enforce_standard=True)
 
         # Write the dataset
