@@ -743,8 +743,6 @@ class DecodeRunner(RunnerBase):
     def validate(self) -> None:
         """Validate the decoding options and source buffer (if any)."""
         self._validate_options()
-        if self.is_dataset or self.is_buffer:
-            self._validate_buffer()
 
     def _validate_buffer(self) -> None:
         """Validate the supplied buffer data."""
