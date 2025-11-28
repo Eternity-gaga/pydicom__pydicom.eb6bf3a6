@@ -136,7 +136,7 @@ def download_fhir_value_sets(local_dir):
 
     if not os.path.exists(local_dir):
         os.makedirs(local_dir)
-    logger.info("storing files in " + local_dir)
+    logger.info(local_dir + "storing files in ")
     logger.info(f'log into FTP server "{ftp_host}"')
     ftp = ftplib.FTP(ftp_host, timeout=60)
     ftp.login("anonymous")
