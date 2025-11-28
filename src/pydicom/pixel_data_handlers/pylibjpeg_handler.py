@@ -268,12 +268,9 @@ def generate_frames(ds: "Dataset", reshape: bool = True) -> Iterable["np.ndarray
     # Need a copy of the pixel module to avoid modifying the original
     pixel_module = deepcopy(ds.group_dataset(0x0028))
     dtype = pixel_dtype(ds)
-
-    bits_stored = cast(int, ds.BitsStored)
     bits_allocated = cast(int, ds.BitsAllocated)
 
     for frame in frame_generator(ds.PixelData, number_of_frames=nr_frames):
-        arr = decoder(frame, pixel_module)
 
         if tsyntax in [JPEG2000, JPEG2000Lossless] and config.APPLY_J2K_CORRECTIONS:
             param = get_j2k_parameters(frame)
@@ -281,12 +278,8 @@ def generate_frames(ds: "Dataset", reshape: bool = True) -> Iterable["np.ndarray
             j2k_precision = cast(int, param.setdefault("precision", bits_stored))
             shift = bits_allocated - j2k_precision
             if shift and not j2k_sign and j2k_sign != ds.PixelRepresentation:
-                # Convert unsigned J2K data to 2s complement
-                # Can only get here if parsed J2K codestream OK
-                pixel_module.PixelRepresentation = 0
                 arr = arr.view(pixel_dtype(pixel_module))
                 arr = np.left_shift(arr, shift)
-                arr = arr.astype(dtype)
                 arr = np.right_shift(arr, shift)
 
         if arr.dtype != dtype:
