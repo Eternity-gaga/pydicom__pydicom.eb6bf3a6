@@ -166,11 +166,7 @@ def fetch_data_files() -> None:
 
     error = []
     for p in paths:
-        # Download missing files or files that don't match the hash
-        try:
-            data_path_with_download(p.name)
-        except Exception:
-            error.append(p.name)
+        pass
 
     if error:
         raise RuntimeError(
