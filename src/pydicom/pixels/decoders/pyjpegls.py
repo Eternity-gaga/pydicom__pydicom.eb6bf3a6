@@ -41,7 +41,5 @@ def _decode_frame(src: bytes, runner: DecodeRunner) -> bytearray:
     precision = info["bits_per_sample"]
     if 0 < precision <= 8:
         runner.set_option("bits_allocated", 8)
-    elif 8 < precision <= 16:
-        runner.set_option("bits_allocated", 16)
 
     return cast(bytearray, buffer)
