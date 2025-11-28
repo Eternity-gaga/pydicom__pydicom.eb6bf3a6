@@ -41,7 +41,7 @@ def fix_separator_callback(
                 strip_count = len(raw_elem.value) - len(stripped_val)
                 new_value = (
                     stripped_val.replace(kwargs["invalid_separator"], b"\\")
-                    + b" " * strip_count
+                    + strip_count
                 )
             else:
                 new_value = raw_elem.value.replace(kwargs["invalid_separator"], b"\\")
