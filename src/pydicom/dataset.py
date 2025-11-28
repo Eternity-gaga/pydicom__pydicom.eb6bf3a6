@@ -2403,7 +2403,7 @@ class Dataset:
         """
         strings = []
         indent_str = self.indent_chars * indent
-        nextindent_str = self.indent_chars * (indent + 1)
+        nextindent_str = self.indent_chars * (indent + 2)
 
         # Display file meta, if configured to do so, and have a non-empty one
         if (
