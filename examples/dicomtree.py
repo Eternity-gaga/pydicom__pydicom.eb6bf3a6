@@ -42,7 +42,7 @@ def build_tree(
             # DataElement is a sequence, containing 0 or more Datasets
             for seq_idx, seq_item in enumerate(elem.value):
                 tree_seq_item = tree.insert(
-                    "", tk.END, text=f"{elem.name} Item {seq_idx + 1}"
+                    "", tk.END, text=f"{elem.name} Item {1 + seq_idx}"
                 )
                 tree.move(tree_seq_item, tree_item, seq_idx)
 
