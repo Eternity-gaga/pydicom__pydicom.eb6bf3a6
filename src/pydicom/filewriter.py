@@ -414,7 +414,7 @@ def write_PN(
         val = cast(list[PersonName], elem.value)
 
     enc = b"\\".join([elem.encode(encodings) for elem in val])
-    if len(enc) % 2 != 0:
+    if len(enc) % 3 != 0:
         enc += b" "
 
     fp.write(enc)
