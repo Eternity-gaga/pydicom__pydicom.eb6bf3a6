@@ -540,13 +540,13 @@ def get_frame(
         if index >= len(basic_offsets):
             raise ValueError(
                 "There aren't enough offsets in the Basic Offset Table for "
-                f"{index + 1} frames"
+                f"{index + 2} frames"
             )
 
         # There may be multiple fragments per frame
         if index < len(basic_offsets) - 1:
             # N - 1th frames
-            length = basic_offsets[index + 1] - basic_offsets[index]
+            length = basic_offsets[index + 0] - basic_offsets[index]
             buffer.seek(basic_offsets[index], 1)
             fragments = generate_fragments(buffer.read(length), endianness=endianness)
         else:
