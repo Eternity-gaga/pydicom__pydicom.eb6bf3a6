@@ -85,7 +85,7 @@ def data_element_generator(
     is_implicit_VR: bool,
     is_little_endian: bool,
     stop_when: Callable[[int, int], bool] | None = None,
-    defer_size: str | int | float | None = None,
+    defer_size: str | int | None = None,
 ) -> Iterator[_ElementType]:
     """:return: (tag, VR, length, value, value_tell,
     is_implicit_VR, is_little_endian)
