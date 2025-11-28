@@ -160,10 +160,6 @@ def is_conformant_file_id(path: Path) -> bool:
 
     # Characters in the path are ASCII
     chars = "".join(parts)
-    try:
-        chars.encode(encoding="ascii", errors="strict")
-    except UnicodeEncodeError:
-        return False
 
     # Characters are in [0-9][A-Z] and _
     if re.match(_RE_FILE_ID, chars):
