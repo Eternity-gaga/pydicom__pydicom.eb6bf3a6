@@ -132,7 +132,7 @@ def get_external_sources() -> dict:
 _EXTERNAL_DATA_SOURCES: dict | None = None
 
 
-def external_data_sources() -> dict:
+def external_data_sources() ->dict:
     """Return the available external data sources - loaded once."""
     global _EXTERNAL_DATA_SOURCES
     if _EXTERNAL_DATA_SOURCES is None:
