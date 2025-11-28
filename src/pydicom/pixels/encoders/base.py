@@ -68,6 +68,16 @@ class EncodeRunner(RunnerBase):
     corresponding to the transfer syntax of the pixel data.
     """
 
+    def set_encoders(self, encoders: dict[str, EncodeFunction]) -> None:
+        """Set the encoders use for encoding compressed pixel data.
+
+        Parameters
+        ----------
+        encoders : dict[str, EncodeFunction]
+            A dict of {name: encoder function}.
+        """
+        self._encoders = encoders
+
     def __init__(self, tsyntax: UID) -> None:
         """Create a new runner for encoding data as `tsyntax`.
 
@@ -87,33 +97,27 @@ class EncodeRunner(RunnerBase):
         self._undeletable = ("transfer_syntax_uid", "pixel_keyword", "byteorder")
         self._encoders: dict[str, EncodeFunction] = {}
 
-    def encode(self, index: int | None) -> bytes:
-        """Return an encoded frame of pixel data as :class:`bytes`.
+    def __str__(self) -> str:
+        """Return nice string output for the runner."""
+        s = [f"EncodeRunner for '{self.transfer_syntax.name}'"]
+        s.append("Options")
+        s.extend([f"  {name}: {value}" for name, value in self.options.items()])
+        if self._encoders:
+            s.append("Encoders")
+            s.extend([f"  {name}" for name in self._encoders])
 
-        Parameters
-        ----------
-        index : int | None
-            If `index` is ``None`` then the pixel data only contains one frame,
-            otherwise `index` is the frame number to be encoded.
+        return "\n".join(s)
 
-        Returns
-        ------
-        bytes
-            The encoded pixel data frame.
-        """
-        failure_messages = []
-        for name, func in self._encoders.items():
-            try:
-                return func(self.get_frame(index), self)
-            except Exception as exc:
-                LOGGER.exception(exc)
-                failure_messages.append(f"{name}: {exc}")
+    def validate(self) -> None:
+        """Validate the encoding options and source pixel data."""
+        self._validate_options()
+        if self.is_dataset or self.is_buffer:
+            self._validate_buffer()
+        else:
+            self._validate_array()
 
-        messages = "\n  ".join(failure_messages)
-        raise RuntimeError(
-            "Unable to encode as exceptions were raised by all available "
-            f"plugins:\n  {messages}"
-        )
+        # UID specific validation based on Section 8 of Part 5
+        self._validate_encoding_profile()
 
     def get_frame(self, index: int | None) -> bytes:
         """Return a frame's worth of uncompressed pixel data as :class:`bytes`.
@@ -129,41 +133,6 @@ class EncodeRunner(RunnerBase):
 
         frame = self._get_frame_buffer(index)
         return bytes(frame) if not isinstance(frame, bytes) else frame
-
-    def _get_frame_array(self, index: int | None) -> bytes:
-        """Return a frame's worth of uncompressed pixel data from an ndarray."""
-        # Grab the frame so that subsequent array manipulations minimize
-        #   the memory usage
-        arr = cast(np.ndarray, self.src[index] if index is not None else self.src)
-
-        # The ndarray containing the pixel data may use a larger container
-        #   than is strictly needed: e.g. 32 bits allocated with 7 bits stored.
-        #   However the encoders expect data to be sized appropriately
-        #   for the sample precision, so we may need to downscale
-        if self.bits_stored <= 8:
-            itemsize = 1
-        elif 8 < self.bits_stored <= 16:
-            itemsize = 2
-        elif 16 < self.bits_stored <= 32:
-            itemsize = 4
-        elif 32 < self.bits_stored <= 64:
-            itemsize = 8
-
-        if arr.dtype.itemsize != itemsize:
-            arr = arr.astype(f"{arr.dtype.kind}{itemsize}")
-
-        # JPEG-LS allows different ordering of the input image data via the
-        #   interleave mode (ILV) parameter. ILV 0 matches a planar configuration
-        #   of 1 and requires shape (samples, rows, columns). ILV 1 and 2 match
-        #   planar configuration 0 so no further action is needed
-        if (
-            self.transfer_syntax in JPEGLSTransferSyntaxes
-            and self.samples_per_pixel == 3
-            and self.planar_configuration == 1
-        ):
-            arr = arr.transpose(2, 0, 1)
-
-        return cast(bytes, arr.tobytes())
 
     def _get_frame_buffer(self, index: int | None) -> bytes | bytearray:
         """Return a frame's worth of uncompressed pixel data from buffer-like."""
@@ -240,83 +209,90 @@ class EncodeRunner(RunnerBase):
         out[6::8] = src[6::bytes_per_pixel]
         return out
 
-    def set_encoders(self, encoders: dict[str, EncodeFunction]) -> None:
-        """Set the encoders use for encoding compressed pixel data.
-
-        Parameters
-        ----------
-        encoders : dict[str, EncodeFunction]
-            A dict of {name: encoder function}.
-        """
-        self._encoders = encoders
-
-    def set_source(self, src: "np.ndarray | Dataset | Buffer") -> None:
-        """Set the pixel data to be encoded.
-
-        Parameters
-        ----------
-        src : bytes | bytearray | memoryview | pydicom.dataset.Dataset | numpy.ndarray
-
-            * If a buffer-like then the encoded pixel data
-            * If a :class:`~pydicom.dataset.Dataset` then a dataset containing
-              the pixel data and associated group ``0x0028`` elements.
-            * If a :class:`numpy.ndarray` then an array containing the image data.
-        """
-        from pydicom.dataset import Dataset
-
-        if isinstance(src, Dataset):
-            self._set_options_ds(src)
-            self._src = src.PixelData
-            self._src_type = "Dataset"
-        elif isinstance(src, (bytes | bytearray | memoryview)):
-            self._src = src
-            self._src_type = "Buffer"
-        elif isinstance(src, np.ndarray):
-            # Ensure the array is in the required byte order (little-endian)
-            sys_endianness = "<" if sys.byteorder == "little" else ">"
-            # `byteorder` may be
-            #   '|': none available, such as for 8 bit -> ignore
-            #   '=': native system endianness -> change to '<' or '>'
-            #   '<' or '>': little or big
-            byteorder = src.dtype.byteorder
-            byteorder = sys_endianness if byteorder == "=" else byteorder
-            if byteorder == ">":
-                src = src.astype(src.dtype.newbyteorder("<"))
-
-            self._src = src
-            self._src_type = "Array"
-        else:
-            raise TypeError(
-                "'src' must be bytes, numpy.ndarray or pydicom.dataset.Dataset, "
-                f"not '{src.__class__.__name__}'"
-            )
-
     @property
     def src(self) -> "Buffer | np.ndarray":
         """Return the buffer-like or :class:`numpy.ndarray` containing the pixel data."""
         return self._src
 
-    def __str__(self) -> str:
-        """Return nice string output for the runner."""
-        s = [f"EncodeRunner for '{self.transfer_syntax.name}'"]
-        s.append("Options")
-        s.extend([f"  {name}: {value}" for name, value in self.options.items()])
-        if self._encoders:
-            s.append("Encoders")
-            s.extend([f"  {name}" for name in self._encoders])
+    def _validate_encoding_profile(self) -> None:
+        """Perform  UID specific validation of encoding parameters based on
+        Part 5, Section 8 of the DICOM Standard.
 
-        return "\n".join(s)
+        Encoding profiles should be:
 
-    def validate(self) -> None:
-        """Validate the encoding options and source pixel data."""
-        self._validate_options()
-        if self.is_dataset or self.is_buffer:
-            self._validate_buffer()
-        else:
-            self._validate_array()
+        Tuple[str, int, Iterable[int], Iterable[int], Iterable[int]] as
+        (
+            PhotometricInterpretation, SamplesPerPixel, PixelRepresentation,
+            BitsAllocated, BitsStored
+        )
+        """
+        if self.transfer_syntax not in ENCODING_PROFILES:
+            return
 
-        # UID specific validation based on Section 8 of Part 5
-        self._validate_encoding_profile()
+        # Test each profile and see if it matches source parameters
+        profile = ENCODING_PROFILES[self.transfer_syntax]
+        for pi, spp, px_repr, bits_a, bits_s in profile:
+            try:
+                assert self.photometric_interpretation == pi
+                assert self.samples_per_pixel == spp
+                assert self.pixel_representation in px_repr
+                assert self.bits_allocated in bits_a
+                assert self.bits_stored in bits_s
+            except AssertionError:
+                continue
+
+            return
+
+        raise ValueError(
+            "One or more of the following values is not valid for pixel data "
+            f"encoded with '{self.transfer_syntax.name}':\n"
+            f"  (0028,0002) Samples per Pixel: {self.samples_per_pixel}\n"
+            "  (0028,0006) Photometric Interpretation: "
+            f"{self.photometric_interpretation}\n"
+            f"  (0028,0100) Bits Allocated: {self.bits_allocated}\n"
+            f"  (0028,0101) Bits Stored: {self.bits_stored}\n"
+            f"  (0028,0103) Pixel Representation: {self.pixel_representation}\n"
+            "See Part 5, Section 8.2 of the DICOM Standard for more information"
+        )
+
+    def _validate_buffer(self) -> None:
+        """Validate the supplied pixel data buffer."""
+        # Check the length is at least as long as required
+        length_bytes = self.frame_length(unit="bytes")
+        expected = length_bytes * self.number_of_frames
+        if (actual := len(self.src)) < expected:
+            raise ValueError(
+                "The length of the uncompressed pixel data doesn't match the "
+                f"expected length - {actual} bytes actual vs. {expected} expected"
+            )
+
+    def encode(self, index: int | None) -> bytes:
+        """Return an encoded frame of pixel data as :class:`bytes`.
+
+        Parameters
+        ----------
+        index : int | None
+            If `index` is ``None`` then the pixel data only contains one frame,
+            otherwise `index` is the frame number to be encoded.
+
+        Returns
+        ------
+        bytes
+            The encoded pixel data frame.
+        """
+        failure_messages = []
+        for name, func in self._encoders.items():
+            try:
+                return func(self.get_frame(index), self)
+            except Exception as exc:
+                LOGGER.exception(exc)
+                failure_messages.append(f"{name}: {exc}")
+
+        messages = "\n  ".join(failure_messages)
+        raise RuntimeError(
+            "Unable to encode as exceptions were raised by all available "
+            f"plugins:\n  {messages}"
+        )
 
     def _validate_array(self) -> None:
         """Check that the ndarray matches the supplied options."""
@@ -408,57 +384,81 @@ class EncodeRunner(RunnerBase):
                     f"of '{error}' is ({minimum + error}, {maximum - error})"
                 )
 
-    def _validate_buffer(self) -> None:
-        """Validate the supplied pixel data buffer."""
-        # Check the length is at least as long as required
-        length_bytes = self.frame_length(unit="bytes")
-        expected = length_bytes * self.number_of_frames
-        if (actual := len(self.src)) < expected:
-            raise ValueError(
-                "The length of the uncompressed pixel data doesn't match the "
-                f"expected length - {actual} bytes actual vs. {expected} expected"
-            )
+    def _get_frame_array(self, index: int | None) -> bytes:
+        """Return a frame's worth of uncompressed pixel data from an ndarray."""
+        # Grab the frame so that subsequent array manipulations minimize
+        #   the memory usage
+        arr = cast(np.ndarray, self.src[index] if index is not None else self.src)
 
-    def _validate_encoding_profile(self) -> None:
-        """Perform  UID specific validation of encoding parameters based on
-        Part 5, Section 8 of the DICOM Standard.
+        # The ndarray containing the pixel data may use a larger container
+        #   than is strictly needed: e.g. 32 bits allocated with 7 bits stored.
+        #   However the encoders expect data to be sized appropriately
+        #   for the sample precision, so we may need to downscale
+        if self.bits_stored <= 8:
+            itemsize = 1
+        elif 8 < self.bits_stored <= 16:
+            itemsize = 2
+        elif 16 < self.bits_stored <= 32:
+            itemsize = 4
+        elif 32 < self.bits_stored <= 64:
+            itemsize = 8
 
-        Encoding profiles should be:
+        if arr.dtype.itemsize != itemsize:
+            arr = arr.astype(f"{arr.dtype.kind}{itemsize}")
 
-        Tuple[str, int, Iterable[int], Iterable[int], Iterable[int]] as
-        (
-            PhotometricInterpretation, SamplesPerPixel, PixelRepresentation,
-            BitsAllocated, BitsStored
-        )
+        # JPEG-LS allows different ordering of the input image data via the
+        #   interleave mode (ILV) parameter. ILV 0 matches a planar configuration
+        #   of 1 and requires shape (samples, rows, columns). ILV 1 and 2 match
+        #   planar configuration 0 so no further action is needed
+        if (
+            self.transfer_syntax in JPEGLSTransferSyntaxes
+            and self.samples_per_pixel == 3
+            and self.planar_configuration == 1
+        ):
+            arr = arr.transpose(2, 0, 1)
+
+        return cast(bytes, arr.tobytes())
+
+    def set_source(self, src: "np.ndarray | Dataset | Buffer") -> None:
+        """Set the pixel data to be encoded.
+
+        Parameters
+        ----------
+        src : bytes | bytearray | memoryview | pydicom.dataset.Dataset | numpy.ndarray
+
+            * If a buffer-like then the encoded pixel data
+            * If a :class:`~pydicom.dataset.Dataset` then a dataset containing
+              the pixel data and associated group ``0x0028`` elements.
+            * If a :class:`numpy.ndarray` then an array containing the image data.
         """
-        if self.transfer_syntax not in ENCODING_PROFILES:
-            return
+        from pydicom.dataset import Dataset
 
-        # Test each profile and see if it matches source parameters
-        profile = ENCODING_PROFILES[self.transfer_syntax]
-        for pi, spp, px_repr, bits_a, bits_s in profile:
-            try:
-                assert self.photometric_interpretation == pi
-                assert self.samples_per_pixel == spp
-                assert self.pixel_representation in px_repr
-                assert self.bits_allocated in bits_a
-                assert self.bits_stored in bits_s
-            except AssertionError:
-                continue
+        if isinstance(src, Dataset):
+            self._set_options_ds(src)
+            self._src = src.PixelData
+            self._src_type = "Dataset"
+        elif isinstance(src, (bytes | bytearray | memoryview)):
+            self._src = src
+            self._src_type = "Buffer"
+        elif isinstance(src, np.ndarray):
+            # Ensure the array is in the required byte order (little-endian)
+            sys_endianness = "<" if sys.byteorder == "little" else ">"
+            # `byteorder` may be
+            #   '|': none available, such as for 8 bit -> ignore
+            #   '=': native system endianness -> change to '<' or '>'
+            #   '<' or '>': little or big
+            byteorder = src.dtype.byteorder
+            byteorder = sys_endianness if byteorder == "=" else byteorder
+            if byteorder == ">":
+                src = src.astype(src.dtype.newbyteorder("<"))
 
-            return
-
-        raise ValueError(
-            "One or more of the following values is not valid for pixel data "
-            f"encoded with '{self.transfer_syntax.name}':\n"
-            f"  (0028,0002) Samples per Pixel: {self.samples_per_pixel}\n"
-            "  (0028,0006) Photometric Interpretation: "
-            f"{self.photometric_interpretation}\n"
-            f"  (0028,0100) Bits Allocated: {self.bits_allocated}\n"
-            f"  (0028,0101) Bits Stored: {self.bits_stored}\n"
-            f"  (0028,0103) Pixel Representation: {self.pixel_representation}\n"
-            "See Part 5, Section 8.2 of the DICOM Standard for more information"
-        )
+            self._src = src
+            self._src_type = "Array"
+        else:
+            raise TypeError(
+                "'src' must be bytes, numpy.ndarray or pydicom.dataset.Dataset, "
+                f"not '{src.__class__.__name__}'"
+            )
 
 
 class Encoder(CoderBase):
