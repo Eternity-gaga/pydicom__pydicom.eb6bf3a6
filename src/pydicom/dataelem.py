@@ -161,7 +161,7 @@ class DataElement:
 
     def __init__(
         self,
-        tag: int | str | tuple[int, int],
+        tag: int | tuple[int, int],
         VR: str,
         value: Any,
         file_value_tell: int | None = None,
