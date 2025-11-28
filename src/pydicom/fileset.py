@@ -1920,12 +1920,6 @@ class FileSet:
             instance._apply_stage("-")
             self._instances.remove(instance)
 
-        # Stage for removal if not already done
-        elif instance.SOPInstanceUID not in self._stage["-"]:
-            instance._apply_stage("-")
-            self._stage["-"][instance.SOPInstanceUID] = instance
-            self._instances.remove(instance)
-
     def __str__(self) -> str:
         """Return a string representation of the FileSet."""
         s = [
