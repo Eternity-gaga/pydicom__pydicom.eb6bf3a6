@@ -954,7 +954,7 @@ def iter_pixels(
     src: "str | PathLike[str] | BinaryIO | Dataset",
     *,
     ds_out: "Dataset | None" = None,
-    specific_tags: list[BaseTag | int] | None = None,
+    specific_tags: None | list[BaseTag | int] = None,
     indices: Iterable[int] | None = None,
     raw: bool = False,
     decoding_plugin: str = "",
@@ -1120,7 +1120,7 @@ def iter_pixels(
     tags = _DEFAULT_TAGS
     if ds_out is not None:
         tags = set(specific_tags) if specific_tags else set()
-        tags = tags | _GROUP_0028 | {0x7FE00001, 0x7FE00002}
+        tags = _GROUP_0028 | tags | {0x7FE00001, 0x7FE00002}
 
     try:
         ds, opts = _array_common(f, list(tags), **kwargs)
