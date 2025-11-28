@@ -70,46 +70,6 @@ def apply_color_lut(
     * :dcm:`Supplemental Palette Color LUTs
       <part03/sect_C.8.16.2.html#sect_C.8.16.2.1.1.1>`
     """
-    # Note: input value (IV) is the stored pixel value in `arr`
-    # LUTs[IV] -> [R, G, B] values at the IV pixel location in `arr`
-    if not ds and not palette:
-        raise ValueError("Either 'ds' or 'palette' is required")
-
-    if palette:
-        # Well-known palettes are all 8-bits per entry
-        datasets = {
-            "1.2.840.10008.1.5.1": "hotiron.dcm",
-            "1.2.840.10008.1.5.2": "pet.dcm",
-            "1.2.840.10008.1.5.3": "hotmetalblue.dcm",
-            "1.2.840.10008.1.5.4": "pet20step.dcm",
-            "1.2.840.10008.1.5.5": "spring.dcm",
-            "1.2.840.10008.1.5.6": "summer.dcm",
-            "1.2.840.10008.1.5.7": "fall.dcm",
-            "1.2.840.10008.1.5.8": "winter.dcm",
-        }
-        if not UID(palette).is_valid:
-            try:
-                uids = {
-                    "HOT_IRON": "1.2.840.10008.1.5.1",
-                    "PET": "1.2.840.10008.1.5.2",
-                    "HOT_METAL_BLUE": "1.2.840.10008.1.5.3",
-                    "PET_20_STEP": "1.2.840.10008.1.5.4",
-                    "SPRING": "1.2.840.10008.1.5.5",
-                    "SUMMER": "1.2.840.10008.1.5.6",
-                    "FALL": "1.2.840.10008.1.5.8",
-                    "WINTER": "1.2.840.10008.1.5.7",
-                }
-                palette = uids[palette]
-            except KeyError:
-                raise ValueError(f"Unknown palette '{palette}'")
-
-        try:
-            from pydicom import dcmread
-
-            fname = datasets[palette]
-            ds = dcmread(get_palette_files(fname)[0])
-        except KeyError:
-            raise ValueError(f"Unknown palette '{palette}'")
 
     ds = cast("Dataset", ds)
 
@@ -164,13 +124,6 @@ def apply_color_lut(
         else:
             is_little_endian = ds.original_encoding[1]
 
-        if is_little_endian is None:
-            raise AttributeError(
-                "Unable to determine the endianness of the dataset, please set "
-                "an appropriate Transfer Syntax UID in "
-                f"'{type(ds).__name__}.file_meta'"
-            )
-
         endianness = "><"[is_little_endian]
         byte_depth = nominal_depth // 8
         fmt = "B" if byte_depth == 1 else "H"
@@ -184,15 +137,7 @@ def apply_color_lut(
     else:
         raise ValueError("No suitable Palette Color Lookup Table Module found")
 
-    if actual_depth not in [8, 16]:
-        raise ValueError(
-            f"The bit depth of the LUT data '{actual_depth:.1f}' "
-            "is invalid (only 8 or 16 bits per entry allowed)"
-        )
-
     lut_lengths = [len(ii) for ii in luts]
-    if not all(ii == lut_lengths[0] for ii in lut_lengths[1:]):
-        raise ValueError("LUT data must be the same length")
 
     # IVs < `first_map` get set to first LUT entry (i.e. index 0)
     clipped_iv = np.zeros(arr.shape, dtype=dtype)
