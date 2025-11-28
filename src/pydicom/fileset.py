@@ -1001,7 +1001,7 @@ class FileSet:
             # New File-set
             self.UID = generate_uid()
 
-    def add(self, ds_or_path: DSPathType) -> FileInstance:
+    def add(self, ds_or_path: DSPathType) ->FileInstance:
         """Stage an instance for addition to the File-set.
 
         If the instance has been staged for removal then calling
@@ -1029,40 +1029,33 @@ class FileSet:
         else:
             ds = ds_or_path
 
+        # Check if instance already exists in File-set
         key = ds.SOPInstanceUID
         have_instance = [ii for ii in self if ii.SOPInstanceUID == key]
 
-        # If staged for removal, keep instead - check this now because
-        #   `have_instance` is False when instance staged for removal
+        # If staged for removal, keep instead
         if key in self._stage["-"]:
             instance = self._stage["-"][key]
             del self._stage["-"][key]
             self._instances.append(instance)
             instance._apply_stage("+")
-
             return cast(FileInstance, instance)
 
-        # The instance is already in the File-set (and not staged for removal)
-        #   May or may not be staged for addition/movement
         if have_instance:
             return have_instance[0]
 
-        # If not already in the File-set, stage for addition
-        # Create the directory records and tree nodes for the dataset
-        # For instances that won't contain PRIVATE records we shouldn't have
-        #   to worry about exceeding the maximum component depth of 8
-        record_gen = self._recordify(ds)
-        record = next(record_gen)
-        parent = RecordNode(record)
-        node = parent  # Maybe only be a single record
-        for record in record_gen:
-            node = RecordNode(record)
-            node.parent = parent
-            parent = node
+        # Create directory records for the instance
+        records = list(self._recordify(ds))
+        nodes = [RecordNode(record) for record in records]
+    
+        # Set parent-child relationships
+        for parent, child in zip(nodes, nodes[1:]):
+            child.parent = parent
 
-        instance = FileInstance(node)
-        node.instance = instance
-        self._tree.add(node)
+        # Add the instance to the File-set
+        instance = FileInstance(nodes[-1])
+        nodes[-1].instance = instance
+        self._tree.add(nodes[0])
 
         # Save the dataset to the stage
         self._stage["+"][instance.SOPInstanceUID] = instance
