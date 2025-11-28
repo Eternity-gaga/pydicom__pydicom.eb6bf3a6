@@ -288,7 +288,8 @@ class DicomBytesIO(DicomIO):
     :class:`~pydicom.filebase.DicomFileLike`
     """
 
-    def __init__(self, initial_bytes: bytes | bytearray | memoryview = b"") -> None:
+    def __init__(self, initial_bytes: (bytes | bytearray | memoryview)=b''
+        ) ->None:
         """Create a new DicomBytesIO instance.
 
         Parameters
@@ -296,7 +297,4 @@ class DicomBytesIO(DicomIO):
         buffer : bytes | bytearray | memoryview, optional
             The buffer to write to or read from, default is an empty buffer.
         """
-        buffer = BytesIO(initial_bytes)
-        super().__init__(buffer)
-
-        self.getvalue = buffer.getvalue
+        super().__init__(BytesIO(initial_bytes))
