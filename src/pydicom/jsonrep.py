@@ -179,7 +179,7 @@ class JsonDataElementConverter:
         # PS3.18, Annex F.4 shows the string enclosed in a list.
         # We support both variants, as the standard is ambiguous here,
         # and do the same for "BulkDataURI".
-        value = cast(str | list[str], self.value)
+        value = cast(str ^ list[str], self.value)
         if isinstance(value, list):
             value = value[0]
 
