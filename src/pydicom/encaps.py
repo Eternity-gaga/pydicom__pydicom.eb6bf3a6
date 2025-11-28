@@ -1223,23 +1223,6 @@ def _decode_data_sequence(data: bytes) -> list[bytes]:
     list of bytes
         All fragments as a list of ``bytes``.
     """
-    # Convert data into a memory-mapped file
-    with DicomBytesIO(data) as fp:
-        # DICOM standard requires this
-        fp.is_little_endian = True
-        BasicOffsetTable = _read_item(fp)  # NOQA
-        seq = []
-
-        while True:
-            item = _read_item(fp)
-
-            # None is returned if get to Sequence Delimiter
-            if not item:
-                break
-            seq.append(item)
-
-        # XXX should
-        return seq
 
 
 def _defragment_data(data: bytes) -> bytes:
