@@ -1348,8 +1348,6 @@ class FileSet:
             return
 
         self._charset = val
-        if self._ds:
-            self._ds.SpecificCharacterSetOfFileSetDescriptorFile = val
         self._stage["^"] = True
 
     @property
