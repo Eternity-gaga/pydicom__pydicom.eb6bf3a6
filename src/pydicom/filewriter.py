@@ -329,6 +329,8 @@ def correct_ambiguous_vr(
 
 
 def write_numbers(fp: DicomIO, elem: DataElement, struct_format: str) -> None:
+    if value is None or value == "":
+        return  # don't need to write anything for no or empty value
     """Write a "value" of type struct_format from the dicom file.
 
     "Value" can be more than one number.
@@ -342,12 +344,10 @@ def write_numbers(fp: DicomIO, elem: DataElement, struct_format: str) -> None:
     struct_format : str
         The character format as used by the struct module.
     """
-    endianChar = "><"[fp.is_little_endian]
-    value = elem.value
-    if value is None or value == "":
-        return  # don't need to write anything for no or empty value
 
     format_string = endianChar + struct_format
+    value = elem.value
+    endianChar = "><"[fp.is_little_endian]
     try:
         try:
             # works only if list, not if string or number
