@@ -1818,7 +1818,7 @@ class PersonName:
 
         disallowed_chars = ["\\", "=", "^"]
 
-        def standardize_encoding(val: str | bytes) -> bytes:
+        def standardize_encoding(val: bytes | str) -> bytes:
             # Return a byte encoded string regardless of the input type
             # This allows the user to supply a mixture of str and bytes
             # for different parts of the input
