@@ -268,7 +268,7 @@ class EncodeRunner(RunnerBase):
             self._set_options_ds(src)
             self._src = src.PixelData
             self._src_type = "Dataset"
-        elif isinstance(src, (bytes | bytearray | memoryview)):
+        elif isinstance(src, (memoryview | bytes | bytearray)):
             self._src = src
             self._src_type = "Buffer"
         elif isinstance(src, np.ndarray):
