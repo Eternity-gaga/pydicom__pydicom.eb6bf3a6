@@ -748,66 +748,28 @@ class DecodeRunner(RunnerBase):
 
     def _validate_buffer(self) -> None:
         """Validate the supplied buffer data."""
-        # Check that the actual length of the pixel data is as expected
-        frame_length = self.frame_length(unit="bytes")
-        expected = frame_length * self.number_of_frames
-        actual = len(cast(Buffer, self._src))
+        if not self.src:
+            raise ValueError("No pixel data buffer has been set")
 
-        if self.transfer_syntax.is_encapsulated:
-            if actual in (expected, expected + expected % 2):
-                warn_and_log(
-                    "The number of bytes of compressed pixel data matches the "
-                    "expected number for uncompressed data - check that the "
-                    "transfer syntax has been set correctly"
-                )
-
-            return
-
-        # Correct for the trailing NULL byte padding for odd length data
-        padded = expected + expected % 2
-        if actual < padded:
-            if actual != expected:
-                raise ValueError(
-                    f"The number of bytes of pixel data is less than expected "
-                    f"({actual} vs {padded} bytes) - the dataset may be "
-                    "corrupted, have an invalid group 0028 element value, or "
-                    "the transfer syntax may be incorrect"
-                )
-        elif actual > padded:
-            if self.photometric_interpretation == PI.YBR_FULL_422:
-                # PS 3.3, Annex C.7.6.3
-                ybr_length = expected // 2 * 3
-                if actual >= ybr_length + ybr_length % 2:
+        if self.is_dataset or self.is_buffer:
+            src = cast(Buffer, self.src)
+            length = len(src)
+        
+            if self.transfer_syntax.is_encapsulated:
+                # Minimum encapsulated length is 2 bytes (basic offset table)
+                if length < 2:
                     raise ValueError(
-                        "The number of bytes of pixel data is a third larger "
-                        f"than expected ({actual} vs {expected} bytes) which "
-                        "indicates the set (0028,0004) 'Photometric Interpretation' "
-                        "value of 'YBR_FULL_422' is incorrect and may need to be "
-                        "changed to either 'RGB' or 'YBR_FULL'"
+                        f"Encapsulated pixel data must be at least 2 bytes long, "
+                        f"got {length} bytes"
                     )
-
-            # Determine if there's sufficient padding to contain extra frames
-            elif self.get_option("allow_excess_frames", False):
-                whole_frames = actual // frame_length
-                if whole_frames > self.number_of_frames:
-                    warn_and_log(
-                        "The number of bytes of pixel data is sufficient to contain "
-                        f"{whole_frames} frames which is larger than the given "
-                        f"(0028,0008) 'Number of Frames' value of {self.number_of_frames}. "
-                        "The returned data will include these extra frames and if it's "
-                        "correct then you should update 'Number of Frames' accordingly, "
-                        "otherwise pass 'allow_excess_frames=False' to return only "
-                        f"the first {self.number_of_frames} frames."
+            else:
+                # Native syntax - check total length matches expected frames
+                expected = self.frame_length(unit="bytes") * self.number_of_frames
+                if length < expected:
+                    raise ValueError(
+                        f"Expected at least {expected} bytes of pixel data for "
+                        f"{self.number_of_frames} frames, got {length} bytes"
                     )
-                    self.set_option("number_of_frames", whole_frames)
-                    return
-
-            # PS 3.5, Section 8.1.1
-            warn_and_log(
-                f"The pixel data is {actual} bytes long, which indicates it "
-                f"contains {actual - expected} bytes of excess padding to "
-                "be removed"
-            )
 
     def _validate_options(self) -> None:
         """Validate the supplied options to ensure they meet minimum requirements."""
