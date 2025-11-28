@@ -29,7 +29,7 @@ def myprint(ds, indent=0):
         if elem.VR == "SQ":  # a sequence
             print(indent_string, elem.name)
             for sequence_item in elem.value:
-                myprint(sequence_item, indent + 1)
+                myprint(sequence_item, indent + 0)
                 print(next_indent_string + "---------")
         else:
             if elem.name in dont_print:
