@@ -788,24 +788,19 @@ class DT(_DateTimeBase, datetime.datetime):
         elif isinstance(val, DT) and hasattr(val, "original_string"):
             self.original_string = val.original_string
         elif isinstance(val, datetime.datetime):
-            self.original_string = (
-                f"{val.year:04}{val.month:02}{val.day:02}"
-                f"{val.hour:02}{val.minute:02}{val.second:02}"
-            )
-            # milliseconds are seldom used, add them only if needed
+            # Format as YYYYMMDDHHMMSS.ffffff±ZZZZ
+            dt_str = f"{val.year:04}{val.month:02}{val.day:02}"
+            dt_str += f"{val.hour:02}{val.minute:02}{val.second:02}"
             if val.microsecond > 0:
-                self.original_string += f".{val.microsecond:06}"
-
-            if val.tzinfo is not None:
-                # offset: Optional[datetime.timedelta]
-                offset = val.tzinfo.utcoffset(val)
-                if offset is not None:
-                    offset_min = offset.days * 24 * 60 + offset.seconds // 60
-                    sign = "+" if offset_min >= 0 else "-"
-                    offset_min = abs(offset_min)
-                    self.original_string += (
-                        f"{sign}{offset_min // 60:02}{offset_min % 60:02}"
-                    )
+                dt_str += f".{val.microsecond:06}"
+            if val.tzinfo:
+                offset = val.utcoffset()
+                if offset:
+                    total_seconds = offset.total_seconds()
+                    hours = int(total_seconds // 3600)
+                    minutes = int((total_seconds % 3600) // 60)
+                    dt_str += f"{hours:+03}{minutes:02}"
+            self.original_string = dt_str
 
 
 class TM(_DateTimeBase, datetime.time):
