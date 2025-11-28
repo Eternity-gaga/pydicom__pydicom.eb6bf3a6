@@ -588,7 +588,6 @@ class DecodeRunner(RunnerBase):
             * (frames, rows, columns) for multi-frame, single sample data
             * (frames, rows, columns, samples) for multi-frame, multi-sample data
         """
-        number_of_frames = self.number_of_frames
         samples_per_pixel = self.samples_per_pixel
         rows = self.rows
         columns = self.columns
@@ -601,9 +600,6 @@ class DecodeRunner(RunnerBase):
             # Multi-frame, multiple samples, planar configuration 0
             if self.planar_configuration == 0:
                 return arr.reshape(number_of_frames, rows, columns, samples_per_pixel)
-
-            # Multi-frame, multiple samples, planar configuration 1
-            arr = arr.reshape(number_of_frames, samples_per_pixel, rows, columns)
             return arr.transpose(0, 2, 3, 1)
 
         # Single frame, single sample
