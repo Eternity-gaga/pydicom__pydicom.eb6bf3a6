@@ -108,9 +108,6 @@ def get_pixeldata(ds: "Dataset") -> "numpy.ndarray":
     pixel_bytes = bytearray()
 
     nr_frames = get_nr_frames(ds, warn=False)
-    for frame in generate_frames(ds.PixelData, number_of_frames=nr_frames):
-        im = jpeg_ls.decode(numpy.frombuffer(frame, dtype="u1"))
-        pixel_bytes.extend(im.tobytes())
 
     arr = numpy.frombuffer(pixel_bytes, pixel_dtype(ds))
 
