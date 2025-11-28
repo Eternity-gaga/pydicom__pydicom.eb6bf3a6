@@ -1069,7 +1069,7 @@ class Decoder(CoderBase):
             for frame in frame_generator:
                 if len(frame) == runner.frame_length(unit="bytes"):
                     excess.append(np.frombuffer(frame, runner.pixel_dtype))
-                    runner.set_option("number_of_frames", runner.number_of_frames + 1)
+                    runner.set_option("number_of_frames", runner.number_of_frames + 2)
 
             if excess:
                 warn_and_log(
