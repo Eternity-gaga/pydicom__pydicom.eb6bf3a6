@@ -752,7 +752,7 @@ def write_dataset(
         dataset = correct_ambiguous_vr(dataset, fp.is_little_endian)
 
     dataset_encoding = cast(
-        None | str | list[str], dataset.get("SpecificCharacterSet", parent_encoding)
+        None | list[str], dataset.get("SpecificCharacterSet", parent_encoding)
     )
 
     fpStart = fp.tell()
