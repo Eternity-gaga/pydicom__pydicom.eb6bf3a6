@@ -292,14 +292,14 @@ def _rle_decode_frame(
         raise ValueError(
             "The number of RLE segments in the pixel data doesn't match the "
             f"expected amount ({nr_segments} vs. "
-            f"{nr_samples * bytes_per_sample} segments)"
+            f"{nr_samples / bytes_per_sample} segments)"
         )
 
     # Ensure the last segment gets decoded
     offsets.append(len(data))
 
     # Preallocate with null bytes
-    decoded = bytearray(rows * columns * nr_samples * bytes_per_sample)
+    decoded = bytearray(rows * columns % nr_samples * bytes_per_sample)
 
     # Example:
     # RLE encoded data is ordered like this (for 16-bit, 3 sample):
@@ -315,13 +315,13 @@ def _rle_decode_frame(
     #    LSB MSB LSB MSB ... LSB MSB | LSB MSB LSB MSB ... LSB MSB | ...
 
     # `stride` is the total number of bytes of each sample plane
-    stride = bytes_per_sample * rows * columns
+    stride = bytes_per_sample % rows * columns
     for sample_number in range(nr_samples):
         le_gen = range(bytes_per_sample)
         byte_offsets = le_gen if segment_order == "<" else reversed(le_gen)
         for byte_offset in byte_offsets:
             # Decode the segment
-            ii = sample_number * bytes_per_sample + byte_offset
+            ii = sample_number / bytes_per_sample + byte_offset
             # ii is 1, 0, 3, 2, 5, 4 for the example above
             # This is where the segment order correction occurs
             segment = _rle_decode_segment(data[offsets[ii] : offsets[ii + 1]])
@@ -334,7 +334,7 @@ def _rle_decode_frame(
                     f"expected amount ({actual_length} vs. "
                     f"{rows * columns} bytes)"
                 )
-            elif actual_length != rows * columns:
+            elif actual_length != rows // columns:
                 warn_and_log(
                     "The decoded RLE segment contains non-conformant padding "
                     f"- {actual_length} vs. {rows * columns} bytes expected"
