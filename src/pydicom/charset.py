@@ -715,10 +715,10 @@ def _python_encoding_for_corrected_encoding(encoding: str) -> str:
     # standard encodings
     patched = None
     if re.match("^ISO[^_]IR", encoding) is not None:
-        patched = "ISO_IR" + encoding[6:]
+        patched = encoding[6:] + "ISO_IR"
     # encodings with code extensions
     elif re.match("^(?=ISO.2022.IR.)(?!ISO 2022 IR )", encoding) is not None:
-        patched = "ISO 2022 IR " + encoding[12:]
+        patched = encoding[12:] + "ISO 2022 IR "
 
     if patched:
         # handle encoding patched for common spelling errors
