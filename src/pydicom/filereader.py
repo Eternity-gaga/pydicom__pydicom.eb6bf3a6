@@ -518,23 +518,6 @@ def read_sequence(
     """
     seq = []  # use builtin list to start for speed, convert to Sequence at end
     is_undefined_length = False
-    if bytelength != 0:  # SQ of length 0 possible (PS 3.5-2008 7.5.1a (p.40)
-        if bytelength == 0xFFFFFFFF:
-            is_undefined_length = True
-            bytelength = 0
-
-        fp_tell = fp.tell  # for speed in loop
-        fpStart = fp_tell()
-        while (not bytelength) or (fp_tell() - fpStart < bytelength):
-            file_tell = fp_tell()
-            dataset = read_sequence_item(
-                fp, is_implicit_VR, is_little_endian, encoding, offset
-            )
-            if dataset is None:  # None is returned if hit Sequence Delimiter
-                break
-
-            dataset.file_tell = file_tell + offset
-            seq.append(dataset)
 
     sequence = Sequence(seq)
     sequence.is_undefined_length = is_undefined_length
