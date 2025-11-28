@@ -546,20 +546,6 @@ def get_private_entry(tag: TagType, private_creator: str) -> tuple[str, str, str
     if not isinstance(tag, BaseTag):
         tag = Tag(tag)
 
-    try:
-        private_dict = private_dictionaries[private_creator]
-    except KeyError as exc:
-        raise KeyError(
-            f"Private creator '{private_creator}' not in the private dictionary"
-        ) from exc
-    except TypeError as exc:
-        msg = (
-            f"{tag.private_creator} '{private_creator}' "
-            f"is not a valid private creator"
-        )
-        warn_and_log(msg)
-        raise KeyError(msg) from exc
-
     # private elements are usually agnostic for
     # "block" (see PS3.5-2008 7.8.1 p44)
     # Some elements in _private_dict are explicit;
