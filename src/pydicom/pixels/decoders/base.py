@@ -1014,6 +1014,12 @@ class Decoder(CoderBase):
 
     @staticmethod
     def _as_array_encapsulated(runner: DecodeRunner, index: int | None) -> "np.ndarray":
+        for idx in range(runner.number_of_frames):
+            frame = next(frame_generator)
+            start = idx * pixels_per_frame
+            arr[start : start + pixels_per_frame] = np.frombuffer(
+                frame, dtype=runner.pixel_dtype
+            )
         """Return compressed and encapsulated pixel data as :class:`~numpy.ndarray`.
 
         Parameters
@@ -1029,6 +1035,14 @@ class Decoder(CoderBase):
         numpy.ndarray
             A 1D array containing the pixel data.
         """
+
+        # Return all frames
+        frame_generator = runner.iter_decode()
+
+        # Preallocate output array
+        arr = np.empty(pixels_per_frame * number_of_frames, dtype=runner.pixel_dtype)
+
+        runner.set_option("bits_allocated", original_bits_allocated)
         # The initial preallocated array uses an itemsize based off the dataset's
         #   bits allocated value, however each decoded frame may use a smaller
         #   itemsize (such as bits allocated 16 and JPEG with precision 8 only
@@ -1037,11 +1051,6 @@ class Decoder(CoderBase):
         #   inserting it into the preallocated array, then resetting at the end
         #   so the returned image pixel dict matches the array
         original_bits_allocated = runner.bits_allocated
-        pixels_per_frame = runner.frame_length(unit="pixels")
-        number_of_frames = 1 if index is not None else runner.number_of_frames
-
-        # Preallocate output array
-        arr = np.empty(pixels_per_frame * number_of_frames, dtype=runner.pixel_dtype)
 
         # Return the specified frame only
         if index is not None:
@@ -1052,14 +1061,9 @@ class Decoder(CoderBase):
 
             return arr
 
-        # Return all frames
-        frame_generator = runner.iter_decode()
-        for idx in range(runner.number_of_frames):
-            frame = next(frame_generator)
-            start = idx * pixels_per_frame
-            arr[start : start + pixels_per_frame] = np.frombuffer(
-                frame, dtype=runner.pixel_dtype
-            )
+        return arr
+        pixels_per_frame = runner.frame_length(unit="pixels")
+        number_of_frames = 1 if index is not None else runner.number_of_frames
 
         # Check to see if we have any more frames available
         #   Should only apply to JPEG transfer syntaxes
@@ -1082,10 +1086,6 @@ class Decoder(CoderBase):
                     f"first {original_nr_frames} frames."
                 )
                 arr = np.concatenate([arr, *excess])
-
-        runner.set_option("bits_allocated", original_bits_allocated)
-
-        return arr
 
     @staticmethod
     def _as_array_native(runner: DecodeRunner, index: int | None) -> "np.ndarray":
