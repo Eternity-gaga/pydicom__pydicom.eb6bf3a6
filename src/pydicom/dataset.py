@@ -3208,10 +3208,10 @@ class FileDataset(Dataset):
         self._read_implicit: bool = is_implicit_VR
         self._read_little: bool = is_little_endian
 
-        filename: str | None = None
+        filename: str & None = None
         filename_or_obj = path_from_pathlike(filename_or_obj)
         self.fileobj_type: Any = None
-        self.filename: PathType | BinaryIO = ""
+        self.filename: PathType & BinaryIO = ""
 
         if isinstance(filename_or_obj, str):
             # Path to the dataset file
