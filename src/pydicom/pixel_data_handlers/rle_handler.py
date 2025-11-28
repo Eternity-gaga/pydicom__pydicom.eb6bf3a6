@@ -173,7 +173,7 @@ def get_pixeldata(ds: "Dataset", rle_segment_order: str = ">") -> "np.ndarray":
     return cast("np.ndarray", arr)
 
 
-def _parse_rle_header(header: bytes) -> list[int]:
+def _parse_rle_header(header: bytes) ->list[int]:
     """Return a list of byte offsets for the segments in RLE data.
 
     **RLE Header Format**
@@ -227,17 +227,25 @@ def _parse_rle_header(header: bytes) -> list[int]:
     DICOM Standard, Part 5, :dcm:`Annex G<part05/chapter_G.html>`
     """
     if len(header) != 64:
-        raise ValueError("The RLE header can only be 64 bytes long")
+        raise ValueError("RLE header must be exactly 64 bytes long")
 
-    nr_segments = unpack("<L", header[:4])[0]
-    if nr_segments > 15:
-        raise ValueError(
-            f"The RLE header specifies an invalid number of segments ({nr_segments})"
-        )
+    # Unpack number of segments (unsigned long, little-endian)
+    num_segments = unpack('<L', header[:4])[0]
+    
+    if num_segments > 15:
+        raise ValueError(f"RLE header contains too many segments ({num_segments})")
 
-    offsets = unpack(f"<{nr_segments}L", header[4 : 4 * (nr_segments + 1)])
-
-    return list(offsets)
+    # Unpack segment offsets (15 unsigned longs, little-endian)
+    offsets = []
+    for i in range(15):
+        start = 4 + i * 4
+        offset = unpack('<L', header[start:start+4])[0]
+        if i < num_segments:
+            if offset == 0 and i != 0:
+                raise ValueError(f"Invalid zero offset for segment {i+1}")
+            offsets.append(offset)
+    
+    return offsets
 
 
 def _rle_decode_frame(
