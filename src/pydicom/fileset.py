@@ -1746,14 +1746,6 @@ class FileSet:
                     child = records[next_offset]
                     child.parent = node
                     next_offset = getattr(child._record, _NEXT_OFFSET, None)
-            elif "ReferencedFileID" not in node._record:
-                # No children = leaf node, leaf nodes must reference a File ID
-                del node.parent[node]
-
-            # The leaf node references the FileInstance
-            if "ReferencedFileID" in node._record:
-                node.instance = FileInstance(node)
-                self._instances.append(node.instance)
 
             for child in node.children:
                 recurse_node(child)
