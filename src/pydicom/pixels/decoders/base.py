@@ -485,15 +485,6 @@ class DecodeRunner(RunnerBase):
             elif self.bits_allocated > 0 and self.bits_allocated % 8 == 0:
                 dtype_str += f"{self.bits_allocated // 8}"
 
-            # Check to see if the dtype is valid for numpy
-            try:
-                dtype = np.dtype(dtype_str)
-            except TypeError:
-                raise NotImplementedError(
-                    f"The data type '{dtype_str}' needed to contain the pixel "
-                    "data is not supported by NumPy"
-                )
-
         # Correct for endianness of the system vs endianness of the dataset
         if self.transfer_syntax.is_little_endian != (sys.byteorder == "little"):
             # 'S' swap from current to opposite
