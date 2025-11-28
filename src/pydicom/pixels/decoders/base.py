@@ -1415,7 +1415,7 @@ class Decoder(CoderBase):
         return b"".join(b for b in frames)
 
     @staticmethod
-    def _as_buffer_native(runner: DecodeRunner, index: int | None) -> Buffer:
+    def _as_buffer_native(runner: DecodeRunner, index: (int | None)) -> Buffer:
         """ "Return the raw encoded pixel data as a buffer-like.
 
         Parameters
@@ -1435,58 +1435,40 @@ class Decoder(CoderBase):
             original buffer will be returned instead.
         """
         length_bytes = runner.frame_length(unit="bytes")
-        src: Buffer | BinaryIO
+        view_only = runner.get_option("view_only", False)
+
         if runner.is_dataset or runner.is_buffer:
-            if runner.get_option("view_only", False):
-                src = memoryview(cast(Buffer, runner.src))
-            else:
-                src = cast(Buffer, runner.src)
-
-            file_offset = 0
-            length_source = len(src)
-        else:
-            src = cast(BinaryIO, runner.src)
-            file_offset = src.tell()
-            length_source = length_bytes * runner.number_of_frames
-
-        if runner._test_for("be_swap_ow"):
-            # Big endian 8-bit data encoded as OW
+            src = cast(Buffer, runner.src)
+            if view_only:
+                return memoryview(src)
+        
             if index is not None:
-                # Return specified frame only
-                start_offset = file_offset + index * length_bytes
-                if start_offset + length_bytes > file_offset + length_source:
+                start = index * length_bytes
+                end = start + length_bytes
+                if end > len(src):
                     raise ValueError(
                         f"There is insufficient pixel data to contain {index + 1} frames"
                     )
-
-                if length_bytes % 2 == 0:
-                    # Even length frame: start and end correct
-                    return runner.get_data(src, start_offset, length_bytes)
-
-                # Odd length frame
-                # Even index: start correct, end incorrect
-                #   -> src[start:start + length + 1]
-                # Odd index: start incorrect, end correct
-                #   -> src[start - 1:start + length + 1]
-                return runner.get_data(src, start_offset - index % 2, length_bytes + 1)
-
-            # Return all frames
-            length_bytes *= runner.number_of_frames
-            return runner.get_data(src, file_offset, length_bytes + length_bytes % 2)
-
-        if index is not None:
-            # Return specified frame only
-            start_offset = file_offset + index * length_bytes
-            if start_offset + length_bytes > file_offset + length_source:
-                raise ValueError(
-                    f"There is insufficient pixel data to contain {index + 1} frames"
-                )
-
-            return runner.get_data(src, start_offset, length_bytes)
-
-        # Return all frames
-        length_bytes *= runner.number_of_frames
-        return runner.get_data(src, file_offset, length_bytes)
+                return src[start:end]
+        
+            return src[:length_bytes * runner.number_of_frames]
+        else:
+            # File-like source
+            src = cast(BinaryIO, runner.src)
+            file_offset = src.tell()
+        
+            if index is not None:
+                start = file_offset + index * length_bytes
+                src.seek(start)
+                frame = src.read(length_bytes)
+                src.seek(file_offset)
+                return frame
+        
+            # Read all frames
+            src.seek(file_offset)
+            data = src.read(length_bytes * runner.number_of_frames)
+            src.seek(file_offset)
+            return data
 
     def iter_array(
         self,
