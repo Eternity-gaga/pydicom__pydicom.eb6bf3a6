@@ -468,7 +468,7 @@ class DataElement:
         if self.value is None:
             return 0
 
-        if isinstance(self.value, str | bytes | PersonName):
+        if isinstance(self.value, PersonName | str | bytes):
             return 1 if self.value else 0
 
         try:
