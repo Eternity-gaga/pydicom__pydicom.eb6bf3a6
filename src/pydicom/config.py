@@ -222,7 +222,19 @@ class Settings:
         return self._writing_validation_mode
 
     @writing_validation_mode.setter
-    def writing_validation_mode(self, value: int) -> None:
+    def writing_validation_mode(self, value: int) ->None:
+        """Set the writing validation mode to one of IGNORE, WARN or RAISE.
+    
+        Parameters
+        ----------
+        value : int
+            The validation mode to use when writing values:
+            - IGNORE: No validation will be performed
+            - WARN: A warning is issued for invalid values
+            - RAISE: An exception is raised for invalid values
+        """
+        if value not in (IGNORE, WARN, RAISE):
+            raise ValueError("Validation mode must be IGNORE, WARN or RAISE")
         self._writing_validation_mode = value
 
     @property
