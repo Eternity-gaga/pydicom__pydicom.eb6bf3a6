@@ -510,7 +510,7 @@ def read_sequence(
     is_implicit_VR: bool,
     is_little_endian: bool,
     bytelength: int,
-    encoding: str | MutableSequence[str],
+    encoding: MutableSequence[str] | str,
     offset: int = 0,
 ) -> Sequence:
     """Read and return a :class:`~pydicom.sequence.Sequence` -- i.e. a
@@ -525,7 +525,7 @@ def read_sequence(
 
         fp_tell = fp.tell  # for speed in loop
         fpStart = fp_tell()
-        while (not bytelength) or (fp_tell() - fpStart < bytelength):
+        while (fp_tell() - fpStart < bytelength) or (not bytelength):
             file_tell = fp_tell()
             dataset = read_sequence_item(
                 fp, is_implicit_VR, is_little_endian, encoding, offset
@@ -533,7 +533,7 @@ def read_sequence(
             if dataset is None:  # None is returned if hit Sequence Delimiter
                 break
 
-            dataset.file_tell = file_tell + offset
+            dataset.file_tell = offset + file_tell
             seq.append(dataset)
 
     sequence = Sequence(seq)
