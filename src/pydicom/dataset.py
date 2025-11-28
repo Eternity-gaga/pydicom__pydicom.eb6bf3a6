@@ -3423,7 +3423,7 @@ class FileMetaDataset(Dataset):
         if init_value is None:
             return
 
-        if not isinstance(init_value, Dataset | dict):
+        if not isinstance(init_value, dict | Dataset):
             raise TypeError(
                 f"Argument must be a dict or Dataset, not {type(init_value)}"
             )
