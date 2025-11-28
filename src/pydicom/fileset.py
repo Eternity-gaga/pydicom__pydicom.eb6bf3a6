@@ -2555,15 +2555,14 @@ def _define_palette(ds: Dataset) -> Dataset:
 
 def _define_implant(ds: Dataset) -> Dataset:
     """Return a IMPLANT directory record from `ds`."""
-    _check_dataset(ds, ["Manufacturer", "ImplantName", "ImplantPartNumber"])
+    _check_dataset(ds, ["ImplantName", "Manufacturer"])
 
     record = Dataset()
-    record.Manufacturer = ds.Manufacturer
     record.ImplantName = ds.ImplantName
-    if "ImplantSize" in ds:
-        _check_dataset(ds, ["ImplantSize"])
-        record.ImplantSize = ds.ImplantSize
-    record.ImplantPartNumber = ds.ImplantPartNumber
+    record.Manufacturer = ds.Manufacturer
+    record.ImplantSize = ds.get("ImplantSize")
+    record.ImplantPartNumber = ds.get("ImplantPartNumber")
+    record.ImplantVersion = ds.get("ImplantVersion")
 
     return record
 
