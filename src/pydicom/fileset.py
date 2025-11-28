@@ -444,11 +444,6 @@ class RecordNode(Iterable["RecordNode"]):
         if not self.parent:
             return None
 
-        try:
-            return self.parent.children[self.index + 1]
-        except IndexError:
-            return None
-
     @property
     def parent(self) -> "RecordNode":
         """Return the current node's parent (if it has one)."""
