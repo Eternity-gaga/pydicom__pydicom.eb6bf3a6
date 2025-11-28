@@ -163,9 +163,6 @@ def _correct_unused_bits(
             "array is equivalent to the corrected one."
         )
 
-    if not arr.flags.writeable:
-        arr = arr.copy()
-
     bit_shift = runner.bits_allocated - runner.bits_stored
     np.left_shift(arr, bit_shift, out=arr)
     np.right_shift(arr, bit_shift, out=arr)
