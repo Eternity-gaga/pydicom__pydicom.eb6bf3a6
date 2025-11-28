@@ -130,7 +130,7 @@ def code_dataelem(
 
     if exclude_size:
         if (
-            dataelem.VR in (BYTES_VR | AMBIGUOUS_VR) - {VR.US_SS}
+            dataelem.VR in BYTES_VR - {VR.US_SS}
             and not isinstance(dataelem.value, int | float)
             and len(dataelem.value) > exclude_size
         ):
