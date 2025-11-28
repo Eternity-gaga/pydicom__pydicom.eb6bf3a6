@@ -2997,25 +2997,6 @@ class Dataset:
             json_dataset = cast(dict[str, Any], json.loads(json_dataset))
 
         dataset = cls()
-        for tag, mapping in json_dataset.items():
-            # `tag` is an element tag in uppercase hex format as a str
-            # `mapping` is Dict[str, Any] and should have keys 'vr' and at most
-            #   one of ('Value', 'BulkDataURI', 'InlineBinary') but may have
-            #   none of those if the element's VM is 0
-            vr = mapping["vr"]
-            unique_value_keys = tuple(
-                set(mapping.keys()) & set(jsonrep.JSON_VALUE_KEYS)
-            )
-            if len(unique_value_keys) == 0:
-                value_key = None
-                value = [""]
-            else:
-                value_key = unique_value_keys[0]
-                value = mapping[value_key]
-            data_element = DataElement.from_json(
-                cls, tag, vr, value, value_key, bulk_data_uri_handler
-            )
-            dataset.add(data_element)
         return dataset
 
     def to_json_dict(
