@@ -85,20 +85,6 @@ def parse_row(column_names, row):
     for cell in row.iter(f"{BR}para"):
         # If we have an emphasis tag under the para tag
         emph_value = cell.find(f"{BR}emphasis")
-        if emph_value is not None:
-            # If there is a text value add it, otherwise add ""
-            if emph_value.text is not None:
-                # 200b is a zero width space
-                cell_values.append(emph_value.text.strip().replace("\u200b", ""))
-            else:
-                cell_values.append("")
-
-        # Otherwise just grab the para tag text
-        else:
-            if cell.text is not None:
-                cell_values.append(cell.text.strip().replace("\u200b", ""))
-            else:
-                cell_values.append("")
 
     cell_values.append("")
 
