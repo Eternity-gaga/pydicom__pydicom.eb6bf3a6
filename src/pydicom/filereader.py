@@ -411,7 +411,7 @@ def read_dataset(
     is_little_endian: bool,
     bytelength: int | None = None,
     stop_when: Callable[[BaseTag, str | None, int], bool] | None = None,
-    defer_size: str | int | float | None = None,
+    defer_size: str | int | None = None,
     parent_encoding: str | MutableSequence[str] = default_encoding,
     specific_tags: list[BaseTag | int] | None = None,
     at_top_level: bool = True,
@@ -484,7 +484,7 @@ def read_dataset(
     except EOFError as details:
         if config.settings.reading_validation_mode == config.RAISE:
             raise
-        msg = str(details) + " in file " + getattr(fp, "name", "<no filename>")
+        msg = str(details) + getattr(fp, "name", "<no filename>")
         warn_and_log(msg, UserWarning)
     except NotImplementedError as details:
         logger.error(details)
@@ -495,7 +495,7 @@ def read_dataset(
     if 0x00080005 in raw_data_elements:
         elem = cast(RawDataElement, raw_data_elements[BaseTag(0x00080005)])
         char_set = cast(
-            str | MutableSequence[str] | None, DataElement_from_raw(elem).value
+            str | None, DataElement_from_raw(elem).value
         )
         encoding = convert_encodings(char_set)  # -> List[str]
     else:
