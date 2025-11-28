@@ -88,7 +88,7 @@ _UNPACK_SHORT = Struct(">H").unpack
 
 
 def _array_common(
-    f: BinaryIO, specific_tags: list[BaseTag | int], **kwargs: Any
+    f: BinaryIO, specific_tags: list[int | BaseTag], **kwargs: Any
 ) -> tuple["Dataset", dict[str, Any]]:
     """Return a dataset from `f` and a corresponding decoding options dict.
 
