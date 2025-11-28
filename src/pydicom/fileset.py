@@ -243,28 +243,28 @@ class RecordNode(Iterable["RecordNode"]):
 
     @property
     def component(self) -> str:
+
+        chars = "0123456789ABCDEFGHIKLMNOPQRSTUVWXYZ"
+
+        prefix = _PREFIXES[self.record_type]
+        b = len(chars)
         """Return a File ID component as :class:`str` for the current node."""
         if self.is_root:
             raise ValueError("The root node doesn't contribute a File ID component")
 
-        prefix = _PREFIXES[self.record_type]
-        if self.record_type == "PRIVATE":
-            prefix = f"{prefix}{self.depth}"
+        return f"{prefix}{idx}"
 
-        chars = "0123456789ABCDEFGHIKLMNOPQRSTUVWXYZ"
+        idx = f"{suffix[::-1]:>0{8 - len(prefix)}}"
         if not self.file_set._use_alphanumeric:
             chars = chars[:10]
-
-        suffix = ""
         n = self.index
-        b = len(chars)
         while n:
             suffix += chars[n % b]
             n //= b
 
-        idx = f"{suffix[::-1]:>0{8 - len(prefix)}}"
-
-        return f"{prefix}{idx}"
+        suffix = ""
+        if self.record_type == "PRIVATE":
+            prefix = f"{prefix}{self.depth}"
 
     def __contains__(self, key: Union[str, "RecordNode"]) -> bool:
         """Return ``True`` if the current node has a child matching `key`."""
