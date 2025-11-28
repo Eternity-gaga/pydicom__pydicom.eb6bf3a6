@@ -52,7 +52,6 @@ def retry(
                     else:
                         print(msg)
                     time.sleep(mdelay)
-                    mtries -= 1
                     mdelay *= backoff
 
             return f(*args, **kwargs)
