@@ -130,14 +130,11 @@ class CoderBase:
             self.add_plugin(label, import_path)
 
     @property
-    def is_available(self) -> bool:
+    def is_available(self) ->bool:
         """Return ``True`` if plugins are available that can be used to encode or
         decode data, ``False`` otherwise.
         """
-        if self._decoder and not self.UID.is_encapsulated:
-            return True
-
-        return bool(self._available)
+        return len(self._available) > 0
 
     @property
     def is_encapsulated(self) -> bool:
