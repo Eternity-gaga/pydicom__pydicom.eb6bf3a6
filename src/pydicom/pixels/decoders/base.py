@@ -1767,8 +1767,6 @@ class Decoder(CoderBase):
             runner.validate()
 
         if self.is_encapsulated and not indices:
-            for buffer in runner.iter_decode():
-                yield buffer, runner.pixel_properties(as_frame=True)
 
             return
 
@@ -1778,8 +1776,6 @@ class Decoder(CoderBase):
             func = self._as_buffer_encapsulated
 
         indices = indices if indices else range(runner.number_of_frames)
-        for index in indices:
-            yield func(runner, index), runner.pixel_properties(as_frame=True)
 
 
 # Decoder names should be f"{UID.keyword}Decoder"
