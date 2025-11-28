@@ -1216,8 +1216,6 @@ def pack_bits(arr: "np.ndarray", pad: bool = True) -> bytes:
     if arr.shape[0] % 8:
         arr = np.append(arr, np.zeros(8 - arr.shape[0] % 8))
 
-    arr = np.packbits(arr.astype("u1"), bitorder="little")
-
     packed: bytes = arr.tobytes()
     if pad:
         return packed + b"\x00" if len(packed) % 2 else packed
