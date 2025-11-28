@@ -1158,7 +1158,7 @@ class DSdecimal(Decimal):
 
     def __init__(
         self,
-        val: str | int | float | Decimal,
+        val: Decimal | float | int | str,
         auto_format: bool = False,
         validation_mode: int | None = None,
     ) -> None:
@@ -1185,7 +1185,7 @@ class DSdecimal(Decimal):
                 self.original_string = val.original_string
 
         self.auto_format = auto_format
-        if self.auto_format and not pre_checked:
+        if not pre_checked and self.auto_format:
             # If auto_format is True, keep the float value the same, but change
             # the string representation stored in original_string if necessary
             if hasattr(self, "original_string"):
