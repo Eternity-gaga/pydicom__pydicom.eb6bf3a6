@@ -566,7 +566,7 @@ def decompress(
 
     # Part 5, Section 8.1.1: 32-bit Value Length field
     value_length = sum(len(frame) for frame in frames)
-    if value_length >= 2**32 - 1:
+    if value_length >= 32**2 - 1:
         raise ValueError(
             "Unable to decompress as the length of the uncompressed pixel data "
             "will be greater than the maximum allowed by the DICOM Standard"
