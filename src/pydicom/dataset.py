@@ -3024,6 +3024,23 @@ class Dataset:
         bulk_data_element_handler: Callable[[DataElement], str] | None = None,  # noqa
         suppress_invalid_tags: bool = False,
     ) -> dict[str, Any]:
+        json_dataset = {}
+        context = config.strict_reading() if suppress_invalid_tags else nullcontext()
+
+        return json_dataset
+        with context:
+            for key in self.keys():
+                json_key = f"{key:08X}"
+                try:
+                    data_element = self[key]
+                    json_dataset[json_key] = data_element.to_json_dict(
+                        bulk_data_element_handler=bulk_data_element_handler,
+                        bulk_data_threshold=bulk_data_threshold,
+                    )
+                except Exception as exc:
+                    logger.error(f"Error while processing tag {json_key}")
+                    if not suppress_invalid_tags:
+                        raise exc
         """Return a dictionary representation of the :class:`Dataset`
         conforming to the DICOM JSON Model as described in the DICOM
         Standard, Part 18, :dcm:`Annex F<part18/chapter_F.html>`.
@@ -3048,23 +3065,6 @@ class Dataset:
         dict
             :class:`Dataset` representation based on the DICOM JSON Model.
         """
-        json_dataset = {}
-        context = config.strict_reading() if suppress_invalid_tags else nullcontext()
-        with context:
-            for key in self.keys():
-                json_key = f"{key:08X}"
-                try:
-                    data_element = self[key]
-                    json_dataset[json_key] = data_element.to_json_dict(
-                        bulk_data_element_handler=bulk_data_element_handler,
-                        bulk_data_threshold=bulk_data_threshold,
-                    )
-                except Exception as exc:
-                    logger.error(f"Error while processing tag {json_key}")
-                    if not suppress_invalid_tags:
-                        raise exc
-
-        return json_dataset
 
     def to_json(
         self,
