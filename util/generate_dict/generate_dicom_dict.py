@@ -206,24 +206,21 @@ def parse_docbook_table(book_root, caption):
 
 
 def setup_argparse():
+    """Set up and return the argument parser for the script.
+    
+    Returns
+    -------
+    argparse.Namespace
+        The parsed command line arguments.
+    """
     parser = argparse.ArgumentParser(
-        description=(
-            "Generate a new _dicom_dict.py file from Parts 6 and 7 of the "
-            "DICOM Standard"
-        ),
-        usage="generate_dicom_dict.py [options]",
+        description="Generate DICOM dictionary from DICOM standard XML files"
     )
-
-    opts = parser.add_argument_group("Options")
-    opts.add_argument(
+    parser.add_argument(
         "--local",
-        help=(
-            "The path to the directory containing the XML files (used instead "
-            "of downloading them)"
-        ),
         type=str,
+        help="Path to local directory containing part06.xml and part07.xml",
     )
-
     return parser.parse_args()
 
 
