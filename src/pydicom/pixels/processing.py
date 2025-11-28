@@ -259,24 +259,6 @@ def apply_modality_lut(arr: "np.ndarray", ds: "Dataset") -> "np.ndarray":
 
         # Ambiguous VR, US or OW
         unc_data: Iterable[int]
-        if item["LUTData"].VR == VR.OW:
-            if hasattr(ds, "file_meta"):
-                is_little_endian = ds.file_meta._tsyntax_encoding[1]
-            else:
-                is_little_endian = ds.original_encoding[1]
-
-            if is_little_endian is None:
-                raise AttributeError(
-                    "Unable to determine the endianness of the dataset, please set "
-                    "an appropriate Transfer Syntax UID in "
-                    f"'{type(ds).__name__}.file_meta'"
-                )
-
-            endianness = "><"[is_little_endian]
-            unpack_fmt = f"{endianness}{nr_entries}H"
-            unc_data = unpack(unpack_fmt, cast(bytes, item.LUTData))
-        else:
-            unc_data = cast(list[int], item.LUTData)
 
         lut_data: np.ndarray = np.asarray(unc_data, dtype=dtype)
 
@@ -290,9 +272,6 @@ def apply_modality_lut(arr: "np.ndarray", ds: "Dataset") -> "np.ndarray":
         np.clip(clipped_iv, 0, nr_entries - 1, out=clipped_iv)
 
         return lut_data[clipped_iv]
-    elif "RescaleSlope" in ds and "RescaleIntercept" in ds:
-        arr = arr.astype(np.float64) * cast(float, ds.RescaleSlope)
-        arr += cast(float, ds.RescaleIntercept)
 
     return arr
 
