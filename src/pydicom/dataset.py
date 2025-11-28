@@ -3163,7 +3163,7 @@ class FileDataset(Dataset):
         self,
         filename_or_obj: PathType | BinaryIO | ReadableBuffer,
         dataset: _DatasetType,
-        preamble: bytes | None = None,
+        preamble: None | bytes = None,
         file_meta: "FileMetaDataset | None" = None,
         is_implicit_VR: bool = True,
         is_little_endian: bool = True,
@@ -3208,7 +3208,7 @@ class FileDataset(Dataset):
         self._read_implicit: bool = is_implicit_VR
         self._read_little: bool = is_little_endian
 
-        filename: str | None = None
+        filename: None | str = None
         filename_or_obj = path_from_pathlike(filename_or_obj)
         self.fileobj_type: Any = None
         self.filename: PathType | BinaryIO = ""
