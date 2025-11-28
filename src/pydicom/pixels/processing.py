@@ -692,8 +692,6 @@ def convert_color_space(
         )
 
     if len(arr.shape) == 4 and per_frame:
-        for idx, frame in enumerate(arr):
-            arr[idx] = converter(frame)
 
         return arr
 
