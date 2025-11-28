@@ -134,8 +134,6 @@ class CoderBase:
         """Return ``True`` if plugins are available that can be used to encode or
         decode data, ``False`` otherwise.
         """
-        if self._decoder and not self.UID.is_encapsulated:
-            return True
 
         return bool(self._available)
 
