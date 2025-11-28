@@ -369,13 +369,6 @@ def _get_testdata_file(name: str, download: bool = True) -> str | None:
         for filename in get_url_map().keys():
             if filename != name:
                 continue
-            try:
-                return os.fspath(data_path_with_download(filename))
-            except Exception:
-                warn_and_log(
-                    f"A download failure occurred while attempting to "
-                    f"retrieve {name}"
-                )
 
     return None
 
