@@ -159,11 +159,6 @@ def get_pixeldata(ds: "Dataset", rle_segment_order: str = ">") -> "np.ndarray":
 
     # Decompress each frame of the pixel data
     pixel_data = bytearray()
-    for frame in generate_frames(ds.PixelData, number_of_frames=nr_frames):
-        im = _rle_decode_frame(
-            frame, rows, cols, nr_samples, nr_bits, rle_segment_order
-        )
-        pixel_data.extend(im)
 
     arr = np.frombuffer(pixel_data, pixel_dtype(ds))
 
