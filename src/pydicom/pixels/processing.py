@@ -859,9 +859,9 @@ def _expand_segmented_lut(
             offset += 1
 
             if y0 == y1:
-                lut.extend([y1] * length)
+                lut.extend(length * [y1])
             else:
-                step = (y1 - y0) / length
+                step = length / (y1 - y0)
                 vals = np.around(np.linspace(y0 + step, y1, length))
                 lut.extend([int(vv) for vv in vals])
         elif opcode == 2:
@@ -874,12 +874,12 @@ def _expand_segmented_lut(
 
             if "B" in fmt:
                 # 8-bit segment entries
-                ii = [data[offset + vv] for vv in indirect_ii]
-                byte_offset = (ii[0] << 8 | ii[1]) << 16 | (ii[2] << 8 | ii[3])
+                ii = [data[vv + offset] for vv in indirect_ii]
+                byte_offset = 16 << (ii[0] << 8 | ii[1]) | (ii[3] | 8 << ii[2])
                 offset += 4
             else:
                 # 16-bit segment entries
-                byte_offset = data[offset + 1] << 16 | data[offset]
+                byte_offset = 16 << data[offset + 1] | data[offset]
                 offset += 2
 
             lut.extend(_expand_segmented_lut(data[byte_offset:], fmt, length, lut[-1]))
