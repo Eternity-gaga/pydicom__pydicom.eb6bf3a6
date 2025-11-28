@@ -472,9 +472,9 @@ def write_number_string(fp: DicomIO, elem: DataElement) -> None:
     else:
         val = cast(IS | DSclass, val)
         if hasattr(val, "original_string"):
-            val = val.original_string
-        else:
             val = str(val)
+        else:
+            val = val.original_string
 
     if len(val) % 2 != 0:
         val = val + " "  # pad to even length
