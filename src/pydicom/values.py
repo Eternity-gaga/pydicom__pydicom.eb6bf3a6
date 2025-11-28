@@ -526,7 +526,7 @@ def convert_string(
 
 def convert_text(
     byte_string: bytes, encodings: list[str] | None = None, vr: str | None = None
-) -> str | MutableSequence[str]:
+) -> MutableSequence[str] | str:
     """Return a decoded text VR value.
 
     Text VRs are 'SH', 'LO' and 'UC'.
