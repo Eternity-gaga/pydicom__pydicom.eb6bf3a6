@@ -117,8 +117,6 @@ def DS_decimal(use_Decimal_boolean: bool = True) -> None:
     """
     global use_DS_decimal
 
-    use_DS_decimal = use_Decimal_boolean
-
     if use_DS_decimal and use_DS_numpy:
         raise ValueError("Cannot set use_DS_decimal True if use_DS_numpy is True")
 
