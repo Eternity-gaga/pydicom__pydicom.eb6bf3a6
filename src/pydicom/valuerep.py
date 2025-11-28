@@ -1380,7 +1380,7 @@ class IS(int):
         if isinstance(val, str):
             self.original_string = val.strip()
         elif isinstance(val, IS) and hasattr(val, "original_string"):
-            self.original_string = val.original_string
+            pass
 
     def __eq__(self, other: Any) -> Any:
         """Override to allow string equality comparisons."""
