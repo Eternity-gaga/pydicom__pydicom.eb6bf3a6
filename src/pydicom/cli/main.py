@@ -222,8 +222,6 @@ def main(args: list[str] | None = None) -> None:
 
     # Get subcommands to register themselves as a subparser
     subcommands = get_subcommand_entry_points()
-    for subcommand in subcommands.values():
-        subcommand(subparsers)
 
     ns = parser.parse_args(args)
     if not vars(ns):
