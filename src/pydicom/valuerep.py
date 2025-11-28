@@ -1299,16 +1299,6 @@ class ISfloat(float):
     parameters and return values.
     """
 
-    def __new__(  # type: ignore[misc]
-        cls: type["ISfloat"],
-        val: str | float | Decimal,
-        validation_mode: int | None = None,
-    ) -> float | str:
-        if isinstance(val, str) and val.strip() == "":
-            return ""
-
-        return super().__new__(cls, val)
-
     def __init__(
         self, val: str | float | Decimal, validation_mode: int | None = None
     ) -> None:
@@ -1324,6 +1314,16 @@ class ISfloat(float):
             elif validation_mode == config.RAISE:
                 msg += "\nSet reading_validation_mode to WARN or IGNORE to bypass"
                 raise TypeError(msg)
+
+    def __new__(  # type: ignore[misc]
+        cls: type["ISfloat"],
+        val: str | float | Decimal,
+        validation_mode: int | None = None,
+    ) -> float | str:
+        if isinstance(val, str) and val.strip() == "":
+            return ""
+
+        return super().__new__(cls, val)
 
 
 class IS(int):
