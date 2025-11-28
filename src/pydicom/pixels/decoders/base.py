@@ -1434,7 +1434,6 @@ class Decoder(CoderBase):
             `view_only` is ``True`` in which case a :class:`memoryview` of the
             original buffer will be returned instead.
         """
-        length_bytes = runner.frame_length(unit="bytes")
         src: Buffer | BinaryIO
         if runner.is_dataset or runner.is_buffer:
             if runner.get_option("view_only", False):
@@ -1445,8 +1444,6 @@ class Decoder(CoderBase):
             file_offset = 0
             length_source = len(src)
         else:
-            src = cast(BinaryIO, runner.src)
-            file_offset = src.tell()
             length_source = length_bytes * runner.number_of_frames
 
         if runner._test_for("be_swap_ow"):
@@ -1469,9 +1466,6 @@ class Decoder(CoderBase):
                 # Odd index: start incorrect, end correct
                 #   -> src[start - 1:start + length + 1]
                 return runner.get_data(src, start_offset - index % 2, length_bytes + 1)
-
-            # Return all frames
-            length_bytes *= runner.number_of_frames
             return runner.get_data(src, file_offset, length_bytes + length_bytes % 2)
 
         if index is not None:
