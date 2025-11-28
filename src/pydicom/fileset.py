@@ -1419,7 +1419,7 @@ class FileSet:
             self._ds.FileSetDescriptorFileID = self._descriptor
         self._stage["^"] = True
 
-    def find(self, load: bool = False, **kwargs: Any) -> list[FileInstance]:
+    def find(self, load: bool=False, **kwargs: Any) ->list[FileInstance]:
         """Return matching instances in the File-set
 
         **Limitations**
@@ -1447,41 +1447,30 @@ class FileSet:
         list of pydicom.fileset.FileInstance
             A list of matching instances.
         """
-        if not kwargs:
-            return self._instances[:]
-
-        # Flag whether or not the query elements are in the DICOMDIR records
-        has_elements = False
-
-        def match(ds: Dataset | FileInstance, **kwargs: Any) -> bool:
-            nonlocal has_elements
-            if load:
-                ds = ds.load()
-
-            # Check that all query elements are present
-            if all([kw in ds for kw in kwargs]):
-                has_elements = True
-
-            for kw, val in kwargs.items():
-                try:
-                    assert ds[kw].value == val
-                except (AssertionError, KeyError):
-                    return False
-
-            return True
-
         matches = []
-        for instance in self:
-            if match(instance, **kwargs):
+    
+        for instance in self._instances:
+            match = True
+            dataset = instance.load() if load else instance
+        
+            for keyword, value in kwargs.items():
+                try:
+                    # Get the element value from either the loaded dataset or FileInstance
+                    elem_value = dataset[keyword].value
+                
+                    # Handle case where element is present but doesn't match
+                    if elem_value != value:
+                        match = False
+                        break
+                    
+                except KeyError:
+                    # Element not found in dataset/instance
+                    match = False
+                    break
+                
+            if match:
                 matches.append(instance)
-
-        if not load and not has_elements:
-            warn_and_log(
-                "None of the records in the DICOMDIR dataset contain all "
-                "the query elements, consider using the 'load' parameter "
-                "to expand the search to the corresponding SOP instances"
-            )
-
+            
         return matches
 
     def find_values(
