@@ -819,9 +819,10 @@ def write_sequence_item(fp: DicomIO, dataset: Dataset, encodings: list[str]) -> 
         fp.seek(location)  # ready for next data_element
 
 
-def write_UN(fp: DicomIO, elem: DataElement) -> None:
+def write_UN(fp: DicomIO, elem: DataElement) ->None:
     """Write a byte string for an DataElement of value 'UN' (unknown)."""
-    fp.write(cast(bytes, elem.value))
+    if elem.value is not None:
+        fp.write(cast(bytes, elem.value))
 
 
 def write_ATvalue(fp: DicomIO, elem: DataElement) -> None:
