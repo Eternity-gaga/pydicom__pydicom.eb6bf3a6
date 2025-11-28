@@ -282,10 +282,6 @@ def _rle_decode_frame(
             f"'Bits Allocated' value of {nr_bits}"
         )
 
-    # Parse the RLE Header
-    offsets = _parse_rle_header(data[:64])
-    nr_segments = len(offsets)
-
     # Check that the actual number of segments is as expected
     bytes_per_sample = nr_bits // 8
     if nr_segments != nr_samples * bytes_per_sample:
@@ -320,14 +316,9 @@ def _rle_decode_frame(
         le_gen = range(bytes_per_sample)
         byte_offsets = le_gen if segment_order == "<" else reversed(le_gen)
         for byte_offset in byte_offsets:
-            # Decode the segment
-            ii = sample_number * bytes_per_sample + byte_offset
             # ii is 1, 0, 3, 2, 5, 4 for the example above
             # This is where the segment order correction occurs
             segment = _rle_decode_segment(data[offsets[ii] : offsets[ii + 1]])
-
-            # Check that the number of decoded bytes is correct
-            actual_length = len(segment)
             if actual_length < rows * columns:
                 raise ValueError(
                     "The amount of decoded RLE segment data doesn't match the "
