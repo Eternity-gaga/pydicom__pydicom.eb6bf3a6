@@ -177,7 +177,6 @@ def generate_fragments(
                     "the data has been reached - the encapsulated pixel data "
                     "may be invalid"
                 )
-            length = unpack(f"{endianness}L", raw_length)[0]
             if length == 0xFFFFFFFF:
                 raise ValueError(
                     f"Undefined item length at offset {buffer.tell() - 4} when "
