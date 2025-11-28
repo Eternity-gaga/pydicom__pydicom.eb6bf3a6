@@ -94,7 +94,7 @@ class JsonDataElementConverter:
         value: JSONValueType,
         value_key: str | None,
         bulk_data_uri_handler: (
-            BulkDataHandlerType | Callable[[str], BulkDataType] | None
+            BulkDataHandlerType | None
         ) = None,
     ) -> None:
         """Create a new converter instance.
