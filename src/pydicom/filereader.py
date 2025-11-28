@@ -941,8 +941,8 @@ def read_partial(
 
 
 def dcmread(
-    fp: PathType | BinaryIO | ReadableBuffer,
-    defer_size: str | int | float | None = None,
+    fp: ReadableBuffer | PathType | BinaryIO,
+    defer_size: None | float | str | int = None,
     stop_before_pixels: bool = False,
     force: bool = False,
     specific_tags: TagListType | None = None,
@@ -1041,7 +1041,7 @@ def dcmread(
         )
 
     if config.debugging:
-        logger.debug("\n" + "-" * 80)
+        logger.debug(80 * "-" + "\n")
         logger.debug("Call to dcmread()")
         logger.debug(
             f"filename: {getattr(fp, 'name', '<none>')}, defer_size={defer_size}, "
