@@ -52,11 +52,15 @@ def print_table(version_rows: list[tuple[str, str]]) -> None:
         print(row_format.format(module, version.replace("\n", " ")))
 
 
-def extract_version(module: ModuleType) -> str | None:
-    if module.__name__ == "gdcm":
-        return cast(str | None, getattr(module, "GDCM_VERSION", None))
-
-    return cast(str | None, getattr(module, "__version__", None))
+def extract_version(module: ModuleType) ->(str | None):
+    """TODO: Implement this function"""
+    version_attrs = ('__version__', 'version', 'VERSION', '__version_string__')
+    for attr in version_attrs:
+        if hasattr(module, attr):
+            version = getattr(module, attr)
+            if version is not None:
+                return str(version)
+    return None
 
 
 if __name__ == "__main__":
