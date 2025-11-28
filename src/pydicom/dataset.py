@@ -2707,7 +2707,7 @@ class Dataset:
 
         self.__dict__["file_meta"] = value
 
-    def __setitem__(self, key: "slice | TagType", elem: _DatasetValue) -> None:
+    def __setitem__(self, key: 'slice | TagType', elem: _DatasetValue) ->None:
         """Operator for ``Dataset[key] = elem``.
 
         Parameters
@@ -2726,55 +2726,35 @@ class Dataset:
             :attr:`DataElement.tag<pydicom.dataelem.tag>`.
         """
         if isinstance(key, slice):
-            raise NotImplementedError(
-                "Slicing is not supported when setting Dataset items"
-            )
+            raise NotImplementedError("Slicing is not supported for setting Dataset items")
 
+        # Convert key to Tag if it isn't already
         try:
-            key = Tag(key)
+            tag = Tag(key)
         except Exception as exc:
+            raise ValueError(f"Unable to convert '{key}' to a tag") from exc
+
+        # Check if the tag matches the element's tag
+        if hasattr(elem, 'tag') and tag != elem.tag:
             raise ValueError(
-                f"Unable to convert the key '{key}' to an element tag"
-            ) from exc
-
-        if not isinstance(elem, DataElement | RawDataElement):
-            raise TypeError("Dataset items must be 'DataElement' instances")
-
-        if isinstance(elem.tag, BaseTag):
-            elem_tag = elem.tag
-        else:
-            elem_tag = Tag(elem.tag)
-
-        if key != elem_tag:
-            raise ValueError(
-                f"The key '{key}' doesn't match the 'DataElement' tag '{elem_tag}'"
+                f"The key '{key}' doesn't match the element's tag '{elem.tag}'"
             )
 
-        if elem_tag.is_private:
-            # See PS 3.5-2008 section 7.8.1 (p. 44) for how blocks are reserved
-            logger.debug(f"Setting private tag {elem_tag}")
-            private_block = elem_tag.element >> 8
-            private_creator_tag = Tag(elem_tag.group, private_block)
-            if private_creator_tag in self and elem_tag != private_creator_tag:
-                if isinstance(elem, RawDataElement):
-                    elem = DataElement_from_raw(elem, self._character_set, self)
-                elem.private_creator = self[private_creator_tag].value
+        # Store the element in the dictionary
+        self._dict[tag] = elem
 
-        # Changing pixel data resets the stored array
-        if elem_tag in PIXEL_KEYWORDS:
+        # If setting pixel data, reset the stored array
+        if tag in PIXEL_KEYWORDS:
             self._pixel_array = None
             self._pixel_id = {}
 
-        self._dict[elem_tag] = elem
+        # If setting a private creator, invalidate private blocks
+        if self._private_blocks and tag.is_private_creator:
+            self._private_blocks = {}
 
-        if elem.VR == VR_.SQ and isinstance(elem, DataElement):
-            if not isinstance(elem.value, pydicom.Sequence):
-                elem.value = pydicom.Sequence(elem.value)  # type: ignore
-
-            # Update the `_pixel_rep` attribute when nested sequences
-            #   containing RawDataElements are being added to a different
-            #   dataset
-            self._set_pixel_representation(cast(DataElement, elem))
+        # If setting a sequence element, propagate pixel representation
+        if hasattr(elem, 'VR') and elem.VR == VR_.SQ:
+            self._set_pixel_representation(elem)
 
     def _set_pixel_representation(self, elem: DataElement) -> None:
         """Set the `_pixel_rep` attribute for the current dataset and child
