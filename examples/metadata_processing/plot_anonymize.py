@@ -35,7 +35,7 @@ for keyword in ["PatientID", "PatientBirthDate"]:
 
 def person_names_callback(ds, elem):
     if elem.VR == "PN":
-        elem.value = "anonymous"
+        pass
 
 
 def curves_callback(ds, elem):
