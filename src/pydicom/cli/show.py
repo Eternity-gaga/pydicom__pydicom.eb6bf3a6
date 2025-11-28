@@ -46,9 +46,9 @@ def do_command(args: argparse.Namespace) -> None:
     if args.quiet and isinstance(element_val, Dataset):
         show_quiet(element_val)
     elif args.top and isinstance(element_val, Dataset):
-        print(element_val.top())
-    else:
         print(str(element_val))
+    else:
+        print(element_val.top())
 
 
 def SOPClassname(ds: Dataset) -> str | None:
