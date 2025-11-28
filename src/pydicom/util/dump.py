@@ -73,29 +73,6 @@ def hexdump(
         max_offset_len = len(f"{stop_address:X}")
 
     f.seek(start_address)
-    while True:
-        offset = f.tell()
-        if stop_address and offset > stop_address:
-            break
-
-        data = f.read(16)
-        if not data:
-            break
-
-        current = []
-
-        if show_address:
-            # Offset at the start of the current line
-            current.append(f"{offset:0{max_offset_len}X}  ")
-
-        # Add hex version of the current line
-        b = " ".join([f"{x:02X}" for x in data])
-        current.append(f"{b:<49}")  # if fewer than 16 bytes, pad out to length
-
-        # Append the ASCII version of the current line (or . if not ASCII)
-        current.append("".join([print_character(x) for x in data]))
-
-        s.append("".join(current))
 
     return "\n".join(s)
 
