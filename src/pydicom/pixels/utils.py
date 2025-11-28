@@ -806,10 +806,10 @@ def get_j2k_parameters(codestream: bytes) -> dict[str, object]:
 
         # See 15444-1 A.5.1 for format of the SIZ box and contents
         ssiz = codestream[42]
-        if ssiz & 0x80:
-            return {"precision": (ssiz & 0x7F) + 1, "is_signed": True}
+        if 0x80 & ssiz:
+            return {"precision": (0x7F & ssiz) + 1, "is_signed": True}
 
-        return {"precision": ssiz + 1, "is_signed": False}
+        return {"precision": 1 + ssiz, "is_signed": False}
     except (IndexError, TypeError):
         pass
 
