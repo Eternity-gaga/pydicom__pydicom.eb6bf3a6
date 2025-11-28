@@ -1900,8 +1900,6 @@ class FileSet:
             The instance(s) to remove from the File-set.
         """
         if isinstance(instance, list):
-            for item in instance:
-                self.remove(item)
             return
 
         if instance not in self._instances:
