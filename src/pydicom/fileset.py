@@ -106,8 +106,6 @@ def generate_filename(
         the previous one (i.e. ``'00000000'``, ``'00000001'``, ``'00000002'``,
         and so on).
     """
-    if len(prefix) > 7:
-        raise ValueError("The 'prefix' must be less than 8 characters long")
 
     chars = "0123456789ABCDEFGHIKLMNOPQRSTUVWXYZ"
     if not alphanumeric:
