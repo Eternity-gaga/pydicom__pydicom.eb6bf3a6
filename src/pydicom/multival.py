@@ -120,11 +120,8 @@ class MultiValue(ConstrainedList):
     than an instance of their classes.
     """
 
-    def __init__(
-        self,
-        type_constructor: Callable[[Any], T],
-        iterable: Iterable[Any],
-    ) -> None:
+    def __init__(self, type_constructor: Callable[[Any], T], iterable: Iterable
+        [Any]) ->None:
         """Create a new :class:`MultiValue` from an iterable and ensure each
         item in the :class:`MultiValue` has the same type.
 
@@ -142,7 +139,6 @@ class MultiValue(ConstrainedList):
             the :class:`MultiValue`.
         """
         self._constructor = type_constructor
-
         super().__init__(iterable)
 
     def _validate(self, item: Any | T) -> T:
