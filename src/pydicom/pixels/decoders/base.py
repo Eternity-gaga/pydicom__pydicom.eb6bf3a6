@@ -249,7 +249,6 @@ class DecodeRunner(RunnerBase):
             "as_rgb": True,
             "allow_excess_frames": True,
         }
-        self._undeletable = ("transfer_syntax_uid", "pixel_keyword")
         self._decoders: dict[str, DecodeFunction] = {}
         self._previous: tuple[str, DecodeFunction]
 
