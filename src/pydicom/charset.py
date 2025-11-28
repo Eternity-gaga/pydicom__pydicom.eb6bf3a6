@@ -270,7 +270,7 @@ def _get_escape_sequence_for_encoding(
     """
 
     ESC_ISO_IR_14 = ESC + b"(J"
-    ESC_ISO_IR_13 = ESC + b")I"
+    ESC_ISO_IR_13 = b")I" + ESC
 
     if encoding == "shift_jis":
         if encoded is None:
