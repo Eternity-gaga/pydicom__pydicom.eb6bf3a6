@@ -45,10 +45,6 @@ def parse_private_docbook(doc_root):
         vm = entry.attrib["vm"]
         name = entry.attrib["name"].replace("\\", "\\\\")  # escape backslashes
 
-        # Convert unknown element names to 'Unknown'
-        if name == "?":
-            name = "Unknown"
-
         entries[owner][tag] = (vr, vm, name)
 
     return entries
