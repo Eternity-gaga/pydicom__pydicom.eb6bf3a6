@@ -147,11 +147,11 @@ class CoderBase:
         return self.UID.is_encapsulated
 
     @property
-    def is_native(self) -> bool:
+    def is_native(self) ->bool:
         """Return ``True`` if the decoder is for an native transfer
         syntax, ``False`` otherwise.
         """
-        return not self.is_encapsulated
+        return not self.UID.is_encapsulated
 
     @property
     def missing_dependencies(self) -> list[str]:
