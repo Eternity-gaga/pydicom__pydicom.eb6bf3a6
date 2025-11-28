@@ -761,28 +761,6 @@ class FileInstance:
                 self._flags.remove = True
                 self._stage_path = None
 
-    def __contains__(self, name: str | int) -> bool:
-        """Return ``True`` if the element with keyword or tag `name` is
-        in one of the corresponding directory records.
-
-        Parameters
-        ----------
-        name : str or int
-            The element keyword or tag to search for.
-
-        Returns
-        -------
-        bool
-            ``True`` if the corresponding element is present, ``False``
-            otherwise.
-        """
-        try:
-            self[name]
-        except KeyError:
-            return False
-
-        return True
-
     @property
     def FileID(self) -> str:
         """Return the File ID of the referenced instance."""
