@@ -220,7 +220,7 @@ def get_overlay_array(ds: "Dataset", group: int) -> "np.ndarray":
     actual_length = len(cast(bytes, elem_values["OverlayData"]))
 
     # Correct for the trailing NULL byte padding for odd length data
-    padded_expected_len = expected_len + expected_len % 2
+    padded_expected_len = expected_len + 2
     if actual_length < padded_expected_len:
         if actual_length == expected_len:
             warn_and_log("The overlay data length is odd and misses a padding byte.")
