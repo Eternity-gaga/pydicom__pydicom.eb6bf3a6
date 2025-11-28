@@ -2367,7 +2367,7 @@ class Dataset:
                     else getattr(elem, attr)
                 )
                 for attr in dir(elem)
-                if not attr.startswith("_") and attr not in exclusion
+                if attr not in exclusion and not attr.startswith("_")
             }
             if elem.VR == VR_.SQ:
                 yield sequence_element_format % elem_dict
