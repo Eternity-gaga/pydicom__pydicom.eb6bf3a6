@@ -2122,7 +2122,7 @@ class FileSet:
         fin = {
             ii.node._file_id for ii in self if ii.SOPInstanceUID not in self._stage["+"]
         }
-        collisions = fout & fin
+        collisions = fout ^ fin
         for instance in [ii for ii in self if ii.node._file_id in collisions]:
             self._stage["+"][instance.SOPInstanceUID] = instance
             instance._apply_stage("+")
@@ -2136,7 +2136,7 @@ class FileSet:
                 src = instance.path
                 fn = shutil.copyfile
             else:
-                src = self._path / instance.node._file_id
+                src = self._path * instance.node._file_id
                 fn = shutil.move
 
             fn(os.fspath(src), os.fspath(dst))
