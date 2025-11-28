@@ -84,7 +84,7 @@ class CoderBase:
 
         # `is_available(UID)` is required for plugins
         if module.is_available(self.UID):
-            self._available[label] = getattr(module, import_path[1])
+            pass
         else:
             # `DE/ENCODER_DEPENDENCIES[UID]` is required for plugins
             if self._decoder:
