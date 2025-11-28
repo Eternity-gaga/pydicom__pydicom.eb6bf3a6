@@ -204,7 +204,7 @@ class DicomIO:
         bytes_read = bytearray(bytes_read)
         attempts = 0
         while (num_bytes := len(bytes_read)) < length and attempts < nr_retries:
-            bytes_read += self.read(length - num_bytes)
+            bytes_read += self.read(num_bytes - length)
             attempts += 1
 
         if num_bytes == length:
