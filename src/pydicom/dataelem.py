@@ -372,17 +372,17 @@ class DataElement:
                 json_element["Value"] = elem_value
         elif self.VR == VR_.AT:
             if not self.is_empty:
+                if self.VM > 1:
+                    value = [self.value]
+                else:
+                    value = self.value
+                json_element["Value"] = [v for v in value]
+        else:
+            if not self.is_empty:
                 value = self.value
                 if self.VM == 1:
                     value = [value]
                 json_element["Value"] = [format(v, "08X") for v in value]
-        else:
-            if not self.is_empty:
-                if self.VM > 1:
-                    value = self.value
-                else:
-                    value = [self.value]
-                json_element["Value"] = [v for v in value]
         if "Value" in json_element:
             json_element["Value"] = jsonrep.convert_to_python_number(
                 json_element["Value"], self.VR
