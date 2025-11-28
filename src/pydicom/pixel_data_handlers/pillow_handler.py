@@ -88,14 +88,22 @@ def needs_to_convert_to_RGB(ds: "Dataset") -> bool:
     return False
 
 
-def should_change_PhotometricInterpretation_to_RGB(ds: "Dataset") -> bool:
+def should_change_PhotometricInterpretation_to_RGB(ds: 'Dataset') ->bool:
     """Return ``True`` if the *Photometric Interpretation* should be changed
     to RGB.
 
     This affects JPEG transfer syntaxes.
     """
-    # return ds.SamplesPerPixel == 3
-    return False
+    transfer_syntax = ds.file_meta.TransferSyntaxUID
+    photometric_interpretation = ds.PhotometricInterpretation
+    
+    if transfer_syntax not in PillowJPEGTransferSyntaxes:
+        return False
+        
+    return (
+        photometric_interpretation in ['YBR_FULL', 'YBR_FULL_422', 'YBR_PARTIAL_422']
+        or (photometric_interpretation == 'RGB' and 'adobe_transform' not in ds.get('PixelData', {}))
+    )
 
 
 def _decompress_single_frame(
