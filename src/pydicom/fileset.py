@@ -273,78 +273,10 @@ class RecordNode(Iterable["RecordNode"]):
 
         return key in [child.key for child in self.children]
 
-    def __delitem__(self, key: Union[str, "RecordNode"]) -> None:
-        """Remove one of the current node's children and if the current node
-        becomes childless recurse upwards and delete it from its parent.
-        """
-        if isinstance(key, RecordNode):
-            key = key.key
-
-        if key not in self:
-            raise KeyError(key)
-
-        self.children = [ii for ii in self.children if ii.key != key]
-
-        # Recurse upwards to the root, removing any empty nodes
-        if not self.children and not self.is_root:
-            del self.parent[self]
-
     @property
     def depth(self) -> int:
         "Return the number of nodes to the level below the tree root"
         return len(list(self.reverse())) - 1
-
-    def _encode_record(self, force_implicit: bool = False) -> int:
-        """Encode the node's directory record.
-
-        * Encodes the record as explicit VR little endian
-        * Sets the ``RecordNode._offset_next`` and ``RecordNode._offset_lower``
-          attributes to the position of the start of the values of the *Offset
-          of the Next Directory Record* and *Offset of Referenced Lower Level
-          Directory Entity* elements. Note that the offsets are relative to
-          the start of the current directory record.
-
-        The values for the *Offset Of The Next Directory Record* and *Offset
-        of Referenced Lower Level Directory Entity* elements are not guaranteed
-        to be correct.
-
-        Parameters
-        ----------
-        force_implicit : bool, optional
-            ``True`` to force using implicit VR encoding, which is
-            non-conformant. Default ``False``.
-
-        Returns
-        -------
-        int
-            The length of the encoded directory record.
-
-        See Also
-        --------
-        :meth:`~pydicom.fileset.RecordNode._update_record_offsets`
-        """
-        fp = DicomBytesIO()
-        fp.is_little_endian = True
-        fp.is_implicit_VR = force_implicit
-
-        encoding = self._record.get("SpecificCharacterSet", default_encoding)
-
-        for tag in sorted(self._record.keys()):
-            if tag.element == 0 and tag.group > 6:
-                continue
-
-            # (0004,1400) Offset Of The Next Directory Record
-            # (0004,1420) Offset Of Referenced Lower Level Directory Entity
-            # Offset from start of tag to start of value for VR UL is always 8
-            #   however the absolute position may change with transfer syntax
-            if tag == 0x00041400:
-                self._offset_next = fp.tell() + 8
-            elif tag == 0x00041420:
-                self._offset_lower = fp.tell() + 8
-
-            write_data_element(fp, self._record[tag], encoding)
-
-        return len(fp.getvalue())
 
     @property
     def _file_id(self) -> Path | None:
@@ -542,17 +474,6 @@ class RecordNode(Iterable["RecordNode"]):
                 s.append(line)
 
         return s
-
-    @property
-    def previous(self) -> Optional["RecordNode"]:
-        """Return the node before the current one (if any), or ``None``."""
-        if not self.parent:
-            return None
-
-        if self.index == 0:
-            return None
-
-        return self.parent.children[self.index - 1]
 
     def _set_record(self, ds: Dataset) -> None:
         """Set the node's initial directory record dataset.
