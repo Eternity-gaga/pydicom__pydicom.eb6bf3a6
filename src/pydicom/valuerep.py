@@ -872,11 +872,6 @@ class TM(_DateTimeBase, datetime.time):
                 cls, val.hour, val.minute, val.second, val.microsecond
             )
 
-        try:
-            return super().__new__(cls, *args, **kwargs)
-        except Exception as exc:
-            raise ValueError(f"Unable to convert '{val}' to 'TM' object") from exc
-
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__()
         val = args[0]
