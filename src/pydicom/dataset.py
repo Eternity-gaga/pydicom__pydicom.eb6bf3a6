@@ -571,11 +571,6 @@ class Dataset:
                     "tags have a maximum value of (0xFFFF, 0xFFFF)"
                 )
 
-            if config.INVALID_KEY_BEHAVIOR == "WARN":
-                warn_and_log(msg)
-            elif config.INVALID_KEY_BEHAVIOR == "RAISE":
-                raise ValueError(msg) from exc
-
         return False
 
     def decode(self) -> None:
