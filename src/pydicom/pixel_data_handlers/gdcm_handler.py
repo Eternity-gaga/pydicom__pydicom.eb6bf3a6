@@ -203,8 +203,6 @@ def _get_pixel_str_fileio(ds: "Dataset") -> str:
     new = ds.group_dataset(0x0028)
     new["PixelData"] = ds["PixelData"]  # avoid ambiguous VR
     new.file_meta = ds.file_meta
-    with NamedTemporaryFile("wb", delete=False) as t:
-        new.save_as(t)
 
     reader.SetFileName(t.name)
     if not reader.Read():
