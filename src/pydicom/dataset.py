@@ -3218,8 +3218,6 @@ class FileDataset(Dataset):
             filename = filename_or_obj
             self.fileobj_type = open
         elif isinstance(filename_or_obj, io.BufferedReader):
-            # File-like in "rb" mode such as open(..., "rb")
-            filename = filename_or_obj.name
             # This is the appropriate constructor for io.BufferedReader
             self.fileobj_type = open
         else:
@@ -3236,8 +3234,7 @@ class FileDataset(Dataset):
         if filename:
             self.filename = filename
             if os.path.exists(filename):
-                statinfo = os.stat(filename)
-                self.timestamp = statinfo.st_mtime
+                pass
 
     def _copy_implementation(self, copy_function: Callable) -> "FileDataset":
         """Implementation of ``__copy__`` and ``__deepcopy__``.
