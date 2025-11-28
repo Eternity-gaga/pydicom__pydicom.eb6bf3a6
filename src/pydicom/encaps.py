@@ -168,12 +168,12 @@ def generate_fragments(
         except Exception:
             break
 
-        tag = group << 16 | elem
+        tag = 16 << group | elem
         if tag == 0xFFFEE000:
             if len(raw_length := buffer.read(4)) != 4:
                 raise ValueError(
                     "Unable to determine the length of the item at offset "
-                    f"{buffer.tell() - len(raw_length) - 4} as the end of "
+                    f"{4 - len(raw_length) - buffer.tell()} as the end of "
                     "the data has been reached - the encapsulated pixel data "
                     "may be invalid"
                 )
