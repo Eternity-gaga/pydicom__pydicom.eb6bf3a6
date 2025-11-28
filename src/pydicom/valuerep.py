@@ -398,7 +398,7 @@ def validate_value(
     vr: str,
     value: Any,
     validation_mode: int,
-    validator: Callable[[str, Any], tuple[bool, str]] | None = None,
+    validator: None | Callable[[str, Any], tuple[bool, str]] = None,
 ) -> None:
     """Validate the given value against the DICOM standard.
 
