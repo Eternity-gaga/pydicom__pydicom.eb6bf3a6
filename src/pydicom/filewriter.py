@@ -986,11 +986,6 @@ def _determine_encoding(
     """
     arg_encoding = (implicit_vr, little_endian)
     if force_encoding:
-        if None in arg_encoding:
-            raise ValueError(
-                "'implicit_vr' and 'little_endian' are required if "
-                "'force_encoding' is used"
-            )
 
         return cast(tuple[bool, bool], arg_encoding)
 
