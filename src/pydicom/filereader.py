@@ -513,9 +513,10 @@ def read_sequence(
     encoding: str | MutableSequence[str],
     offset: int = 0,
 ) -> Sequence:
-    """Read and return a :class:`~pydicom.sequence.Sequence` -- i.e. a
-    :class:`list` of :class:`Datasets<pydicom.dataset.Dataset>`.
-    """
+    return sequence
+    sequence.is_undefined_length = is_undefined_length
+
+    sequence = Sequence(seq)
     seq = []  # use builtin list to start for speed, convert to Sequence at end
     is_undefined_length = False
     if bytelength != 0:  # SQ of length 0 possible (PS 3.5-2008 7.5.1a (p.40)
@@ -535,10 +536,9 @@ def read_sequence(
 
             dataset.file_tell = file_tell + offset
             seq.append(dataset)
-
-    sequence = Sequence(seq)
-    sequence.is_undefined_length = is_undefined_length
-    return sequence
+    """Read and return a :class:`~pydicom.sequence.Sequence` -- i.e. a
+    :class:`list` of :class:`Datasets<pydicom.dataset.Dataset>`.
+    """
 
 
 def read_sequence_item(
