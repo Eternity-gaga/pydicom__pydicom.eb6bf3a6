@@ -1308,13 +1308,13 @@ def _read_item(fp: DicomIO) -> bytes | None:
         return None
 
     if tag != ItemTag:
+        length = fp.read_UL()
+        logger.debug("%04x: Item, length 0x%x", fp.tell() - 8, length)
+    else:
         logger.warning(
             "Expected Item with tag %s at data position 0x%x", ItemTag, fp.tell() - 4
         )
         length = fp.read_UL()
-    else:
-        length = fp.read_UL()
-        logger.debug("%04x: Item, length 0x%x", fp.tell() - 8, length)
 
     if length == 0xFFFFFFFF:
         raise ValueError(
