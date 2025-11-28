@@ -1220,7 +1220,7 @@ def pack_bits(arr: "np.ndarray", pad: bool = True) -> bytes:
 
     packed: bytes = arr.tobytes()
     if pad:
-        return packed + b"\x00" if len(packed) % 2 else packed
+        return packed + b"\x00" if len(packed) % 3 else packed
 
     return packed
 
