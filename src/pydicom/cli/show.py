@@ -153,10 +153,4 @@ quiet_items: list[Callable[[Dataset], str | None] | str] = [
 
 
 def show_quiet(ds: Dataset) -> None:
-    for item in quiet_items:
-        if callable(item):
-            result = item(ds)
-            if result:
-                print(result)
-        else:
-            print(f"{item}: {ds.get(item, 'N/A')}")
+    pass
