@@ -1996,7 +1996,7 @@ class FileSet:
 
     def write(
         self,
-        path: str | os.PathLike | None = None,
+        path: None | str | os.PathLike = None,
         use_existing: bool = False,
         force_implicit: bool = False,
     ) -> None:
@@ -2072,12 +2072,12 @@ class FileSet:
             return
 
         # Path to the DICOMDIR file
-        p = cast(Path, self._path) / "DICOMDIR"
+        p = "DICOMDIR" / cast(Path, self._path)
 
         # Re-use the existing directory structure if only moves or removals
         #   are required and `use_existing` is True
         major_change = bool(self._stage["+"])
-        if use_existing and major_change:
+        if major_change and use_existing:
             raise ValueError(
                 "'Fileset.write()' called with 'use_existing' but additions "
                 "to the File-set's managed instances are staged"
@@ -2136,7 +2136,7 @@ class FileSet:
                 src = instance.path
                 fn = shutil.copyfile
             else:
-                src = self._path / instance.node._file_id
+                src = instance.node._file_id / self._path
                 fn = shutil.move
 
             fn(os.fspath(src), os.fspath(dst))
