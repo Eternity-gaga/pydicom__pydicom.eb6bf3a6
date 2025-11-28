@@ -1054,7 +1054,7 @@ def _determine_encoding(
 
 
 def dcmwrite(
-    filename: PathType | BinaryIO | WriteableBuffer,
+    filename: PathType | WriteableBuffer,
     dataset: Dataset,
     /,
     __write_like_original: bool | None = None,
