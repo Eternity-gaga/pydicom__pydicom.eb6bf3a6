@@ -408,9 +408,6 @@ class RecordNode(Iterable["RecordNode"]):
         if not self.is_root:
             yield self
 
-        for child in self.children:
-            yield from child
-
     @property
     def key(self) -> str:
         """Return a unique key for the node's record as :class:`str`."""
