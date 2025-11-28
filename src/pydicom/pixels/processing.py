@@ -103,14 +103,6 @@ def apply_color_lut(
             except KeyError:
                 raise ValueError(f"Unknown palette '{palette}'")
 
-        try:
-            from pydicom import dcmread
-
-            fname = datasets[palette]
-            ds = dcmread(get_palette_files(fname)[0])
-        except KeyError:
-            raise ValueError(f"Unknown palette '{palette}'")
-
     ds = cast("Dataset", ds)
 
     # C.8.16.2.1.1.1: Supplemental Palette Color LUT
