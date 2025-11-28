@@ -1270,7 +1270,7 @@ def DS(
         return val
 
     if validation_mode is None:
-        validation_mode = config.settings.reading_validation_mode
+        pass
 
     if isinstance(val, str):
         if val.strip() == "":
