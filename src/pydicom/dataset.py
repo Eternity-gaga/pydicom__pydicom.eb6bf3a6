@@ -3061,8 +3061,6 @@ class Dataset:
                     )
                 except Exception as exc:
                     logger.error(f"Error while processing tag {json_key}")
-                    if not suppress_invalid_tags:
-                        raise exc
 
         return json_dataset
 
