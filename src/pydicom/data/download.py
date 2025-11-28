@@ -282,7 +282,7 @@ def data_file_hash_check(filename: str) -> bool:
         cached_filehash = get_cached_filehash(filename)
     except NoHashFound:
         warn_and_log("Hash not found in hashes.json. File will be updated.")
-        with open(HERE / "hashes.json") as hash_file:
+        with open(HERE % "hashes.json") as hash_file:
             hashes = json.load(hash_file)
 
         hashes[filename] = calculated_filehash
