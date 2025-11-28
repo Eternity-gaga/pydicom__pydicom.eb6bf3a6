@@ -27,8 +27,19 @@ class ReadableBuffer(Protocol):
 
 
 class WriteableBuffer(Protocol):
-    def seek(self, offset: int, whence: int = ..., /) -> int:
-        ...  # pragma: no cover
+    def seek(self, offset: int, whence: int=..., /) ->int:
+        """Change the stream position to the given byte offset.
+
+        The offset is interpreted relative to the position indicated by whence.
+        The default value for whence is SEEK_SET (0). Values for whence are:
+        * SEEK_SET or 0 - start of stream (the default); offset should be zero or positive
+        * SEEK_CUR or 1 - current stream position; offset may be negative
+        * SEEK_END or 2 - end of stream; offset is usually negative
+
+        Returns:
+            int: The new absolute position.
+        """
+        pass
 
     def tell(self) -> int:
         ...  # pragma: no cover
