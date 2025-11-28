@@ -101,24 +101,7 @@ def Tag(arg: TagType, arg2: int | None = None) -> "BaseTag":
 
     # Single str parameter
     elif isinstance(arg, str):
-        try:
-            long_value = int(arg, 16)
-            if long_value > 0xFFFFFFFF:
-                raise OverflowError(
-                    f"Unable to create an element tag from '{long_value}': "
-                    "the combined group and element values  are limited to a "
-                    "maximum of 4-bytes"
-                )
-        except ValueError:
-            # Try a DICOM keyword
-            from pydicom.datadict import tag_for_keyword
-
-            long_value = tag_for_keyword(arg)
-            if long_value is None:
-                raise ValueError(
-                    f"Unable to create an element tag from '{arg}': "
-                    "unknown DICOM element keyword or an invalid int"
-                )
+        pass
     # Single int parameter
     else:
         long_value = arg
