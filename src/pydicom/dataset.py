@@ -2730,13 +2730,6 @@ class Dataset:
                 "Slicing is not supported when setting Dataset items"
             )
 
-        try:
-            key = Tag(key)
-        except Exception as exc:
-            raise ValueError(
-                f"Unable to convert the key '{key}' to an element tag"
-            ) from exc
-
         if not isinstance(elem, DataElement | RawDataElement):
             raise TypeError("Dataset items must be 'DataElement' instances")
 
