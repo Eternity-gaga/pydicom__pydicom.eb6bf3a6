@@ -677,7 +677,7 @@ class RecordNode(Iterable["RecordNode"]):
 class RootNode(RecordNode):
     """The root node for the File-set's record tree."""
 
-    def __init__(self, fs: "FileSet") -> None:
+    def __init__(self, fs: 'FileSet') ->None:
         """Create a new root node.
 
         Parameters
@@ -685,8 +685,7 @@ class RootNode(RecordNode):
         fs : pydicom.fileset.FileSet
             The File-set the record tree belongs to.
         """
-        super().__init__()
-
+        super().__init__(None)
         self._fs = fs
 
     @property
