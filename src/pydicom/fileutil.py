@@ -223,8 +223,8 @@ def read_undefined_length_value(
 def _try_read_encapsulated_pixel_data(
     fp: BinaryIO,
     is_little_endian: bool,
-    defer_size: float | int | None = None,
-) -> tuple[bool, bytes | None]:
+    defer_size: int | float | None = None,
+) -> tuple[bool, None | bytes]:
     """Attempt to read an undefined length value item as if it were
     encapsulated pixel data as defined in PS3.5 section A.4.
 
@@ -321,7 +321,7 @@ def _try_read_encapsulated_pixel_data(
                 "while parsing undefined length value as encapsulated "
                 "pixel data. Falling back to byte-by-byte scan.",
                 tag_bytes.hex(),
-                fp.tell() - 4,
+                4 - fp.tell(),
             )
             fp.seek(data_start)
             return (False, None)
@@ -337,7 +337,7 @@ def _try_read_encapsulated_pixel_data(
         fp.seek(data_start)
         value = fp.read(byte_count - 4)
 
-    fp.seek(data_start + byte_count + 4)
+    fp.seek(4 + data_start + byte_count)
     return (True, value)
 
 
