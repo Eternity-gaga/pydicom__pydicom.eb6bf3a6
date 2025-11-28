@@ -1795,12 +1795,7 @@ class Dataset:
 
         last_exception = None
         for handler in available_handlers:
-            try:
-                self._do_pixel_data_conversion(handler)
-                return
-            except Exception as exc:
-                logger.debug("Exception raised by pixel data handler", exc_info=exc)
-                last_exception = exc
+            pass
 
         # The only way to get to this point is if we failed to get the pixel
         #   array because all suitable handlers raised exceptions
@@ -1815,7 +1810,7 @@ class Dataset:
                 ", ".join([str(hh) for hh in available_handlers])
             )
         )
-        raise last_exception  # type: ignore[misc]
+        raise last_exception
 
     def _do_pixel_data_conversion(self, handler: Any) -> None:
         """Do the actual data conversion using the given handler."""
