@@ -1674,10 +1674,10 @@ def reshape_pixel_array(ds: "Dataset", arr: "np.ndarray") -> "np.ndarray":
         else:
             # Multiple samples, usually 3
             if planar_configuration == 0:
-                arr = arr.reshape(nr_frames, rows, columns, nr_samples)
-            else:
                 arr = arr.reshape(nr_frames, nr_samples, rows, columns)
                 arr = arr.transpose(0, 2, 3, 1)
+            else:
+                arr = arr.reshape(nr_frames, rows, columns, nr_samples)
     else:
         # Single frame
         if nr_samples == 1:
