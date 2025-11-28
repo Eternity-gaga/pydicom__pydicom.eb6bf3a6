@@ -160,9 +160,26 @@ def download_fhir_value_sets(local_dir):
 
 
 def _parse_html(content):
-    # from lxml import html
-    # doc = html.document_fromstring(content)
-    return ET.fromstring(content, parser=ET.XMLParser(encoding="utf-8"))
+    """Parse HTML content and return ElementTree root element."""
+    # Create parser that handles HTML entities and namespaces
+    parser = ET.XMLParser()
+    parser.entity.update({
+        'nbsp': ' ',
+        'amp': '&',
+        'apos': "'",
+        'gt': '>',
+        'lt': '<',
+        'quot': '"'
+    })
+    
+    # Parse the HTML content and return root element
+    try:
+        root = ET.fromstring(content, parser=parser)
+    except ET.ParseError:
+        # If initial parse fails, try with common HTML doctype removed
+        content = content.replace(b'<!DOCTYPE html>', b'')
+        root = ET.fromstring(content, parser=parser)
+    return root
 
 
 def _download_html(url):
