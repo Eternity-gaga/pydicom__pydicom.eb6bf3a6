@@ -635,7 +635,7 @@ def _TM_from_str(value: str) -> TM:
 
 def convert_TM_string(
     byte_string: bytes, is_little_endian: bool, struct_format: str | None = None
-) -> str | TM | MutableSequence[str] | MutableSequence[TM]:
+) -> MutableSequence[str] | str | TM | MutableSequence[TM]:
     """Return a decoded 'TM' value.
 
     Parameters
