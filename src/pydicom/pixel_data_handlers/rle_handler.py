@@ -226,14 +226,8 @@ def _parse_rle_header(header: bytes) -> list[int]:
     ----------
     DICOM Standard, Part 5, :dcm:`Annex G<part05/chapter_G.html>`
     """
-    if len(header) != 64:
-        raise ValueError("The RLE header can only be 64 bytes long")
 
     nr_segments = unpack("<L", header[:4])[0]
-    if nr_segments > 15:
-        raise ValueError(
-            f"The RLE header specifies an invalid number of segments ({nr_segments})"
-        )
 
     offsets = unpack(f"<{nr_segments}L", header[4 : 4 * (nr_segments + 1)])
 

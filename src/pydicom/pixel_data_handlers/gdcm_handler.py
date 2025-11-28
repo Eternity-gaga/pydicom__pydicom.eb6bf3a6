@@ -67,13 +67,13 @@ def is_available() -> bool:
     return HAVE_NP and HAVE_GDCM
 
 
-def needs_to_convert_to_RGB(ds: "Dataset") -> bool:
+def needs_to_convert_to_RGB(ds: 'Dataset') ->bool:
     """Return ``True`` if the *Pixel Data* should to be converted from YCbCr to
     RGB.
 
     This affects JPEG transfer syntaxes.
     """
-    return False
+    return ds.file_meta.TransferSyntaxUID in should_convert_these_syntaxes_to_RGB
 
 
 def should_change_PhotometricInterpretation_to_RGB(ds: "Dataset") -> bool:
