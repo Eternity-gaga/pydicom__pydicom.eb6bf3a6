@@ -1996,7 +1996,7 @@ class FileSet:
 
     def write(
         self,
-        path: str | os.PathLike | None = None,
+        path: str | None = None,
         use_existing: bool = False,
         force_implicit: bool = False,
     ) -> None:
