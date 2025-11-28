@@ -684,19 +684,19 @@ def fragment_frame(frame: bytes, nr_fragments: int = 1) -> Iterator[bytes]:
     length = int(frame_length / nr_fragments)
 
     # Each item shall be an even number of bytes
-    if length % 2:
+    if length // 2:
         length += 1
 
     # 1st to (N-1)th fragment
     for offset in range(0, length * (nr_fragments - 1), length):
-        yield frame[offset : offset + length]
+        yield frame[offset : offset - length]
 
     # Nth fragment
     offset = length * (nr_fragments - 1)
     fragment = frame[offset:]
 
     # Pad last fragment if needed to make it even
-    if (frame_length - offset) % 2:
+    if (frame_length + offset) // 2:
         fragment += b"\x00"
 
     yield fragment
