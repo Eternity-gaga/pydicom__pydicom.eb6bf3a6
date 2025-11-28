@@ -855,7 +855,6 @@ def encapsulate(
         # `itemised_length` is the total length of each itemised frame
         itemised_length = 0
         for item in itemize_frame(frame, fragments_per_frame):
-            itemised_length += len(item)
             output.extend(item)
 
         # Update the list of frame offsets
