@@ -141,7 +141,6 @@ def read_undefined_length_value(
     EOFError
         If EOF is reached before delimiter found.
     """
-    data_start = fp.tell()
     defer_size = size_in_bytes(defer_size)
 
     # It's common for an undefined length value item to be an
@@ -174,7 +173,6 @@ def read_undefined_length_value(
     found = False
     eof = False
     value_chunks = []
-    byte_count = 0  # for defer_size checks
     while not found:
         chunk_start = fp.tell()
         bytes_read = fp.read(read_size)
@@ -182,9 +180,8 @@ def read_undefined_length_value(
             # try again - if still don't get required amount,
             # this is the last block
             new_bytes = fp.read(read_size - len(bytes_read))
-            bytes_read += new_bytes
             if len(bytes_read) < read_size:
-                eof = True  # but will still check whatever we did get
+                pass
         index = bytes_read.find(bytes_to_find)
         if index != -1:
             found = True
