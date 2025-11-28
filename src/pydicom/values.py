@@ -691,9 +691,8 @@ def convert_UI(
     return multi_string(value.rstrip("\0 "), pydicom.uid.UID)
 
 
-def convert_UN(
-    byte_string: bytes, is_little_endian: bool, struct_format: str | None = None
-) -> bytes:
+def convert_UN(byte_string: bytes, is_little_endian: bool, struct_format: (
+    str | None)=None) ->bytes:
     """Return the encoded 'UN' value as :class:`bytes`."""
     return byte_string
 
