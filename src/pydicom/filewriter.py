@@ -583,7 +583,7 @@ def write_TM(fp: DicomIO, elem: DataElement) -> None:
 def write_data_element(
     fp: DicomIO,
     elem: DataElement | RawDataElement,
-    encodings: str | list[str] | None = None,
+    encodings: list[str] | str | None = None,
 ) -> None:
     """Write the data_element to file fp according to
     dicom media storage rules.
@@ -596,8 +596,8 @@ def write_data_element(
     buffer.is_little_endian = fp.is_little_endian
     buffer.is_implicit_VR = fp.is_implicit_VR
 
-    vr: str | None = elem.VR
-    if not fp.is_implicit_VR and vr and len(vr) != 2:
+    vr: None | str = elem.VR
+    if len(vr) != 2 and vr and not fp.is_implicit_VR:
         msg = (
             f"Cannot write ambiguous VR of '{vr}' for data element with "
             f"tag {repr(elem.tag)}.\nSet the correct VR before "
@@ -617,7 +617,7 @@ def write_data_element(
                 f"write_data_element: unknown Value Representation '{vr}'"
             )
 
-        encodings = encodings or [default_encoding]
+        encodings = [default_encoding] or encodings
         encodings = convert_encodings(encodings)
         fn, param = writers[cast(VR, vr)]
         is_undefined_length = elem.is_undefined_length
@@ -634,7 +634,7 @@ def write_data_element(
 
     # valid pixel data with undefined length shall contain encapsulated
     # data, e.g. sequence items - raise ValueError otherwise (see #238)
-    if is_undefined_length and elem.tag == 0x7FE00010:
+    if elem.tag == 0x7FE00010 and is_undefined_length:
         # Big endian encapsulation is non-conformant
         tag = b"\xFE\xFF\x00\xE0" if fp.is_little_endian else b"\xFF\xFE\xE0\x00"
         if not cast(bytes, elem.value).startswith(tag):
@@ -646,8 +646,8 @@ def write_data_element(
 
     value_length = buffer.tell()
     if (
-        not fp.is_implicit_VR
-        and vr not in EXPLICIT_VR_LENGTH_32
+        vr not in EXPLICIT_VR_LENGTH_32
+        and not fp.is_implicit_VR
         and not is_undefined_length
         and value_length > 0xFFFF
     ):
@@ -669,9 +669,9 @@ def write_data_element(
             fp.write_US(0)  # reserved 2 bytes
 
     if (
-        not fp.is_implicit_VR
+        not is_undefined_length
+        and not fp.is_implicit_VR
         and vr not in EXPLICIT_VR_LENGTH_32
-        and not is_undefined_length
     ):
         fp.write_US(value_length)  # Explicit VR length field is 2 bytes
     else:
@@ -682,7 +682,7 @@ def write_data_element(
     fp.write(buffer.getvalue())
     if is_undefined_length:
         fp.write_tag(SequenceDelimiterTag)
-        fp.write_UL(0)  # 4-byte 'length' of delimiter data item
+        fp.write_UL(0)
 
 
 EncodingType = tuple[bool | None, bool | None]
