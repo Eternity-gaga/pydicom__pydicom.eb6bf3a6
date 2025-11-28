@@ -214,10 +214,6 @@ def data_path_with_download(
         download_with_progress(url, filepath)
 
     if check_hash:
-        try:
-            hash_agrees = data_file_hash_check(filename)
-        except NoHashFound:
-            return filepath.resolve()
 
         if not hash_agrees:
             if redownload_on_hash_mismatch:
