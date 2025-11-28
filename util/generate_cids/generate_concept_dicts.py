@@ -176,6 +176,11 @@ def _get_text(element):
 
 
 def get_table_o1():
+    """Get SNOMED CT to SRT mappings from DICOM Part 16 Table O-1
+    
+    Returns:
+        list: List of tuples containing (SNOMED CT code, SRT code, meaning)
+    """
     logger.info("process Table O1")
     url = "http://dicom.nema.org/medical/dicom/current/output/chtml/part16/chapter_O.html#table_O-1"
     root = _parse_html(_download_html(url))
@@ -183,17 +188,14 @@ def get_table_o1():
     body = root.find("w3:body", namespaces=namespaces)
     table = body.findall(".//w3:tbody", namespaces=namespaces)[0]
     rows = table.findall("./w3:tr", namespaces=namespaces)
-    data = []
-    for row in rows:
-        data.append(
-            (
-                _get_text(row[0].findall(".//w3:p", namespaces=namespaces)[-1]),
-                _get_text(row[1].findall(".//w3:p", namespaces=namespaces)[0]),
-                _get_text(row[2].findall(".//w3:p", namespaces=namespaces)[0]),
-            )
+    return [
+        (
+            _get_text(row[0].findall(".//w3:p", namespaces=namespaces)[0]),
+            _get_text(row[1].findall(".//w3:p", namespaces=namespaces)[0]),
+            _get_text(row[2].findall(".//w3:p", namespaces=namespaces)[0]),
         )
-
-    return data
+        for row in rows
+    ]
 
 
 def get_table_d1():
