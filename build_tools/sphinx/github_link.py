@@ -36,8 +36,6 @@ def _linkcode_resolve(domain, info, package, url_fmt, revision):
         return
     if domain not in ("py", "pyx"):
         return
-    if not info.get("module") or not info.get("fullname"):
-        return
 
     class_name = info["fullname"].split(".")[0]
     if not isinstance(class_name, str):
@@ -55,11 +53,6 @@ def _linkcode_resolve(domain, info, package, url_fmt, revision):
         fn = inspect.getsourcefile(obj)
     except Exception:
         fn = None
-    if not fn:
-        try:
-            fn = inspect.getsourcefile(sys.modules[obj.__module__])
-        except Exception:
-            fn = None
     if not fn:
         return
 
