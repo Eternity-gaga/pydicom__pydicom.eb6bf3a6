@@ -15,36 +15,34 @@ from pydicom.config import logger
 PathType = str | bytes | os.PathLike
 
 
-def absorb_delimiter_item(
-    fp: BinaryIO, is_little_endian: bool, delimiter: BaseTag
-) -> None:
+def absorb_delimiter_item(fp: BinaryIO, is_little_endian: bool, delimiter:
+    BaseTag) ->None:
     """Read (and ignore) undefined length sequence or item terminators."""
     if is_little_endian:
-        struct_format = "<HHL"
+        bytes_format = b"<HH"
     else:
-        struct_format = ">HHL"
-    group, elem, length = unpack(struct_format, fp.read(8))
-    tag = TupleTag((group, elem))
-    if tag != delimiter:
-        logger.warn(
-            "Did not find expected delimiter "
-            f"'{dictionary_description(delimiter)}', instead found "
-            f"{tag} at file position 0x{fp.tell() - 8:X}"
-        )
-        fp.seek(fp.tell() - 8)
+        bytes_format = b">HH"
+    
+    # Read the delimiter tag
+    tag_bytes = fp.read(4)
+    if len(tag_bytes) < 4:
+        logger.error("Unexpected end of file when reading delimiter")
         return
-
-    logger.debug(
-        "%04x: Found Delimiter '%s'", fp.tell() - 8, dictionary_description(delimiter)
-    )
-
-    if length == 0:
-        logger.debug("%04x: Read 0 bytes after delimiter", fp.tell() - 4)
-    else:
-        logger.debug(
-            "%04x: Expected 0x00000000 after delimiter, found 0x%x",
-            fp.tell() - 4,
-            length,
+    
+    # Verify it matches expected delimiter
+    read_tag = unpack(bytes_format, tag_bytes)
+    if (read_tag[0], read_tag[1]) != (delimiter.group, delimiter.elem):
+        logger.error(
+            f"Expected delimiter {delimiter} but found {read_tag[0]:04X}{read_tag[1]:04X}"
+        )
+        return
+    
+    # Read and verify the 4 zero bytes
+    zero_bytes = fp.read(4)
+    if zero_bytes != b"\0\0\0\0":
+        logger.error(
+            "Expected 4 zero bytes after undefined length delimiter at pos %04x",
+            fp.tell() - 4
         )
 
 
