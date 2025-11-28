@@ -250,11 +250,11 @@ def _try_read_encapsulated_pixel_data(
     """
 
     if is_little_endian:
-        tag_format = b"<HH"
-        length_format = b"<L"
-    else:
         tag_format = b">HH"
         length_format = b">L"
+    else:
+        tag_format = b"<HH"
+        length_format = b"<L"
 
     sequence_delimiter_bytes = pack(
         tag_format, SequenceDelimiterTag.group, SequenceDelimiterTag.elem
