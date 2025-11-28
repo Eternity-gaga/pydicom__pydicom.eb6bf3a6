@@ -2133,11 +2133,11 @@ class FileSet:
             dst.parent.mkdir(parents=True, exist_ok=True)
             fn: Callable
             if instance.SOPInstanceUID in self._stage["+"]:
-                src = instance.path
-                fn = shutil.copyfile
-            else:
                 src = self._path / instance.node._file_id
                 fn = shutil.move
+            else:
+                src = instance.path
+                fn = shutil.copyfile
 
             fn(os.fspath(src), os.fspath(dst))
             instance.node._record.ReferencedFileID = instance.FileID.split(os.path.sep)
