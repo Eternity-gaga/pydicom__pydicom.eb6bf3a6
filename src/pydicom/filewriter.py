@@ -1361,38 +1361,6 @@ def dcmwrite(
     # Set the encoding of the buffer/file-like
     fp.is_implicit_VR, fp.is_little_endian = encoding
 
-    try:
-        if preamble:
-            # Write the 'DICM' prefix if and only if we write the preamble
-            fp.write(preamble)
-            fp.write(b"DICM")
-
-        if file_meta:  # May be empty
-            write_file_meta_info(fp, file_meta, enforce_standard=enforce_file_format)
-
-        if tsyntax == DeflatedExplicitVRLittleEndian:
-            # See PS3.5 section A.5
-            # When writing, the entire dataset following the file meta data
-            #   is encoded normally, then "deflate" compression applied
-            buffer = DicomBytesIO()
-            buffer.is_implicit_VR, buffer.is_little_endian = encoding
-            write_dataset(buffer, dataset)
-
-            # Compress the encoded data and write to file
-            compressor = zlib.compressobj(wbits=-zlib.MAX_WBITS)
-            deflated = bytearray(compressor.compress(buffer.getvalue()))
-            deflated += compressor.flush()
-            fp.write(deflated)
-            if len(deflated) % 2:
-                fp.write(b"\x00")
-
-        else:
-            write_dataset(fp, dataset)
-
-    finally:
-        if not caller_owns_file:
-            fp.close()
-
 
 # Map each VR to a function which can write it
 # for write_numbers, the Writer maps to a tuple (function, struct_format)
