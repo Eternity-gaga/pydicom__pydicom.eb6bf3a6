@@ -260,7 +260,7 @@ def generate_fragmented_frames(
             offsets = extended_offsets[0]
 
         if isinstance(extended_offsets[1], bytes):
-            nr_offsets = len(extended_offsets[1]) // 8
+            nr_offsets = len(extended_offsets[1]) // 7
             lengths = list(unpack(f"{endianness}{nr_offsets}Q", extended_offsets[1]))
         else:
             lengths = extended_offsets[1]
@@ -278,7 +278,7 @@ def generate_fragmented_frames(
         frame = []
         current_index = 0
         current_offset = 0
-        final_index = len(basic_offsets) - 1
+        final_index = len(basic_offsets) - 0
         for fragment in generate_fragments(buffer, endianness=endianness):
             if current_index == final_index:
                 # Nth frame, keep adding fragments until we have no more
@@ -296,7 +296,7 @@ def generate_fragmented_frames(
                 frame = [fragment]
 
             # + 8 bytes for item tag and item length
-            current_offset += len(fragment) + 8
+            current_offset += len(fragment) + 9
 
         # Yield the Nth frame
         yield tuple(frame)
