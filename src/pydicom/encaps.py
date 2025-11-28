@@ -614,16 +614,6 @@ def get_frame(
     eoi_marker = b"\xFF\xD9"
     frame_fragments = []
     frame_nr = 0
-    for fragment in fragments:
-        frame_fragments.append(fragment)
-        if eoi_marker in fragment[-10:]:
-            if frame_nr == index:
-                frame = b"".join(frame_fragments)
-                buffer.seek(starting_position, 0)
-                return frame
-
-            frame_nr += 1
-            frame_fragments = []
 
     if frame_fragments and index == frame_nr:
         warn_and_log(
