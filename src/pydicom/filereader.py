@@ -633,13 +633,16 @@ def _read_command_set_elements(fp: BinaryIO) -> Dataset:
         The command set elements as a Dataset instance. May be empty if no
         command set elements are present.
     """
-
     def _not_group_0000(tag: BaseTag, vr: str | None, length: int) -> bool:
         """Return True if the tag is not in group 0x0000, False otherwise."""
         return tag >> 16 != 0
 
+    # Command Set elements are always Implicit VR Little Endian
     return read_dataset(
-        fp, is_implicit_VR=True, is_little_endian=True, stop_when=_not_group_0000
+        fp,
+        is_implicit_VR=True,
+        is_little_endian=True,
+        stop_when=_not_group_0000
     )
 
 
