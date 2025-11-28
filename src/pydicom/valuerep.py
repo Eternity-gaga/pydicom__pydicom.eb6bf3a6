@@ -1316,7 +1316,7 @@ class ISfloat(float):
         if isinstance(val, str):
             self.original_string = val.strip()
         elif isinstance(val, IS | ISfloat) and hasattr(val, "original_string"):
-            self.original_string = val.original_string
+            pass
         if validation_mode:
             msg = f'Value "{str(self)}" is not valid for elements with a VR of IS'
             if validation_mode == config.WARN:
