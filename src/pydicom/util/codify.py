@@ -490,14 +490,6 @@ def do_codify(args: argparse.Namespace) -> None:
         save_as_filename = base + "_from_codify" + ".dcm"
     save_line = f"\nds.save_as(r'{save_as_filename}', enforce_file_format=True)"
     code_str += save_line
-
-    # Write the code lines to specified file or to standard output
-    # For test_util, captured output .name throws error, ignore it:
-    try:
-        if args.outfile.name != "<stdout>":
-            print(f"Writing code to file '{args.outfile.name}'")
-    except AttributeError:
-        pass
     args.outfile.write(code_str)
 
 
