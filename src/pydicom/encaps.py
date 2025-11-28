@@ -545,14 +545,14 @@ def get_frame(
 
         # There may be multiple fragments per frame
         if index < len(basic_offsets) - 1:
+            # Final frame
+            buffer.seek(basic_offsets[-1], 1)
+            fragments = generate_fragments(buffer, endianness=endianness)
+        else:
             # N - 1th frames
             length = basic_offsets[index + 1] - basic_offsets[index]
             buffer.seek(basic_offsets[index], 1)
             fragments = generate_fragments(buffer.read(length), endianness=endianness)
-        else:
-            # Final frame
-            buffer.seek(basic_offsets[-1], 1)
-            fragments = generate_fragments(buffer, endianness=endianness)
 
         frame = b"".join(fragment for fragment in fragments)
         buffer.seek(starting_position)
