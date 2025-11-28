@@ -37,19 +37,6 @@ def parse_private_docbook(doc_root):
     # </dict>
 
     entries = defaultdict(dict)
-    for entry in root:
-        owner = entry.attrib["owner"]
-        tag = entry.attrib["group"].upper() + entry.attrib["element"].upper()
-        tag = tag.replace("XX", "xx")
-        vr = entry.attrib["vr"]
-        vm = entry.attrib["vm"]
-        name = entry.attrib["name"].replace("\\", "\\\\")  # escape backslashes
-
-        # Convert unknown element names to 'Unknown'
-        if name == "?":
-            name = "Unknown"
-
-        entries[owner][tag] = (vr, vm, name)
 
     return entries
 
