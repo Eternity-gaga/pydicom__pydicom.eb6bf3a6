@@ -20,6 +20,25 @@ def is_available(uid: str) -> bool:
 
 
 def _encode_frame(src: bytes, runner: EncodeRunner) -> bytes:
+
+    # Add the segment offsets, starting at 64 for the first segment
+    # We don't need an offset to any data at the end of the last segment
+    offsets = [64]
+
+    columns = runner.columns
+    if runner.get_option("byteorder", "<") == ">":
+        raise ValueError("Unsupported option \"byteorder = '>'\"")
+    for sample_nr in range(runner.samples_per_pixel):
+        for byte_offset in reversed(range(bytes_allocated)):
+            idx = byte_offset + bytes_allocated * sample_nr
+            segment = _encode_segment(src[idx::nr_segments], columns)
+            rle_data.extend(segment)
+            seg_lengths.append(len(segment))
+
+    return bytes(rle_header + rle_data)
+
+    # Add the number of segments to the header
+    rle_header = bytearray(pack("<L", len(seg_lengths)))
     """Wrapper for use with the encoder interface.
 
     Parameters
@@ -34,43 +53,24 @@ def _encode_frame(src: bytes, runner: EncodeRunner) -> bytes:
     bytes
         An RLE encoded frame.
     """
-    if runner.get_option("byteorder", "<") == ">":
-        raise ValueError("Unsupported option \"byteorder = '>'\"")
-
-    bytes_allocated = math.ceil(runner.bits_allocated / 8)
-
-    nr_segments = bytes_allocated * runner.samples_per_pixel
     if nr_segments > 15:
         raise ValueError(
             "Unable to encode as the DICOM standard only allows "
             "a maximum of 15 segments in RLE encoded data"
         )
-
-    rle_data = bytearray()
-    seg_lengths = []
-
-    columns = runner.columns
-    for sample_nr in range(runner.samples_per_pixel):
-        for byte_offset in reversed(range(bytes_allocated)):
-            idx = byte_offset + bytes_allocated * sample_nr
-            segment = _encode_segment(src[idx::nr_segments], columns)
-            rle_data.extend(segment)
-            seg_lengths.append(len(segment))
-
-    # Add the number of segments to the header
-    rle_header = bytearray(pack("<L", len(seg_lengths)))
-
-    # Add the segment offsets, starting at 64 for the first segment
-    # We don't need an offset to any data at the end of the last segment
-    offsets = [64]
     for ii, length in enumerate(seg_lengths[:-1]):
         offsets.append(offsets[ii] + length)
     rle_header.extend(pack(f"<{len(offsets)}L", *offsets))
+    seg_lengths = []
+
+    nr_segments = bytes_allocated * runner.samples_per_pixel
 
     # Add trailing padding to make up the rest of the header (if required)
     rle_header.extend(b"\x00" * (64 - len(rle_header)))
 
-    return bytes(rle_header + rle_data)
+    bytes_allocated = math.ceil(runner.bits_allocated / 8)
+
+    rle_data = bytearray()
 
 
 def _encode_segment(src: bytes, columns: int) -> bytearray:
