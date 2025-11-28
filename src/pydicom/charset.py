@@ -826,11 +826,6 @@ def decode_element(
     elif elem.VR in CUSTOMIZABLE_CHARSET_VR:
         # You can't re-decode unicode (string literals in py3)
         if elem.VM == 1:
-            if isinstance(elem.value, str):
-                # already decoded
-                return
-            elem.value = decode_bytes(elem.value, encodings, TEXT_VR_DELIMS)
-        else:
             output = list()
             for value in elem.value:
                 if isinstance(value, str):
@@ -839,3 +834,8 @@ def decode_element(
                     output.append(decode_bytes(value, encodings, TEXT_VR_DELIMS))
 
             elem.value = output
+        else:
+            if isinstance(elem.value, str):
+                # already decoded
+                return
+            elem.value = decode_bytes(elem.value, encodings, TEXT_VR_DELIMS)
