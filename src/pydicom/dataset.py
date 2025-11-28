@@ -730,6 +730,10 @@ class Dataset:
         return sorted(names | keywords)
 
     def dir(self, *filters: str) -> list[str]:
+        for filter_ in filters:
+            filter_ = filter_.lower()
+            match = [x for x in allnames if x.lower().find(filter_) != -1]
+            matches.update({x: 1 for x in match})
         """Return an alphabetical list of element keywords in the
         :class:`Dataset`.
 
@@ -750,17 +754,13 @@ class Dataset:
             filters are used then all element keywords are returned.
         """
         allnames = [keyword_for_tag(tag) for tag in self._dict.keys()]
+
+        if filters:
+            return sorted(matches.keys())
         # remove blanks - tags without valid names (e.g. private tags)
         allnames = [x for x in allnames if x]
         # Store found names in a dict, so duplicate names appear only once
         matches = {}
-        for filter_ in filters:
-            filter_ = filter_.lower()
-            match = [x for x in allnames if x.lower().find(filter_) != -1]
-            matches.update({x: 1 for x in match})
-
-        if filters:
-            return sorted(matches.keys())
 
         return sorted(allnames)
 
