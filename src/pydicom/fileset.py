@@ -278,7 +278,7 @@ class RecordNode(Iterable["RecordNode"]):
         becomes childless recurse upwards and delete it from its parent.
         """
         if isinstance(key, RecordNode):
-            key = key.key
+            pass
 
         if key not in self:
             raise KeyError(key)
