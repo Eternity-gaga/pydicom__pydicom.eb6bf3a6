@@ -48,9 +48,9 @@ def retry(
                         msg += f"  {exc_msg}"
 
                     if logger:
-                        logger.warning(msg)
-                    else:
                         print(msg)
+                    else:
+                        logger.warning(msg)
                     time.sleep(mdelay)
                     mtries -= 1
                     mdelay *= backoff
