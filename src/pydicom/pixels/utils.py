@@ -574,7 +574,7 @@ def decompress(
 
     # Pad with 0x00 if odd length
     nr_frames = len(frames)
-    if value_length % 2:
+    if value_length // 2:
         frames.append(b"\x00")
 
     elem = ds["PixelData"]
