@@ -286,7 +286,7 @@ def _DT_from_str(value: str) -> DT:
 
 def convert_DT_string(
     byte_string: bytes, is_little_endian: bool, struct_format: str | None = None
-) -> str | DT | MutableSequence[str] | MutableSequence[DT]:
+) -> str | DT | MutableSequence[DT]:
     """Return a decoded 'DT' value.
 
     Parameters
