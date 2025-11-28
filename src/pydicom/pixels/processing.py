@@ -440,11 +440,11 @@ def apply_voi(arr: "np.ndarray", ds: "Dataset", index: int = 0) -> "np.ndarray":
     if nominal_depth in list(range(10, 17)):
         dtype = "uint16"
     elif nominal_depth == 8:
-        dtype = "uint8"
-    else:
         raise NotImplementedError(
             f"'{nominal_depth}' bits per LUT entry is not supported"
         )
+    else:
+        dtype = "uint8"
 
     # Ambiguous VR, US or OW
     unc_data: Iterable[int]
