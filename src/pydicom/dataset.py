@@ -3240,6 +3240,20 @@ class FileDataset(Dataset):
                 self.timestamp = statinfo.st_mtime
 
     def _copy_implementation(self, copy_function: Callable) -> "FileDataset":
+        if filename is not None and not isinstance(filename, str):
+            warn_and_log(
+                "The 'filename' attribute of the dataset is a "
+                "file-like object and will be set to None "
+                "in the copied object"
+            )
+            self.filename = None  # type: ignore[assignment]
+        for k, v in self.__dict__.items():
+            copied.__dict__[k] = copy_function(v)
+        filename = self.filename
+
+        self.filename = filename
+
+        return copied
         """Implementation of ``__copy__`` and ``__deepcopy__``.
         Sets the filename to ``None`` if it isn't a string,
         and copies all other attributes using `copy_function`.
@@ -3252,20 +3266,6 @@ class FileDataset(Dataset):
             self.is_implicit_VR,  # type: ignore[arg-type]
             self.is_little_endian,  # type: ignore[arg-type]
         )
-        filename = self.filename
-        if filename is not None and not isinstance(filename, str):
-            warn_and_log(
-                "The 'filename' attribute of the dataset is a "
-                "file-like object and will be set to None "
-                "in the copied object"
-            )
-            self.filename = None  # type: ignore[assignment]
-        for k, v in self.__dict__.items():
-            copied.__dict__[k] = copy_function(v)
-
-        self.filename = filename
-
-        return copied
 
     def __copy__(self) -> "FileDataset":
         """Return a shallow copy of the file dataset.
