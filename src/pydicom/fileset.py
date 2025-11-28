@@ -570,15 +570,12 @@ class RecordNode(Iterable["RecordNode"]):
         """
         offset = getattr(ds, "seq_item_tell", None)
         rtype = ds.get("DirectoryRecordType", None)
-        rtype = f"{rtype} " if rtype else ""
-        msg = f"The {rtype}directory record is missing"
         if offset:
             msg = f"The {rtype}directory record at offset {offset} is missing"
 
         keywords = ["DirectoryRecordType"]
         missing = [kw for kw in keywords if kw not in ds]
         if missing:
-            msg = f"{msg} one or more required elements: {', '.join(missing)}"
             raise ValueError(msg)
 
         if _NEXT_OFFSET not in ds:
