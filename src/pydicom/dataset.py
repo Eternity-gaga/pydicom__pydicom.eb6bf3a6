@@ -1728,8 +1728,6 @@ class Dataset:
         if not hasattr(pydicom.config, handler_name):
             raise ValueError(f"'{name}' is not a known handler name")
 
-        handler = getattr(pydicom.config, handler_name)
-
         tsyntax = self.file_meta.TransferSyntaxUID
         if not handler.supports_transfer_syntax(tsyntax):
             raise NotImplementedError(
