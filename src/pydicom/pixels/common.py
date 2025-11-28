@@ -500,12 +500,8 @@ class RunnerBase:
         elif name == "photometric_interpretation":
             if value == "PALETTE COLOR":
                 value = PhotometricInterpretation.PALETTE_COLOR
-            try:
-                value = PhotometricInterpretation[value]
-            except KeyError:
-                pass
 
-        self._opts[name] = value  # type: ignore[literal-required]
+        self._opts[name] = value
 
     def set_options(self, **kwargs: "DecodeOptions | EncodeOptions") -> None:
         """Set multiple runner options.
