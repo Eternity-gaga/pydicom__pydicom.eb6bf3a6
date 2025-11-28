@@ -159,6 +159,63 @@ class DataElement:
     showVR = True
     is_raw = False
 
+    def _convert(self, val: Any) -> Any:
+        """Convert `val` to an appropriate type for the element's VR."""
+        # If the value is bytes and has a VR that can only be encoded
+        # using the default character repertoire, convert it to a string
+        if self.VR in DEFAULT_CHARSET_VR and isinstance(val, bytes):
+            val = val.decode()
+
+        if self.VR == VR_.IS:
+            return pydicom.valuerep.IS(val, self.validation_mode)
+
+        if self.VR == VR_.DA and config.datetime_conversion:
+            return pydicom.valuerep.DA(val, validation_mode=self.validation_mode)
+
+        if self.VR == VR_.DS:
+            return pydicom.valuerep.DS(val, False, self.validation_mode)
+
+        if self.VR == VR_.DT and config.datetime_conversion:
+            return pydicom.valuerep.DT(val, validation_mode=self.validation_mode)
+
+        if self.VR == VR_.TM and config.datetime_conversion:
+            return pydicom.valuerep.TM(val, validation_mode=self.validation_mode)
+
+        if self.VR == VR_.UI:
+            return UID(val, self.validation_mode) if val is not None else None
+
+        if self.VR == VR_.PN:
+            return PersonName(val, validation_mode=self.validation_mode)
+
+        if self.VR == VR_.AT and (val == 0 or val):
+            return val if isinstance(val, BaseTag) else Tag(val)
+
+        self.validate(val)
+        return val
+
+    def _convert_value(self, val: Any) -> Any:
+        """Convert `val` to an appropriate type and return the result.
+
+        Uses the element's VR in order to determine the conversion method and
+        resulting type.
+        """
+        if self.VR == VR_.SQ:  # a sequence - leave it alone
+            from pydicom.sequence import Sequence
+
+            if isinstance(val, Sequence):
+                return val
+
+            return Sequence(val)
+
+        # if the value is a list, convert each element
+        if not hasattr(val, "append"):
+            return self._convert(val)
+
+        if len(val) == 1:
+            return self._convert(val[0])
+
+        return MultiValue(self._convert, val)
+
     def __init__(
         self,
         tag: int | str | tuple[int, int],
@@ -230,79 +287,105 @@ class DataElement:
         self.is_undefined_length: bool = is_undefined_length
         self.private_creator: str | None = None
 
+    def __ne__(self, other: Any) -> Any:
+        """Compare `self` and `other` for inequality."""
+        return not (self == other)
+
+    @property
+    def is_retired(self) -> bool:
+        """Return the element's retired status as :class:`bool`.
+
+        For officially registered DICOM Data Elements this will be ``True`` if
+        the retired status as given in the DICOM Standard, Part 6,
+        :dcm:`Table 6-1<part06/chapter_6.html#table_6-1>` is 'RET'. For private
+        or unknown elements this will always be ``False``.
+        """
+        if dictionary_has_tag(self.tag):
+            return dictionary_is_retired(self.tag)
+
+        return False
+
     def validate(self, value: Any) -> None:
         """Validate the current value against the DICOM standard.
         See :func:`~pydicom.valuerep.validate_value` for details.
         """
         validate_value(self.VR, value, self.validation_mode)
 
-    @classmethod
-    def from_json(
-        cls: type["DataElement"],
-        dataset_class: type["Dataset"],
-        tag: str,
-        vr: str,
-        value: Any,
-        value_key: str | None,
-        bulk_data_uri_handler: (
-            Callable[[str, str, str], BulkDataType]
-            | Callable[[str], BulkDataType]
-            | None
-        ) = None,
-    ) -> "DataElement":
-        """Return a :class:`DataElement` from a DICOM JSON Model attribute
-        object.
+    @property
+    def keyword(self) -> str:
+        """Return the element's keyword (if known) as :class:`str`.
 
-        Parameters
-        ----------
-        dataset_class : dataset.Dataset derived class
-            The class object to use for **SQ** element items.
-        tag : str
-            The data element's tag as uppercase hex.
-        vr : str
-            The data element's value representation (VR).
-        value : str or List[None | str | int | float | bytes | dict]
-            The data element's value(s).
-        value_key : str or None
-            The attribute name for `value`, should be one of:
-            ``{"Value", "InlineBinary", "BulkDataURI"}``. If the element's VM
-            is ``0`` and none of the keys are used then will be ``None``.
-        bulk_data_uri_handler: callable or None
-            Callable function that accepts either the `tag`, `vr` and
-            "BulkDataURI" `value` or just the "BulkDataURI" `value` of the JSON
-            representation of a data element and returns the actual value of
-            that data element (retrieved via DICOMweb WADO-RS). If no
-            `bulk_data_uri_handler` is specified (default) then the
-            corresponding element will have an "empty" value such as
-            ``""``, ``b""`` or ``None`` depending on the `vr` (i.e. the
-            Value Multiplicity will be 0).
+        For officially registered DICOM Data Elements this will be the
+        *Keyword* as given in
+        :dcm:`Table 6-1<part06/chapter_6.html#table_6-1>`. For private or
+        unknown elements this will return an empty string ``''``.
+        """
+        if dictionary_has_tag(self.tag):
+            return dictionary_keyword(self.tag)
+
+        return ""
+
+    def __repr__(self) -> str:
+        """Return the representation of the element."""
+        return str(self)
+
+    def __eq__(self, other: Any) -> Any:
+        """Compare `self` and `other` for equality.
 
         Returns
         -------
-        DataElement
+        bool
+            The result if `self` and `other` are the same class
+        NotImplemented
+            If `other` is not the same class as `self` then returning
+            :class:`NotImplemented` delegates the result to
+            ``superclass.__eq__(subclass)``.
         """
-        # TODO: test wado-rs retrieve wrapper
-        converter = JsonDataElementConverter(
-            dataset_class, tag, vr, value, value_key, bulk_data_uri_handler
-        )
-        elem_value = converter.get_element_values()
+        # Faster result if same object
+        if other is self:
+            return True
 
-        if (
-            vr == VR_.UN
-            and config.replace_un_with_known_vr
-            and isinstance(elem_value, bytes)
-        ):
-            raw = RawDataElement(
-                Tag(tag), vr, len(elem_value), elem_value, 0, True, True
-            )
-            elem_value = DataElement_from_raw(raw).value
+        if isinstance(other, self.__class__):
+            if self.tag != other.tag or self.VR != other.VR:
+                return False
 
-        try:
-            return cls(tag=tag, value=elem_value, VR=vr)
-        except Exception as exc:
-            raise ValueError(
-                f"Data element '{tag}' could not be loaded from JSON: {elem_value}"
-            ) from exc
+            # tag and VR match, now check the value
+            if config.have_numpy and isinstance(self.value, numpy.ndarray):
+                return len(self.value) == len(other.value) and numpy.allclose(
+                    self.value, other.value
+                )
+
+            return self.value == other.value
+
+        return NotImplemented
+
+    @property
+    def is_private(self) -> bool:
+        """Return ``True`` if the element's tag is private.
+
+        .. versionadded:: 2.1
+        """
+        return self.tag.is_private
+
+    @property
+    def empty_value(self) -> bytes | list[str] | None | str | PersonName:
+        """Return the value for an empty element.
+
+        See :func:`empty_value_for_VR` for more information.
+
+        Returns
+        -------
+        str or None
+            The value this data element is assigned on decoding if it is empty.
+        """
+        return empty_value_for_VR(self.VR)
+
+    def clear(self) -> None:
+        """Clears the value, e.g. sets it to the configured empty value.
+
+        See :func:`empty_value_for_VR`.
+        """
+        self._value = self.empty_value
 
     def to_json_dict(
         self,
@@ -389,6 +472,56 @@ class DataElement:
             )
         return json_element
 
+    @property
+    def VM(self) -> int:
+        """Return the value multiplicity of the element as :class:`int`.
+
+        .. versionchanged:: 3.0
+
+            **SQ** elements now always return a VM of ``1``.
+        """
+        if self.VR == VR_.SQ:
+            return 1
+
+        if self.value is None:
+            return 0
+
+        if isinstance(self.value, str | bytes | PersonName):
+            return 1 if self.value else 0
+
+        try:
+            iter(self.value)
+        except TypeError:
+            return 1
+
+        return len(self.value)
+
+    @property
+    def value(self) -> Any:
+        """Return the element's value."""
+        return self._value
+
+    @property
+    def repval(self) -> str:
+        """Return a :class:`str` representation of the element's value."""
+        # If the VR is byte-like or long text (1024+), show a summary instead
+        if self.VR in LONG_VALUE_VR:
+            try:
+                length = len(self.value)
+            except TypeError:
+                pass
+            else:
+                if length > self.maxBytesToDisplay:
+                    return f"Array of {length} elements"
+
+        if self.VM > self.maxBytesToDisplay:
+            return f"Array of {self.VM} elements"
+
+        if isinstance(self.value, UID):
+            return self.value.name
+
+        return repr(self.value)
+
     def to_json(
         self,
         bulk_data_threshold: int = 1024,
@@ -432,171 +565,6 @@ class DataElement:
             self.to_json_dict(bulk_data_element_handler, bulk_data_threshold)
         )
 
-    @property
-    def value(self) -> Any:
-        """Return the element's value."""
-        return self._value
-
-    @value.setter
-    def value(self, val: Any) -> None:
-        """Convert (if necessary) and set the value of the element."""
-        # Check if is multiple values separated by backslash
-        #   If so, turn them into a list of separate values
-        # Exclude splitting values with backslash characters based on:
-        # * Which str-like VRs can have backslashes in Part 5, Section 6.2
-        # * All byte-like VRs
-        # * Ambiguous VRs that may be byte-like
-        if self.VR not in ALLOW_BACKSLASH:
-            if isinstance(val, str):
-                val = val.split("\\") if "\\" in val else val
-            elif isinstance(val, bytes):
-                val = val.split(b"\\") if b"\\" in val else val
-
-        self._value = self._convert_value(val)
-
-    @property
-    def VM(self) -> int:
-        """Return the value multiplicity of the element as :class:`int`.
-
-        .. versionchanged:: 3.0
-
-            **SQ** elements now always return a VM of ``1``.
-        """
-        if self.VR == VR_.SQ:
-            return 1
-
-        if self.value is None:
-            return 0
-
-        if isinstance(self.value, str | bytes | PersonName):
-            return 1 if self.value else 0
-
-        try:
-            iter(self.value)
-        except TypeError:
-            return 1
-
-        return len(self.value)
-
-    @property
-    def is_empty(self) -> bool:
-        """Return ``True`` if the element has no value."""
-        if self.VR == VR_.SQ:
-            return not bool(self.value)
-
-        return self.VM == 0
-
-    @property
-    def empty_value(self) -> bytes | list[str] | None | str | PersonName:
-        """Return the value for an empty element.
-
-        See :func:`empty_value_for_VR` for more information.
-
-        Returns
-        -------
-        str or None
-            The value this data element is assigned on decoding if it is empty.
-        """
-        return empty_value_for_VR(self.VR)
-
-    def clear(self) -> None:
-        """Clears the value, e.g. sets it to the configured empty value.
-
-        See :func:`empty_value_for_VR`.
-        """
-        self._value = self.empty_value
-
-    def _convert_value(self, val: Any) -> Any:
-        """Convert `val` to an appropriate type and return the result.
-
-        Uses the element's VR in order to determine the conversion method and
-        resulting type.
-        """
-        if self.VR == VR_.SQ:  # a sequence - leave it alone
-            from pydicom.sequence import Sequence
-
-            if isinstance(val, Sequence):
-                return val
-
-            return Sequence(val)
-
-        # if the value is a list, convert each element
-        if not hasattr(val, "append"):
-            return self._convert(val)
-
-        if len(val) == 1:
-            return self._convert(val[0])
-
-        return MultiValue(self._convert, val)
-
-    def _convert(self, val: Any) -> Any:
-        """Convert `val` to an appropriate type for the element's VR."""
-        # If the value is bytes and has a VR that can only be encoded
-        # using the default character repertoire, convert it to a string
-        if self.VR in DEFAULT_CHARSET_VR and isinstance(val, bytes):
-            val = val.decode()
-
-        if self.VR == VR_.IS:
-            return pydicom.valuerep.IS(val, self.validation_mode)
-
-        if self.VR == VR_.DA and config.datetime_conversion:
-            return pydicom.valuerep.DA(val, validation_mode=self.validation_mode)
-
-        if self.VR == VR_.DS:
-            return pydicom.valuerep.DS(val, False, self.validation_mode)
-
-        if self.VR == VR_.DT and config.datetime_conversion:
-            return pydicom.valuerep.DT(val, validation_mode=self.validation_mode)
-
-        if self.VR == VR_.TM and config.datetime_conversion:
-            return pydicom.valuerep.TM(val, validation_mode=self.validation_mode)
-
-        if self.VR == VR_.UI:
-            return UID(val, self.validation_mode) if val is not None else None
-
-        if self.VR == VR_.PN:
-            return PersonName(val, validation_mode=self.validation_mode)
-
-        if self.VR == VR_.AT and (val == 0 or val):
-            return val if isinstance(val, BaseTag) else Tag(val)
-
-        self.validate(val)
-        return val
-
-    def __eq__(self, other: Any) -> Any:
-        """Compare `self` and `other` for equality.
-
-        Returns
-        -------
-        bool
-            The result if `self` and `other` are the same class
-        NotImplemented
-            If `other` is not the same class as `self` then returning
-            :class:`NotImplemented` delegates the result to
-            ``superclass.__eq__(subclass)``.
-        """
-        # Faster result if same object
-        if other is self:
-            return True
-
-        if isinstance(other, self.__class__):
-            if self.tag != other.tag or self.VR != other.VR:
-                return False
-
-            # tag and VR match, now check the value
-            if config.have_numpy and isinstance(self.value, numpy.ndarray):
-                return len(self.value) == len(other.value) and numpy.allclose(
-                    self.value, other.value
-                )
-
-            return self.value == other.value
-
-        return NotImplemented
-
-    def __ne__(self, other: Any) -> Any:
-        """Compare `self` and `other` for inequality."""
-        return not (self == other)
-
     def __str__(self) -> str:
         """Return :class:`str` representation of the element."""
         value = self.repval or ""
@@ -606,34 +574,6 @@ class DataElement:
             return f"{self.tag} {name} {self.VR}: {value}"
 
         return f"{self.tag} {name} {value}"
-
-    @property
-    def repval(self) -> str:
-        """Return a :class:`str` representation of the element's value."""
-        # If the VR is byte-like or long text (1024+), show a summary instead
-        if self.VR in LONG_VALUE_VR:
-            try:
-                length = len(self.value)
-            except TypeError:
-                pass
-            else:
-                if length > self.maxBytesToDisplay:
-                    return f"Array of {length} elements"
-
-        if self.VM > self.maxBytesToDisplay:
-            return f"Array of {self.VM} elements"
-
-        if isinstance(self.value, UID):
-            return self.value.name
-
-        return repr(self.value)
-
-    def __getitem__(self, key: int) -> Any:
-        """Return the item at `key` if the element's value is indexable."""
-        try:
-            return self.value[key]
-        except TypeError:
-            raise TypeError("DataElement value is unscriptable (not a Sequence)")
 
     @property
     def name(self) -> str:
@@ -676,45 +616,105 @@ class DataElement:
 
         return ""
 
-    @property
-    def is_private(self) -> bool:
-        """Return ``True`` if the element's tag is private.
+    @classmethod
+    def from_json(
+        cls: type["DataElement"],
+        dataset_class: type["Dataset"],
+        tag: str,
+        vr: str,
+        value: Any,
+        value_key: str | None,
+        bulk_data_uri_handler: (
+            Callable[[str, str, str], BulkDataType]
+            | Callable[[str], BulkDataType]
+            | None
+        ) = None,
+    ) -> "DataElement":
+        """Return a :class:`DataElement` from a DICOM JSON Model attribute
+        object.
 
-        .. versionadded:: 2.1
+        Parameters
+        ----------
+        dataset_class : dataset.Dataset derived class
+            The class object to use for **SQ** element items.
+        tag : str
+            The data element's tag as uppercase hex.
+        vr : str
+            The data element's value representation (VR).
+        value : str or List[None | str | int | float | bytes | dict]
+            The data element's value(s).
+        value_key : str or None
+            The attribute name for `value`, should be one of:
+            ``{"Value", "InlineBinary", "BulkDataURI"}``. If the element's VM
+            is ``0`` and none of the keys are used then will be ``None``.
+        bulk_data_uri_handler: callable or None
+            Callable function that accepts either the `tag`, `vr` and
+            "BulkDataURI" `value` or just the "BulkDataURI" `value` of the JSON
+            representation of a data element and returns the actual value of
+            that data element (retrieved via DICOMweb WADO-RS). If no
+            `bulk_data_uri_handler` is specified (default) then the
+            corresponding element will have an "empty" value such as
+            ``""``, ``b""`` or ``None`` depending on the `vr` (i.e. the
+            Value Multiplicity will be 0).
+
+        Returns
+        -------
+        DataElement
         """
-        return self.tag.is_private
+        # TODO: test wado-rs retrieve wrapper
+        converter = JsonDataElementConverter(
+            dataset_class, tag, vr, value, value_key, bulk_data_uri_handler
+        )
+        elem_value = converter.get_element_values()
+
+        if (
+            vr == VR_.UN
+            and config.replace_un_with_known_vr
+            and isinstance(elem_value, bytes)
+        ):
+            raw = RawDataElement(
+                Tag(tag), vr, len(elem_value), elem_value, 0, True, True
+            )
+            elem_value = DataElement_from_raw(raw).value
+
+        try:
+            return cls(tag=tag, value=elem_value, VR=vr)
+        except Exception as exc:
+            raise ValueError(
+                f"Data element '{tag}' could not be loaded from JSON: {elem_value}"
+            ) from exc
+
+    @value.setter
+    def value(self, val: Any) -> None:
+        """Convert (if necessary) and set the value of the element."""
+        # Check if is multiple values separated by backslash
+        #   If so, turn them into a list of separate values
+        # Exclude splitting values with backslash characters based on:
+        # * Which str-like VRs can have backslashes in Part 5, Section 6.2
+        # * All byte-like VRs
+        # * Ambiguous VRs that may be byte-like
+        if self.VR not in ALLOW_BACKSLASH:
+            if isinstance(val, str):
+                val = val.split("\\") if "\\" in val else val
+            elif isinstance(val, bytes):
+                val = val.split(b"\\") if b"\\" in val else val
+
+        self._value = self._convert_value(val)
 
     @property
-    def is_retired(self) -> bool:
-        """Return the element's retired status as :class:`bool`.
+    def is_empty(self) -> bool:
+        """Return ``True`` if the element has no value."""
+        if self.VR == VR_.SQ:
+            return not bool(self.value)
 
-        For officially registered DICOM Data Elements this will be ``True`` if
-        the retired status as given in the DICOM Standard, Part 6,
-        :dcm:`Table 6-1<part06/chapter_6.html#table_6-1>` is 'RET'. For private
-        or unknown elements this will always be ``False``.
-        """
-        if dictionary_has_tag(self.tag):
-            return dictionary_is_retired(self.tag)
+        return self.VM == 0
 
-        return False
-
-    @property
-    def keyword(self) -> str:
-        """Return the element's keyword (if known) as :class:`str`.
-
-        For officially registered DICOM Data Elements this will be the
-        *Keyword* as given in
-        :dcm:`Table 6-1<part06/chapter_6.html#table_6-1>`. For private or
-        unknown elements this will return an empty string ``''``.
-        """
-        if dictionary_has_tag(self.tag):
-            return dictionary_keyword(self.tag)
-
-        return ""
-
-    def __repr__(self) -> str:
-        """Return the representation of the element."""
-        return str(self)
+    def __getitem__(self, key: int) -> Any:
+        """Return the item at `key` if the element's value is indexable."""
+        try:
+            return self.value[key]
+        except TypeError:
+            raise TypeError("DataElement value is unscriptable (not a Sequence)")
 
 
 class RawDataElement(NamedTuple):
