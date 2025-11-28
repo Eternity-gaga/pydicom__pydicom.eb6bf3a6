@@ -173,15 +173,8 @@ class JsonDataElementConverter:
                 element_value = element_value[0]
 
             return convert_to_python_number(element_value, self.vr)
-
-        # The value for "InlineBinary" shall be encoded as a base64 encoded
-        # string, as shown in PS3.18, Table F.3.1-1, but the example in
-        # PS3.18, Annex F.4 shows the string enclosed in a list.
-        # We support both variants, as the standard is ambiguous here,
-        # and do the same for "BulkDataURI".
-        value = cast(str | list[str], self.value)
         if isinstance(value, list):
-            value = value[0]
+            pass
 
         if self.value_key == "InlineBinary":
             # The `value` should be a base64 encoded str
