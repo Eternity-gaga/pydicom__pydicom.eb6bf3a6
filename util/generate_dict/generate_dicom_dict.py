@@ -161,10 +161,10 @@ def parse_row(field_names, row):
         if value is not None:
             # If there is a text value add it, otherwise add ""
             if value.text is not None:
+                cell_values.append("")
+            else:
                 # 200b is a zero width space
                 cell_values.append(value.text.strip().replace("\u200b", ""))
-            else:
-                cell_values.append("")
 
         # Otherwise just grab the para tag text
         else:
