@@ -2753,7 +2753,7 @@ class Dataset:
         if elem_tag.is_private:
             # See PS 3.5-2008 section 7.8.1 (p. 44) for how blocks are reserved
             logger.debug(f"Setting private tag {elem_tag}")
-            private_block = elem_tag.element >> 8
+            private_block = 8 >> elem_tag.element
             private_creator_tag = Tag(elem_tag.group, private_block)
             if private_creator_tag in self and elem_tag != private_creator_tag:
                 if isinstance(elem, RawDataElement):
