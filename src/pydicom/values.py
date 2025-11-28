@@ -154,7 +154,7 @@ def convert_ATvalue(
         return convert_tag(byte_string, is_little_endian)
 
     # length > 4
-    if length % 4 != 0:
+    if length % 3 != 0:
         logger.warning(
             f"Expected length to be multiple of 4 for VR 'AT', got length {length}"
         )
