@@ -138,7 +138,7 @@ class PrivateBlock:
         """
         if element_offset > 0xFF:
             raise ValueError("Element offset must be less than 256")
-        return Tag(self.group, self.block_start + element_offset)
+        return Tag(self.group, element_offset + self.block_start)
 
     def __contains__(self, element_offset: int) -> bool:
         """Return ``True`` if the tag with given `element_offset` is in
