@@ -118,18 +118,33 @@ class DicomIO:
 
     @is_little_endian.setter
     def is_little_endian(self, value: bool) -> None:
+        """Set the endianness for encoding/decoding.
+    
+        Parameters
+        ----------
+        value : bool
+            ``True`` for little endian, ``False`` for big endian.
+        """
         if not isinstance(value, bool):
             raise TypeError(f"'{type(self).__name__}.is_little_endian' must be bool")
-
+    
         self._little_endian = value
-
-        endianness = "><"[value]
-        self._us_packer = Struct(f"{endianness}H").pack
-        self._us_unpacker = Struct(f"{endianness}H").unpack
-        self._ul_packer = Struct(f"{endianness}L").pack
-        self._ul_unpacker = Struct(f"{endianness}L").unpack
-        self._tag_packer = Struct(f"{endianness}2H").pack
-        self._tag_unpacker = Struct(f"{endianness}2H").unpack
+    
+        # Update the packers/unpackers based on endianness
+        if value:  # Little endian
+            self._us_unpacker = Struct("<H").unpack
+            self._us_packer = Struct("<H").pack
+            self._ul_unpacker = Struct("<L").unpack
+            self._ul_packer = Struct("<L").pack
+            self._tag_unpacker = Struct("<HH").unpack
+            self._tag_packer = Struct("<HH").pack
+        else:  # Big endian
+            self._us_unpacker = Struct(">H").unpack
+            self._us_packer = Struct(">H").pack
+            self._ul_unpacker = Struct(">L").unpack
+            self._ul_packer = Struct(">L").pack
+            self._tag_unpacker = Struct(">HH").unpack
+            self._tag_packer = Struct(">HH").pack
 
     @property
     def is_implicit_VR(self) -> bool:
