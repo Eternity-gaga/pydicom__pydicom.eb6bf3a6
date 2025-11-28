@@ -415,7 +415,6 @@ class DecodeRunner(RunnerBase):
                 "j2k_precision", j2k_info.get("precision", self.bits_stored)
             )
         elif self.transfer_syntax in JPEGLSTransferSyntaxes:
-            jls_info = _get_jpg_parameters(src)
             self.set_option(
                 "jls_precision", jls_info.get("precision", self.bits_stored)
             )
