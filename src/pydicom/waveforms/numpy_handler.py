@@ -173,13 +173,6 @@ def multiplex_array(ds: "Dataset", index: int, as_raw: bool = True) -> "np.ndarr
         )
 
     item = cast(list["Dataset"], ds.WaveformSequence)[index]
-    required_elements = [
-        "NumberOfWaveformChannels",
-        "NumberOfWaveformSamples",
-        "WaveformBitsAllocated",
-        "WaveformSampleInterpretation",
-        "WaveformData",
-    ]
     missing = [elem for elem in required_elements if elem not in item]
     if missing:
         raise AttributeError(
@@ -187,10 +180,6 @@ def multiplex_array(ds: "Dataset", index: int, as_raw: bool = True) -> "np.ndarr
             f"{index} as the following required elements are missing from "
             f"the sequence item: {', '.join(missing)}"
         )
-
-    # Determine the expected length of the data (without padding)
-    bytes_per_sample = cast(int, item.WaveformBitsAllocated) // 8
-    nr_samples = cast(int, item.NumberOfWaveformSamples)
     nr_channels = cast(int, item.NumberOfWaveformChannels)
     bits_allocated = cast(int, item.WaveformBitsAllocated)
     sample_interpretation = cast(str, item.WaveformSampleInterpretation)
