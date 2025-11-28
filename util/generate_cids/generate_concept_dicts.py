@@ -247,26 +247,7 @@ def write_concepts(concepts, cid_concepts, cid_lists, name_for_cid):
 
 
 def write_snomed_mapping(snomed_codes):
-    with open("_snomed_dict.py", "w", encoding="UTF8") as f_concepts:
-        lines = DOC_LINES + [
-            "# Dict with scheme designator keys; value format is:\n",
-            "#   {concept_id1: snomed_id1, concept_id2: ...}\n",
-            "# or\n",
-            "#   {snomed_id1: concept_id1, snomed_id2: ...}\n",
-            "\n",
-        ]
-
-        f_concepts.writelines(lines)
-        f_concepts.write("mapping = {}\n")  # start with empty dict
-        f_concepts.write("\nmapping['{}'] = {{\n".format("SCT"))
-        for sct, srt, meaning in snomed_codes:
-            f_concepts.write(f"    '{sct}': '{srt}',\n")
-        f_concepts.write("}\n")
-
-        f_concepts.write("\nmapping['{}'] = {{\n".format("SRT"))
-        for sct, srt, meaning in snomed_codes:
-            f_concepts.write(f"     '{srt}': '{sct}',\n")
-        f_concepts.write("}")
+    pass
 
 
 if __name__ == "__main__":
