@@ -605,9 +605,28 @@ class Dataset:
 
         self.walk(decode_callback, recursive=False)
 
-    def copy(self) -> "Dataset":
+    def copy(self) -> 'Dataset':
         """Return a shallow copy of the dataset."""
-        return copy.copy(self)
+        new_ds = Dataset()
+        new_ds._dict = self._dict.copy()
+        new_ds._parent_encoding = self._parent_encoding
+        new_ds.is_decompressed = self.is_decompressed
+        new_ds._read_little = self._read_little
+        new_ds._read_implicit = self._read_implicit
+        new_ds._read_charset = self._read_charset
+        if not config._use_future:
+            new_ds._is_little_endian = self._is_little_endian
+            new_ds._is_implicit_VR = self._is_implicit_VR
+        new_ds.is_undefined_length_sequence_item = self.is_undefined_length_sequence_item
+        new_ds._private_blocks = self._private_blocks.copy()
+        new_ds._pixel_array = self._pixel_array
+        new_ds._pixel_array_opts = self._pixel_array_opts.copy()
+        new_ds._pixel_id = self._pixel_id.copy()
+        if hasattr(self, 'file_meta'):
+            new_ds.file_meta = self.file_meta
+        if hasattr(self, '_pixel_rep'):
+            new_ds._pixel_rep = self._pixel_rep
+        return new_ds
 
     def __delattr__(self, name: str) -> None:
         """Intercept requests to delete an attribute by `name`.
