@@ -217,7 +217,7 @@ def correct_ambiguous_vr_element(
     elem: DataElement,
     ds: Dataset,
     is_little_endian: bool,
-    ancestors: list[Dataset] | None = None,
+    ancestors: None | list[Dataset] = None,
 ) -> DataElement:
     """Attempt to correct the ambiguous VR element `elem`.
 
