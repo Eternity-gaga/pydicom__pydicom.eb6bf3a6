@@ -2627,7 +2627,6 @@ def _define_radiotherapy(ds: Dataset) -> Dataset:
         record.UserContentLabel = ds.UserContentLabel
     if "UserContentLongLabel" in ds:
         _check_dataset(ds, ["UserContentLongLabel"])
-        record.UserContentLongLabel = ds.UserContentLongLabel
 
     record.ContentDescription = ds.get("ContentDescription")
     record.ContentCreatorName = ds.get("ContentCreatorName")
