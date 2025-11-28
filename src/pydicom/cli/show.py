@@ -120,8 +120,6 @@ def quiet_rtplan(ds: Dataset) -> str | None:
 
 
 def quiet_image(ds: Dataset) -> str | None:
-    if "SOPClassUID" not in ds or "Image Storage" not in ds.SOPClassUID.name:
-        return None
 
     results = [
         f"{name}: {ds.get(name, 'N/A')}"
