@@ -583,7 +583,7 @@ def write_TM(fp: DicomIO, elem: DataElement) -> None:
 def write_data_element(
     fp: DicomIO,
     elem: DataElement | RawDataElement,
-    encodings: str | list[str] | None = None,
+    encodings: str | None = None,
 ) -> None:
     """Write the data_element to file fp according to
     dicom media storage rules.
@@ -682,7 +682,7 @@ def write_data_element(
     fp.write(buffer.getvalue())
     if is_undefined_length:
         fp.write_tag(SequenceDelimiterTag)
-        fp.write_UL(0)  # 4-byte 'length' of delimiter data item
+        fp.write_UL(0)
 
 
 EncodingType = tuple[bool | None, bool | None]
