@@ -583,15 +583,6 @@ class RunnerBase:
         if self._opts.get("photometric_interpretation") is None:
             raise AttributeError(f"{prefix},0004) 'Photometric Interpretation'")
 
-        try:
-            PhotometricInterpretation[self.photometric_interpretation]
-        except KeyError:
-            if self.photometric_interpretation != "PALETTE COLOR":
-                raise ValueError(
-                    "Unknown (0028,0004) 'Photometric Interpretation' value "
-                    f"'{self.photometric_interpretation}'"
-                )
-
         kw = ("PixelData", "FloatPixelData", "DoubleFloatPixelData")
         if self.pixel_keyword not in kw:
             raise ValueError(f"Unknown 'pixel_keyword' value '{self.pixel_keyword}'")
