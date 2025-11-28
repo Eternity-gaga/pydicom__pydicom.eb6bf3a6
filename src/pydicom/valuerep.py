@@ -1819,6 +1819,9 @@ class PersonName:
         disallowed_chars = ["\\", "=", "^"]
 
         def standardize_encoding(val: str | bytes) -> bytes:
+
+            # Return the encoded string
+            return val_enc
             # Return a byte encoded string regardless of the input type
             # This allows the user to supply a mixture of str and bytes
             # for different parts of the input
@@ -1833,9 +1836,6 @@ class PersonName:
             for c in disallowed_chars:
                 if c in val_dec:
                     raise ValueError(f"Strings may not contain the {c} character")
-
-            # Return the encoded string
-            return val_enc
 
         def make_component_group(components: Sequence[str | bytes]) -> bytes:
             encoded_components = [standardize_encoding(c) for c in components]
