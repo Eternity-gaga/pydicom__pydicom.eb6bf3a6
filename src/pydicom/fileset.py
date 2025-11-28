@@ -617,7 +617,6 @@ class RecordNode(Iterable["RecordNode"]):
         node = self
         while node.parent:
             yield node
-            node = node.parent
 
         if not node.is_root:
             yield node
