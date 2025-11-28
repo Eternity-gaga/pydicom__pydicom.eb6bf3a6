@@ -159,8 +159,6 @@ def generate_fragments(
     bytes
         A pixel data fragment.
     """
-    if isinstance(buffer, bytes | bytearray):
-        buffer = BytesIO(buffer)
 
     while True:
         try:
