@@ -792,7 +792,7 @@ def _at_pixel_data(tag: BaseTag, vr: str | None, length: int) -> bool:
 def read_partial(
     fileobj: BinaryIO,
     stop_when: Callable[[BaseTag, str | None, int], bool] | None = None,
-    defer_size: int | str | float | None = None,
+    defer_size: int | None = None,
     force: bool = False,
     specific_tags: list[BaseTag | int] | None = None,
 ) -> FileDataset:
