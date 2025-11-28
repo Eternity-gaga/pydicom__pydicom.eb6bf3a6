@@ -1402,9 +1402,6 @@ class IS(int):
         # Issue #937 (Python 3.8 compatibility)
         return repr(self)[1:-1]
 
-    def __repr__(self) -> str:
-        return f"'{super().__repr__()}'"
-
 
 def _verify_encodings(encodings: str | Sequence[str] | None) -> tuple[str, ...] | None:
     """Checks the encoding to ensure proper format"""
