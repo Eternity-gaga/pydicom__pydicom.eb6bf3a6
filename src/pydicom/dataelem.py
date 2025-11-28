@@ -455,7 +455,7 @@ class DataElement:
         self._value = self._convert_value(val)
 
     @property
-    def VM(self) -> int:
+    def VM(self) ->int:
         """Return the value multiplicity of the element as :class:`int`.
 
         .. versionchanged:: 3.0
@@ -464,19 +464,18 @@ class DataElement:
         """
         if self.VR == VR_.SQ:
             return 1
-
+        
         if self.value is None:
             return 0
-
-        if isinstance(self.value, str | bytes | PersonName):
-            return 1 if self.value else 0
-
-        try:
-            iter(self.value)
-        except TypeError:
-            return 1
-
-        return len(self.value)
+        
+        if hasattr(self.value, '__len__'):
+            if config.have_numpy and isinstance(self.value, numpy.ndarray):
+                return len(self.value)
+            if isinstance(self.value, (str, bytes, PersonName)):
+                return 0 if len(self.value) == 0 else 1
+            return len(self.value)
+        
+        return 1
 
     @property
     def is_empty(self) -> bool:
