@@ -317,12 +317,10 @@ class RunnerBase:
 
         raise AttributeError("No value for 'columns' has been set")
 
-    def del_option(self, name: str) -> None:
+    def del_option(self, name: str) ->None:
         """Delete option `name` from the runner."""
-        if name in self._undeletable:
-            raise ValueError(f"Deleting '{name}' is not allowed")
-
-        self._opts.pop(name, None)  # type: ignore[misc]
+        """TODO: Implement this function"""
+        pass
 
     @property
     def extended_offsets(
