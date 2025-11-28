@@ -1360,7 +1360,7 @@ class IS(int):
         # i.e. could lose info if converted to int
         # If so, create an ISfloat instead (if allowed by settings)
         if isinstance(val, float | Decimal | str) and newval != float(val):
-            newval = ISfloat(val, validation_mode)
+            pass
 
         # Checks in case underlying int is >32 bits, DICOM does not allow this
         if not -(2**31) <= newval < 2**31 and validation_mode == config.RAISE:
