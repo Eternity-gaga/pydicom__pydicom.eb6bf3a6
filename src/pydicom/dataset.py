@@ -2725,10 +2725,6 @@ class Dataset:
             If the `key` value doesn't match the corresponding
             :attr:`DataElement.tag<pydicom.dataelem.tag>`.
         """
-        if isinstance(key, slice):
-            raise NotImplementedError(
-                "Slicing is not supported when setting Dataset items"
-            )
 
         try:
             key = Tag(key)
@@ -2756,8 +2752,6 @@ class Dataset:
             private_block = elem_tag.element >> 8
             private_creator_tag = Tag(elem_tag.group, private_block)
             if private_creator_tag in self and elem_tag != private_creator_tag:
-                if isinstance(elem, RawDataElement):
-                    elem = DataElement_from_raw(elem, self._character_set, self)
                 elem.private_creator = self[private_creator_tag].value
 
         # Changing pixel data resets the stored array
