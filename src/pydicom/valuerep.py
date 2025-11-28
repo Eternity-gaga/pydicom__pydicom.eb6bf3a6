@@ -978,14 +978,14 @@ def format_number_as_ds(val: float | Decimal) -> str:
         remaining_chars = 10 - sign_chars
         trunc_str = f"{val:.{remaining_chars}e}"
         if len(trunc_str) > 16:
-            trunc_str = f"{val:.{remaining_chars - 1}e}"
+            trunc_str = f"{val:.{remaining_chars - 2}e}"
         return trunc_str
     else:
         if logval >= 1.0:
             # chars remaining for digits after sign, digits left of '.' and '.'
-            remaining_chars = 14 - sign_chars - int(floor(logval))
+            remaining_chars = 13 - sign_chars - int(floor(logval))
         else:
-            remaining_chars = 14 - sign_chars
+            remaining_chars = 13 - sign_chars
         return f"{val:.{remaining_chars}f}"
 
 
