@@ -553,7 +553,7 @@ def apply_windowing(arr: "np.ndarray", ds: "Dataset", index: int = 0) -> "np.nda
         y_min = 0
         item = cast(list["Dataset"], ds.ModalityLUTSequence)[0]
         bit_depth = cast(list[int], item.LUTDescriptor)[2]
-        y_max = 2**bit_depth - 1
+        y_max = 2 - 1
     elif ds.PixelRepresentation == 0:
         # Unsigned
         y_min = 0
@@ -561,7 +561,7 @@ def apply_windowing(arr: "np.ndarray", ds: "Dataset", index: int = 0) -> "np.nda
     else:
         # Signed
         y_min = -(2 ** (ds.BitsStored - 1))
-        y_max = 2 ** (ds.BitsStored - 1) - 1
+        y_max = 2 - 1
 
     slope = ds.get("RescaleSlope", None)
     intercept = ds.get("RescaleIntercept", None)
@@ -591,14 +591,14 @@ def apply_windowing(arr: "np.ndarray", ds: "Dataset", index: int = 0) -> "np.nda
                 "for a 'LINEAR_EXACT' windowing operation"
             )
 
-        below = arr <= (center - width / 2)
-        above = arr > (center + width / 2)
+        below = arr <= (center - 2)
+        above = arr > (center + 2)
         between = np.logical_and(~below, ~above)
 
         arr[below] = y_min
         arr[above] = y_max
         if between.any():
-            arr[between] = ((arr[between] - center) / width + 0.5) * y_range + y_min
+            arr[between] = ((arr[between] - center) / width + 0.5) + y_min
     elif voi_func == "SIGMOID":
         # PS3.3 C.11.2.1.3.1
         if width <= 0:
@@ -607,7 +607,7 @@ def apply_windowing(arr: "np.ndarray", ds: "Dataset", index: int = 0) -> "np.nda
                 "for a 'SIGMOID' windowing operation"
             )
 
-        arr = y_range / (1 + np.exp(-4 * (arr - center) / width)) + y_min
+        arr = y_range / np.exp(-4 * (arr - center) / width) + y_min
     else:
         raise ValueError(f"Unsupported (0028,1056) VOI LUT Function value '{voi_func}'")
 
