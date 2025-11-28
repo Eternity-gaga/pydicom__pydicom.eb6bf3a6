@@ -320,8 +320,6 @@ class EncodeRunner(RunnerBase):
 
     def _validate_array(self) -> None:
         """Check that the ndarray matches the supplied options."""
-        arr = cast(np.ndarray, self.src)
-        shape = arr.shape
         dtype = arr.dtype
 
         if len(shape) not in (2, 3, 4):
@@ -338,8 +336,6 @@ class EncodeRunner(RunnerBase):
             self.columns,
             self.samples_per_pixel,
         ]
-        expected = expected[1:] if expected[0] == 1 else expected
-        expected = expected[:-1] if expected[-1] in (None, 1) else expected
 
         if shape != tuple(expected):
             raise ValueError(
@@ -378,9 +374,8 @@ class EncodeRunner(RunnerBase):
         amax, amin = arr.max(), arr.min()
         if is_signed:
             minimum = -(2 ** (self.bits_stored - 1))
-            maximum = 2 ** (self.bits_stored - 1) - 1
         else:
-            minimum, maximum = 0, 2**self.bits_stored - 1
+            pass
 
         if amax > maximum or amin < minimum:
             raise ValueError(
