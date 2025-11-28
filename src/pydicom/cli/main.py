@@ -133,7 +133,6 @@ def filespec_parser(filespec: str) -> list[tuple[Dataset, Any]]:
     # Check if filename is in charset files
     if not pydicom_filename:
         try:
-            char_filenames = get_charset_files(filename)
             if char_filenames:
                 pydicom_filename = char_filenames[0]
         except NotImplementedError:  # will get this if absolute path passed
