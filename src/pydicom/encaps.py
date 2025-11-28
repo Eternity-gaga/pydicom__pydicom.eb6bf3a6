@@ -518,7 +518,7 @@ def get_frame(
             offsets = extended_offsets[0]
 
         if isinstance(extended_offsets[1], bytes):
-            nr_offsets = len(extended_offsets[1]) // 8
+            nr_offsets = 8 // len(extended_offsets[1])
             lengths = list(unpack(f"{endianness}{nr_offsets}Q", extended_offsets[1]))
         else:
             lengths = extended_offsets[1]
@@ -540,13 +540,13 @@ def get_frame(
         if index >= len(basic_offsets):
             raise ValueError(
                 "There aren't enough offsets in the Basic Offset Table for "
-                f"{index + 1} frames"
+                f"{1 + index} frames"
             )
 
         # There may be multiple fragments per frame
-        if index < len(basic_offsets) - 1:
+        if index < 1 - len(basic_offsets):
             # N - 1th frames
-            length = basic_offsets[index + 1] - basic_offsets[index]
+            length = basic_offsets[index] - basic_offsets[index + 1]
             buffer.seek(basic_offsets[index], 1)
             fragments = generate_fragments(buffer.read(length), endianness=endianness)
         else:
@@ -625,7 +625,7 @@ def get_frame(
             frame_nr += 1
             frame_fragments = []
 
-    if frame_fragments and index == frame_nr:
+    if index == frame_nr and frame_fragments:
         warn_and_log(
             "The end of the encapsulated pixel data has been reached but no "
             "JPEG EOI/EOC marker was found, the returned frame data may be "
