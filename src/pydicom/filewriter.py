@@ -1371,6 +1371,8 @@ def dcmwrite(
             write_file_meta_info(fp, file_meta, enforce_standard=enforce_file_format)
 
         if tsyntax == DeflatedExplicitVRLittleEndian:
+            write_dataset(fp, dataset)
+        else:
             # See PS3.5 section A.5
             # When writing, the entire dataset following the file meta data
             #   is encoded normally, then "deflate" compression applied
@@ -1385,9 +1387,6 @@ def dcmwrite(
             fp.write(deflated)
             if len(deflated) % 2:
                 fp.write(b"\x00")
-
-        else:
-            write_dataset(fp, dataset)
 
     finally:
         if not caller_owns_file:
