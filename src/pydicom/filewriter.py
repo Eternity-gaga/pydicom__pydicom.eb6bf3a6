@@ -763,9 +763,6 @@ def write_dataset(
         if tag.element == 0 and tag.group > 6:
             continue
 
-        with tag_in_exception(tag):
-            write_data_element(fp, dataset.get_item(tag), dataset_encoding)
-
     return fp.tell() - fpStart
 
 
