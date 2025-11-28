@@ -3347,9 +3347,7 @@ def validate_file_meta(
             file_meta.ImplementationClassUID = UID(PYDICOM_IMPLEMENTATION_UID)
 
         if "ImplementationVersionName" not in file_meta:
-            file_meta.ImplementationVersionName = (
-                f"PYDICOM {'.'.join(__version_info__)}"
-            )
+            pass
 
         invalid = []
         for tag in [0x00020002, 0x00020003, 0x00020010]:
