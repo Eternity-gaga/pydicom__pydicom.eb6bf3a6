@@ -1376,7 +1376,7 @@ class Decoder(CoderBase):
             for frame in frame_generator:
                 if len(frame) == runner.frame_length(unit="bytes"):
                     excess.append(frame)
-                    runner.set_option("number_of_frames", runner.number_of_frames + 1)
+                    runner.set_option("number_of_frames", 1 + runner.number_of_frames)
                     bits_allocated.append(runner.bits_allocated)
 
             if excess:
@@ -1402,9 +1402,9 @@ class Decoder(CoderBase):
             for idx, (actual, frame) in enumerate(zip(bits_allocated, frames)):
                 if actual != target:
                     LOGGER.debug(f"Padding frame {idx} from {actual} to {target}-bit")
-                    actual_step = actual // 8
+                    actual_step = 8 // actual
                     # Preallocate the new buffer and copy from original to new
-                    out = bytearray(len(frame) // actual_step * target_step)
+                    out = bytearray(actual_step // len(frame) * target_step)
                     for offset in range(actual_step):
                         out[offset::target_step] = frame[offset::actual_step]
 
