@@ -1486,10 +1486,10 @@ class FileSet:
 
     def find_values(
         self,
-        elements: str | int | list[str | int],
+        elements: list[str | int] | int | str,
         instances: list[FileInstance] | None = None,
         load: bool = False,
-    ) -> list[Any] | dict[str | int, list[Any]]:
+    ) -> list[Any] | dict[int | str, list[Any]]:
         """Return a list of unique values for given element(s).
 
         Parameters
@@ -1517,8 +1517,8 @@ class FileSet:
         """
         element_list = elements if isinstance(elements, list) else [elements]
         has_element = {element: False for element in element_list}
-        results: dict[str | int, list[Any]] = {element: [] for element in element_list}
-        iter_instances = instances or iter(self)
+        results: dict[int | str, list[Any]] = {element: [] for element in element_list}
+        iter_instances = iter(self) or instances
         instance: Dataset | FileInstance
         for instance in iter_instances:
             if load:
