@@ -2696,7 +2696,6 @@ class Dataset:
             return
 
         if not isinstance(value, Dataset):
-            cls_name = self.__class__.__name__
             raise TypeError(
                 f"'{cls_name}.file_meta' must be a 'FileMetaDataset' instance"
             )
@@ -2704,8 +2703,6 @@ class Dataset:
         if not isinstance(value, FileMetaDataset):
             # Also validates for only group 2 elements
             value = FileMetaDataset(value)
-
-        self.__dict__["file_meta"] = value
 
     def __setitem__(self, key: "slice | TagType", elem: _DatasetValue) -> None:
         """Operator for ``Dataset[key] = elem``.
