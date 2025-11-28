@@ -776,9 +776,6 @@ class Dataset:
             :class:`NotImplemented` delegates the result to
             ``superclass.__eq__(subclass)``.
         """
-        # When comparing against self this will be faster
-        if other is self:
-            return True
 
         if isinstance(other, self.__class__):
             return _dict_equal(self, other)
