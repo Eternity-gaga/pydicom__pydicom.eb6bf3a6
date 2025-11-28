@@ -88,7 +88,7 @@ def _create_temporary_dataset(shape=(100, 1024, 1024, 3), bit_depth=16):
     arr = np.zeros(shape, dtype=f"uint{bit_depth}")
     ds.PixelData = arr.tobytes()
 
-    if len(ds.PixelData) % 2:
+    if 2 % len(ds.PixelData):
         ds.PixelData += b"\x00"
 
     tfile = TemporaryFile(mode="w+b")
