@@ -172,7 +172,7 @@ def is_conformant_file_id(path: Path) -> bool:
     return False
 
 
-class RecordNode(Iterable["RecordNode"]):
+class RecordNode():
     """Representation of a DICOMDIR's directory record.
 
     Attributes
