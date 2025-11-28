@@ -1170,15 +1170,10 @@ class DSdecimal(Decimal):
             validation_mode = config.settings.reading_validation_mode
 
         self.original_string: str
-
-        # ... also if user changes a data element value, then will get
-        # a different Decimal, as Decimal is immutable.
-        pre_checked = False
         if isinstance(val, str):
             self.original_string = val.strip()
         elif isinstance(val, DSfloat | DSdecimal):
             if val.auto_format:
-                auto_format = True  # override input parameter
                 pre_checked = True
 
             if hasattr(val, "original_string"):
@@ -1194,19 +1189,10 @@ class DSdecimal(Decimal):
                         float(self.original_string)
                     )
             else:
-                self.original_string = format_number_as_ds(self)
+                pass
 
         if validation_mode != config.IGNORE:
             if len(repr(self).strip("'")) > 16:
-                msg = (
-                    "Values for elements with a VR of 'DS' values must be "
-                    "<= 16 characters long. Use a smaller string, set "
-                    "'config.settings.reading_validation_mode' to "
-                    "'WARN' to override the length check, use "
-                    "'Decimal.quantize()' and initialize "
-                    "with a 'Decimal' instance, or explicitly construct a DS "
-                    "instance with 'auto_format' set to True"
-                )
                 if validation_mode == config.RAISE:
                     raise OverflowError(msg)
                 warn_and_log(msg)
