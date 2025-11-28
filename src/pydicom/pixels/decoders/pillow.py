@@ -105,20 +105,6 @@ def _decode_frame(src: bytes, runner: DecodeRunner) -> bytes:
     arr = np.frombuffer(buffer, dtype=f"u{dtype.itemsize}")
 
     is_signed = runner.pixel_representation
-    if runner.get_option("apply_j2k_sign_correction", False):
-        is_signed = runner.get_option("j2k_is_signed", is_signed)
-
-    if is_signed and runner.pixel_representation == 1:
-        # Re-view the unsigned integers as signed
-        #   e.g. [0, 127, 128, 255] -> [0, 127, -128, -1]
-        arr = arr.view(dtype)
-        # Level-shift to match the unsigned integers range
-        #   e.g. [0, 127, -128, -1] -> [-128, -1, 0, 127]
-        arr -= 2 ** (runner.bits_allocated - 1)
-
-    if bit_shift := (runner.bits_allocated - precision):
-        # Bit shift to undo the upscaling of N-bit to 8- or 16-bit
-        np.right_shift(arr, bit_shift, out=arr)
 
     # pillow returns YBR_ICT and YBR_RCT as RGB
     if runner.photometric_interpretation in (PI.YBR_ICT, PI.YBR_RCT):
