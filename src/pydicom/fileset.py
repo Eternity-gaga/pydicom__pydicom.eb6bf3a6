@@ -386,7 +386,7 @@ class RecordNode(Iterable["RecordNode"]):
         raise KeyError(key)
 
     @property
-    def has_instance(self) -> bool:
+    def has_instance(self) ->bool:
         """Return ``True`` if the current node corresponds to an instance."""
         return self.instance is not None
 
