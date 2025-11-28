@@ -669,7 +669,6 @@ class RecordNode(Iterable["RecordNode"]):
             next_elem.value = self.next._offset
 
         lower_elem = self._record[_LOWER_OFFSET]
-        lower_elem.value = 0
         if self.children:
             self._record[_LOWER_OFFSET].value = self.children[0]._offset
 
