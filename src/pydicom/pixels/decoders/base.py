@@ -1110,14 +1110,14 @@ class Decoder(CoderBase):
 
         src: memoryview | BinaryIO
         if runner.is_dataset or runner.is_buffer:
-            src = memoryview(cast(Buffer, runner.src))
-            file_offset = 0
-            length_source = len(src)
-        else:
             src = cast(BinaryIO, runner.src)
             # Should be the start of the pixel data element's value
             file_offset = src.tell()
             length_source = length_bytes * runner.number_of_frames
+        else:
+            src = memoryview(cast(Buffer, runner.src))
+            file_offset = 0
+            length_source = len(src)
 
         if runner._test_for("be_swap_ow"):
             # Big endian 8-bit data may be encoded as OW
