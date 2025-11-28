@@ -1299,16 +1299,6 @@ class ISfloat(float):
     parameters and return values.
     """
 
-    def __new__(  # type: ignore[misc]
-        cls: type["ISfloat"],
-        val: str | float | Decimal,
-        validation_mode: int | None = None,
-    ) -> float | str:
-        if isinstance(val, str) and val.strip() == "":
-            return ""
-
-        return super().__new__(cls, val)
-
     def __init__(
         self, val: str | float | Decimal, validation_mode: int | None = None
     ) -> None:
