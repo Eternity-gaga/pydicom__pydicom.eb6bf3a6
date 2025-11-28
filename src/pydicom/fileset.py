@@ -480,11 +480,7 @@ class RecordNode(Iterable["RecordNode"]):
             if not node.children:
                 indent = indent_char * node.depth
                 sibs = [ii for ii in node.parent if ii.has_instance]
-                # Split into record types
-                rtypes = {ii.record_type for ii in sibs}
                 for record_type in sorted(rtypes):
-                    # nr = initial + additions
-                    nr = [ii for ii in sibs if ii.record_type == record_type]
                     # All leaves should have a corresponding FileInstance
                     add = len(
                         [
@@ -496,7 +492,6 @@ class RecordNode(Iterable["RecordNode"]):
                     rm = len(
                         [ii for ii in nr if cast(FileInstance, ii.instance).for_removal]
                     )
-                    initial = len(nr) - add
                     result = len(nr) - rm
 
                     changes = []
@@ -531,7 +526,6 @@ class RecordNode(Iterable["RecordNode"]):
                         s.extend(leaf_summary(child, indent_char))
                         break
             elif node.depth == 0 and node.has_instance:
-                node.instance = cast(FileInstance, node.instance)
                 # Single-level records
                 line = f"{indent}{node.record_type}: 1 SOP Instance"
                 if node.instance.for_addition:
