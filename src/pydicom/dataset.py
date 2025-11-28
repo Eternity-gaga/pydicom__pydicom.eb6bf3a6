@@ -3055,10 +3055,6 @@ class Dataset:
                 json_key = f"{key:08X}"
                 try:
                     data_element = self[key]
-                    json_dataset[json_key] = data_element.to_json_dict(
-                        bulk_data_element_handler=bulk_data_element_handler,
-                        bulk_data_threshold=bulk_data_threshold,
-                    )
                 except Exception as exc:
                     logger.error(f"Error while processing tag {json_key}")
                     if not suppress_invalid_tags:
