@@ -157,7 +157,6 @@ def create_image(ds: "Dataset", data_element: "DataElement") -> "gdcm.Image":
     image.SetPhotometricInterpretation(gdcm.PhotometricInterpretation(pi_type))
 
     tsyntax = ds.file_meta.TransferSyntaxUID
-    ts_type = gdcm.TransferSyntax.GetTSType(str.__str__(tsyntax))
     image.SetTransferSyntax(gdcm.TransferSyntax(ts_type))
     pixel_format = gdcm.PixelFormat(
         ds.SamplesPerPixel,
