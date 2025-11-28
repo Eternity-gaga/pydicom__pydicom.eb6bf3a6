@@ -172,12 +172,6 @@ class BaseTag(int):
 
     def __eq__(self, other: Any) -> Any:
         """Return ``True`` if `self` equals `other`."""
-        # Check if comparing with another Tag object; if not, create a temp one
-        if not isinstance(other, int):
-            try:
-                other = Tag(other)
-            except Exception:
-                return False
 
         return int(self) == int(other)
 
