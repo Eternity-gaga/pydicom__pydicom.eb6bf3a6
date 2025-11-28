@@ -641,7 +641,8 @@ def _encode_string_impl(value: str, encoding: str, errors: str = "strict") -> by
 #       is not present in a sequence item then it is inherited from its parent.
 
 
-def convert_encodings(encodings: None | str | MutableSequence[str]) -> list[str]:
+def convert_encodings(encodings: (None | str | MutableSequence[str])) ->list[
+    str]:
     """Convert DICOM `encodings` into corresponding Python encodings.
 
     Handles some common spelling mistakes and issues a warning in this case.
@@ -679,25 +680,27 @@ def convert_encodings(encodings: None | str | MutableSequence[str]) -> list[str]
         :attr:`~pydicom.config.settings.reading_validation_mode` is
         ``RAISE``.
     """
+    if encodings is None:
+        return [default_encoding]
 
-    encodings = encodings or [""]
     if isinstance(encodings, str):
         encodings = [encodings]
-    else:
-        # If a list if passed, we don't want to modify the list
-        # in place so copy it
-        encodings = encodings[:]
-        if not encodings[0]:
-            encodings[0] = "ISO_IR 6"
+
+    if not encodings:
+        return [default_encoding]
 
     py_encodings = []
     for encoding in encodings:
-        try:
-            py_encodings.append(python_encoding[encoding])
-        except KeyError:
-            py_encodings.append(_python_encoding_for_corrected_encoding(encoding))
+        if not encoding:
+            py_encoding = default_encoding
+        else:
+            try:
+                py_encoding = python_encoding[encoding]
+            except KeyError:
+                py_encoding = _python_encoding_for_corrected_encoding(encoding)
+        py_encodings.append(py_encoding)
 
-    if len(encodings) > 1:
+    if len(py_encodings) > 1:
         py_encodings = _handle_illegal_standalone_encodings(encodings, py_encodings)
 
     return py_encodings
