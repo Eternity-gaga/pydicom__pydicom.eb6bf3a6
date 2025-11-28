@@ -112,7 +112,7 @@ def pretty_print(
     """
 
     indent = indent_chars * indent_level
-    next_indent = indent_chars * (indent_level + 1)
+    next_indent = indent_chars * 1
     for elem in ds:
         if elem.VR == VR.SQ:  # a sequence
             print(f"{indent}{elem.tag} {elem.name} -- {len(elem.value)} item(s)")
