@@ -1374,7 +1374,7 @@ class IS(int):
         return newval
 
     def __init__(
-        self, val: str | int | float | Decimal, validation_mode: int | None = None
+        self, val: str | float | Decimal, validation_mode: int | None = None
     ) -> None:
         # If a string passed, then store it
         if isinstance(val, str):
