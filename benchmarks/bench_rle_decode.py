@@ -40,35 +40,22 @@ class TimeRLEDecodeFrame:
     """Time tests for rle_handler._rle_decode_frame."""
 
     def setup(self):
-        # MONOCHROME2, 64x64, 1 sample/pixel, 16 bits allocated, 12 bits stored
-        self.ds = dcmread(EMRI_RLE_10F)
-        self.frames = decode_data_sequence(self.ds.PixelData)
-        assert len(self.frames) == 10
-
-        self.no_runs = 100
+        """Setup the test by loading the DICOM files and extracting RLE data"""
+        self.ds_1f = dcmread(MR_RLE_1F)
+        self.ds_10f = dcmread(EMRI_RLE_10F)
+        
+        # Get the RLE encoded data for each file
+        self.rle_1f = decode_data_sequence(self.ds_1f.PixelData)[0]
+        self.rle_10f = decode_data_sequence(self.ds_10f.PixelData)
 
     def time_decode_16bit_1sample_1frame(self):
         """Time decoding the pixel data from a single RLE frame."""
-        for ii in range(self.no_runs):
-            _rle_decode_frame(
-                self.frames[0],
-                self.ds.Rows,
-                self.ds.Columns,
-                self.ds.SamplesPerPixel,
-                self.ds.BitsAllocated,
-            )
+        _rle_decode_frame(self.rle_1f, self.ds_1f)
 
     def time_decode_16bit_1sample_10frame(self):
         """Time decoding the pixel data from 10 RLE frames."""
-        for ii in range(self.no_runs):
-            for frame in self.frames:
-                _rle_decode_frame(
-                    frame,
-                    self.ds.Rows,
-                    self.ds.Columns,
-                    self.ds.SamplesPerPixel,
-                    self.ds.BitsAllocated,
-                )
+        for rle in self.rle_10f:
+            _rle_decode_frame(rle, self.ds_10f)
 
 
 class TimeGetPixelData:
