@@ -253,20 +253,12 @@ class _CodesDict:
         """
         # for codes.X, X must be a CID or a scheme designator
         if name.startswith("cid"):
-            if not self.scheme:
-                return _CID_Dict(int(name[3:]))
 
             raise AttributeError("Cannot use a CID with a scheme dictionary")
 
         if name in self._dict.keys():
             # Return concepts limited only the specified scheme designator
             return _CodesDict(scheme=name)
-
-        # If not already narrowed to a particular scheme, is an error
-        if not self.scheme:
-            raise AttributeError(
-                f"'{name}' not recognized as a CID or scheme designator"
-            )
 
         # else try to find in this scheme
         try:
