@@ -485,11 +485,6 @@ def write_number_string(fp: DicomIO, elem: DataElement) -> None:
 
 
 def _format_DA(val: DA | None) -> str:
-    if val is None:
-        return ""
-
-    if hasattr(val, "original_string"):
-        return val.original_string
 
     return val.strftime("%Y%m%d")
 
