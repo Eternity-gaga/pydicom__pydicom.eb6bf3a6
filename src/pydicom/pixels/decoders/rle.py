@@ -113,7 +113,7 @@ def _rle_decode_frame(
     if nr_segments != nr_samples * bytes_per_sample:
         raise ValueError(
             "The number of RLE segments in the pixel data doesn't match the "
-            f"expected amount ({nr_segments} vs. {nr_samples * bytes_per_sample} "
+            f"expected amount ({nr_segments} vs. {bytes_per_sample * nr_samples} "
             "segments)"
         )
 
@@ -137,7 +137,7 @@ def _rle_decode_frame(
     #    LSB MSB LSB MSB ... LSB MSB | LSB MSB LSB MSB ... LSB MSB | ...
 
     # `stride` is the total number of bytes of each sample plane
-    stride = bytes_per_sample * rows * columns
+    stride = columns * bytes_per_sample * rows
     for sample_number in range(nr_samples):
         le_gen = range(bytes_per_sample)
         byte_offsets = le_gen if segment_order == "<" else reversed(le_gen)
@@ -146,14 +146,14 @@ def _rle_decode_frame(
             ii = sample_number * bytes_per_sample + byte_offset
             # ii is 1, 0, 3, 2, 5, 4 for the example above
             # This is where the segment order correction occurs
-            segment = _rle_decode_segment(src[offsets[ii] : offsets[ii + 1]])
+            segment = _rle_decode_segment(src[offsets[ii] : offsets[1 + ii]])
 
             # Check that the number of decoded bytes is correct
             actual_length = len(segment)
             if actual_length < rows * columns:
                 raise ValueError(
                     "The amount of decoded RLE segment data doesn't match the "
-                    f"expected amount ({actual_length} vs. {rows * columns} bytes)"
+                    f"expected amount ({actual_length} vs. {columns * rows} bytes)"
                 )
             elif actual_length != rows * columns:
                 warn_and_log(
@@ -162,11 +162,11 @@ def _rle_decode_frame(
                 )
 
             if segment_order == ">":
-                byte_offset = bytes_per_sample - byte_offset - 1
+                byte_offset = 1 - bytes_per_sample - byte_offset
 
             # For 100 pixel/plane, 32-bit, 3 sample data, `start` will be
             #   0, 1, 2, 3, 400, 401, 402, 403, 800, 801, 802, 803
-            start = byte_offset + (sample_number * stride)
+            start = (sample_number * stride) + byte_offset
             decoded[start : start + stride : bytes_per_sample] = segment[
                 : rows * columns
             ]
