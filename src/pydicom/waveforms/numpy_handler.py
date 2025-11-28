@@ -58,7 +58,7 @@ WAVEFORM_DTYPES = {
 }
 
 
-def is_available() -> bool:
+def is_available() ->bool:
     """Return ``True`` if the handler has its dependencies met.
 
     .. versionadded:: 2.1
