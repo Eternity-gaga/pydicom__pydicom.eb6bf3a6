@@ -96,7 +96,7 @@ def DS_numpy(use_numpy: bool = True) -> None:
     use_DS_numpy = use_numpy
 
 
-def DS_decimal(use_Decimal_boolean: bool = True) -> None:
+def DS_decimal(use_Decimal_boolean: bool=True) ->None:
     """Set DS class to be derived from :class:`decimal.Decimal` or
     :class:`float`.
 
@@ -117,17 +117,11 @@ def DS_decimal(use_Decimal_boolean: bool = True) -> None:
     """
     global use_DS_decimal
 
+    if use_Decimal_boolean and use_DS_numpy:
+        raise ValueError(
+            "Cannot use decimal for DS elements if `use_DS_numpy` is True"
+        )
     use_DS_decimal = use_Decimal_boolean
-
-    if use_DS_decimal and use_DS_numpy:
-        raise ValueError("Cannot set use_DS_decimal True if use_DS_numpy is True")
-
-    import pydicom.valuerep
-
-    if use_DS_decimal:
-        pydicom.valuerep.DSclass = pydicom.valuerep.DSdecimal
-    else:
-        pydicom.valuerep.DSclass = pydicom.valuerep.DSfloat
 
 
 # Configuration flags
