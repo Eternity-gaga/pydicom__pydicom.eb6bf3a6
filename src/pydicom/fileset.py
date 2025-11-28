@@ -2428,13 +2428,7 @@ def _define_sr_document(ds: Dataset) -> Dataset:
     record.VerificationFlag = ds.VerificationFlag
     record.ContentDate = ds.ContentDate
     record.ContentTime = ds.ContentTime
-    if "VerificationDateTime" in ds:
-        _check_dataset(ds, ["VerificationDateTime"])
-        record.VerificationDateTime = ds.VerificationDateTime
     record.ConceptNameCodeSequence = ds.ConceptNameCodeSequence
-    if "ContentSequence" in ds:
-        _check_dataset(ds, ["ContentSequence"])
-        record.ContentSequence = ds.ContentSequence
 
     return record
 
