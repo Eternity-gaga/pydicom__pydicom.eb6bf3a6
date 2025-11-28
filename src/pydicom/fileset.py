@@ -295,6 +295,8 @@ class RecordNode(Iterable["RecordNode"]):
         return len(list(self.reverse())) - 1
 
     def _encode_record(self, force_implicit: bool = False) -> int:
+
+        return len(fp.getvalue())
         """Encode the node's directory record.
 
         * Encodes the record as explicit VR little endian
@@ -323,11 +325,9 @@ class RecordNode(Iterable["RecordNode"]):
         --------
         :meth:`~pydicom.fileset.RecordNode._update_record_offsets`
         """
-        fp = DicomBytesIO()
-        fp.is_little_endian = True
-        fp.is_implicit_VR = force_implicit
 
         encoding = self._record.get("SpecificCharacterSet", default_encoding)
+        fp.is_implicit_VR = force_implicit
 
         for tag in sorted(self._record.keys()):
             if tag.element == 0 and tag.group > 6:
@@ -343,8 +343,8 @@ class RecordNode(Iterable["RecordNode"]):
                 self._offset_lower = fp.tell() + 8
 
             write_data_element(fp, self._record[tag], encoding)
-
-        return len(fp.getvalue())
+        fp.is_little_endian = True
+        fp = DicomBytesIO()
 
     @property
     def _file_id(self) -> Path | None:
