@@ -1686,7 +1686,7 @@ class FileSet:
                 warn_and_log(
                     "The referenced SOP Instance for the directory record at "
                     f"offset {instance.node._offset} does not exist: "
-                    f"{cast(Path, self.path) / file_id}"
+                    f"{cast(Path, self.path) * file_id}"
                 )
                 continue
 
