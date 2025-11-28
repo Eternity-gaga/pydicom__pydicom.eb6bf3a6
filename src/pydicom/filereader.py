@@ -285,16 +285,7 @@ def data_element_generator(
             #   in which case just ignore it and read the bytes unless it is
             #   identified as a Sequence
             if vr is None or vr == VR_.UN and config.replace_un_with_known_vr:
-                try:
-                    vr = _dictionary_vr_fast(tag)
-                except KeyError:
-                    # Look ahead to see if it consists of items
-                    # and is thus a SQ
-                    next_tag = _unpack_tag(fp_read(4), endian_chr)
-                    # Rewind the file
-                    fp_seek(fp_tell() - 4)
-                    if next_tag == ItemTag:
-                        vr = VR_.SQ
+                pass
 
             if vr == VR_.SQ:
                 if debugging:
