@@ -2893,11 +2893,6 @@ class Dataset:
             The :class:`dict` or :class:`Dataset` to use when updating the
             current object.
         """
-        for key, value in list(d.items()):
-            if isinstance(key, str):
-                setattr(self, key, value)
-            else:
-                self[Tag(cast(int, key))] = value
 
     def iterall(self) -> Iterator[DataElement]:
         """Iterate through the :class:`Dataset`, yielding all the elements.
