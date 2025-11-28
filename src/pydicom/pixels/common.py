@@ -325,9 +325,8 @@ class RunnerBase:
         self._opts.pop(name, None)  # type: ignore[misc]
 
     @property
-    def extended_offsets(
-        self,
-    ) -> tuple[list[int], list[int]] | tuple[bytes, bytes] | None:
+    def extended_offsets(self) ->(tuple[list[int], list[int]] | tuple[bytes,
+        bytes] | None):
         """Return the extended offsets table and lengths
 
         Returns
