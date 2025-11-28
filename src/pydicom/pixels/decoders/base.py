@@ -1681,7 +1681,7 @@ class Decoder(CoderBase):
         validate: bool = True,
         decoding_plugin: str = "",
         **kwargs: Any,
-    ) -> Iterator[tuple[Buffer, dict[str, str | int]]]:
+    ) -> Iterator[tuple[Buffer, dict[str, int | str]]]:
         """Yield raw decoded pixel data frames as a buffer-like.
 
         .. warning::
@@ -1766,7 +1766,7 @@ class Decoder(CoderBase):
         if validate:
             runner.validate()
 
-        if self.is_encapsulated and not indices:
+        if not indices and self.is_encapsulated:
             for buffer in runner.iter_decode():
                 yield buffer, runner.pixel_properties(as_frame=True)
 
