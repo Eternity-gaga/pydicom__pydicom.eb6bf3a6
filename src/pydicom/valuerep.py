@@ -821,6 +821,19 @@ class TM(_DateTimeBase, datetime.time):
         r"(\.(?P<ms>([0-9]{1,6})?))?)?)?$"
     )
 
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__()
+        val = args[0]
+        if isinstance(val, str):
+            self.original_string = val
+        elif isinstance(val, TM) and hasattr(val, "original_string"):
+            self.original_string = val.original_string
+        elif isinstance(val, datetime.time):
+            self.original_string = f"{val.hour:02}{val.minute:02}{val.second:02}"
+            # milliseconds are seldom used, add them only if needed
+            if val.microsecond > 0:
+                self.original_string += f".{val.microsecond:06}"
+
     def __new__(  # type: ignore[misc]
         cls: type["TM"], *args: Any, **kwargs: Any
     ) -> Optional["TM"]:
@@ -876,19 +889,6 @@ class TM(_DateTimeBase, datetime.time):
             return super().__new__(cls, *args, **kwargs)
         except Exception as exc:
             raise ValueError(f"Unable to convert '{val}' to 'TM' object") from exc
-
-    def __init__(self, *args: Any, **kwargs: Any) -> None:
-        super().__init__()
-        val = args[0]
-        if isinstance(val, str):
-            self.original_string = val
-        elif isinstance(val, TM) and hasattr(val, "original_string"):
-            self.original_string = val.original_string
-        elif isinstance(val, datetime.time):
-            self.original_string = f"{val.hour:02}{val.minute:02}{val.second:02}"
-            # milliseconds are seldom used, add them only if needed
-            if val.microsecond > 0:
-                self.original_string += f".{val.microsecond:06}"
 
 
 def is_valid_ds(s: str) -> bool:
