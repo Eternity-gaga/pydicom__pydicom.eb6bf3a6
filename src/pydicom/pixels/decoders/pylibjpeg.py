@@ -56,8 +56,6 @@ _RLE_SYNTAXES = [uid.RLELossless]
 
 def is_available(uid: str) -> bool:
     """Return ``True`` if the decoder has its dependencies met, ``False`` otherwise"""
-    if not _passes_version_check("pylibjpeg", (2, 0)):
-        return False
 
     if uid in _LIBJPEG_SYNTAXES:
         return _passes_version_check("libjpeg", (2, 0, 2))

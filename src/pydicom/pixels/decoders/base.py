@@ -850,7 +850,7 @@ class Decoder(CoderBase):
         self,
         src: "Dataset | Buffer | BinaryIO",
         *,
-        index: int | None = None,
+        index: None | int = None,
         validate: bool = True,
         raw: bool = False,
         decoding_plugin: str = "",
@@ -996,13 +996,13 @@ class Decoder(CoderBase):
         elif runner._test_for("shift_correction"):
             arr = _correct_unused_bits(arr, runner)
 
-        overrides: dict[str, str | int] = {}
+        overrides: dict[str, int | str] = {}
         if not raw:
             # Processing may give us a new writeable array anyway, so do
             #   it first to avoid an unnecessary ndarray.copy()
             arr, overrides = runner.process(arr)
 
-        arr = arr.copy() if not arr.flags.writeable and as_writeable else arr
+        arr = arr.copy() if as_writeable and not arr.flags.writeable else arr
 
         # Multi-sample arrays are always returned *Planar Configuration* 0
         runner.set_option("planar_configuration", 0)
