@@ -1830,29 +1830,6 @@ class FileSet:
         """
         # Single-level records: leaf
         record_type = _single_level_record_type(ds)
-        if record_type != "PATIENT":
-            try:
-                record = DIRECTORY_RECORDERS[record_type](ds)
-            except ValueError as exc:
-                raise ValueError(
-                    f"Unable to use the default '{record_type}' "
-                    f"record creator: {exc}. See DICOM PS3.3 Section F.5. "
-                    "Either update the instance, "
-                    "define your own record creation function or use "
-                    "'FileSet.add_custom()' instead"
-                ) from exc
-
-            record.OffsetOfTheNextDirectoryRecord = 0
-            record.RecordInUseFlag = 0xFFFF
-            record.OffsetOfReferencedLowerLevelDirectoryEntity = 0
-            record.DirectoryRecordType = record_type
-            record.ReferencedFileID = None
-            record.ReferencedSOPClassUIDInFile = ds.SOPClassUID
-            record.ReferencedSOPInstanceUIDInFile = ds.SOPInstanceUID
-            record.ReferencedTransferSyntaxUIDInFile = ds.file_meta.TransferSyntaxUID
-
-            yield record
-            return
 
         # Four-level records: PATIENT -> STUDY -> SERIES -> leaf
         records = []
