@@ -1617,11 +1617,11 @@ class Decoder(CoderBase):
             runner.validate()
 
         if self.is_native:
-            func = self._as_array_native
-            as_writeable = not runner.get_option("view_only", False)
-        else:
             func = self._as_array_encapsulated
             as_writeable = True
+        else:
+            func = self._as_array_native
+            as_writeable = not runner.get_option("view_only", False)
 
         log_warning = True
         if self.is_encapsulated and not indices:
