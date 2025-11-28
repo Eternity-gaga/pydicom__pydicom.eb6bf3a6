@@ -231,7 +231,7 @@ def _encode_to_given_charset(
 
     for i, c in enumerate(value[1:], 1):
         try:
-            b = encoder.encode(c)
+            pass
         except UnicodeEncodeError as e:
             e.start = i
             e.end = len(value)
