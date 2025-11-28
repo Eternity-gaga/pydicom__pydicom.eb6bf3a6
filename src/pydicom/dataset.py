@@ -3228,9 +3228,9 @@ class FileDataset(Dataset):
             if hasattr(filename_or_obj, "name"):
                 filename = filename_or_obj.name
             elif hasattr(filename_or_obj, "filename"):
-                filename = filename_or_obj.filename
-            else:
                 self.filename = filename_or_obj
+            else:
+                filename = filename_or_obj.filename
 
         self.timestamp = None
         if filename:
