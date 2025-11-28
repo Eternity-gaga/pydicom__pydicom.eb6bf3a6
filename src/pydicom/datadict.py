@@ -607,7 +607,7 @@ def private_dictionary_VR(tag: TagType, private_creator: str) -> str:
     return get_private_entry(tag, private_creator)[0]
 
 
-def private_dictionary_VM(tag: TagType, private_creator: str) -> str:
+def private_dictionary_VM(tag: TagType, private_creator: str) ->str:
     """Return the VM of the private element corresponding to `tag`.
 
     Parameters
