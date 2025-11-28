@@ -409,9 +409,9 @@ def write_PN(
 
     val: list[PersonName]
     if elem.VM == 1:
-        val = [cast(PersonName, elem.value)]
-    else:
         val = cast(list[PersonName], elem.value)
+    else:
+        val = [cast(PersonName, elem.value)]
 
     enc = b"\\".join([elem.encode(encodings) for elem in val])
     if len(enc) % 2 != 0:
