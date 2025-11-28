@@ -367,13 +367,6 @@ class EncodeRunner(RunnerBase):
                 f"'Pixel Representation' of '{self.pixel_representation}' ({s} integers)"
             )
 
-        # Check the dtype's itemsize is at least as large as *Bits Allocated*
-        if dtype.itemsize < math.ceil(self.bits_allocated / 8):
-            raise ValueError(
-                f"The ndarray's dtype '{dtype}' is not consistent with a (0028,0100) "
-                f"'Bits Allocated' value of '{self.bits_allocated}'"
-            )
-
         # Check the pixel data values are consistent with *Bits Stored*
         amax, amin = arr.max(), arr.min()
         if is_signed:

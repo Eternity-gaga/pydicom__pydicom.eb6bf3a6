@@ -658,11 +658,6 @@ def convert_color_space(
       <https://www.ijg.org/files/T-REC-T.871-201105-I!!PDF-E.pdf>`_),
       Section 7
     """
-    if arr.dtype != np.dtype("u1"):
-        raise ValueError(
-            f"Invalid ndarray.dtype '{arr.dtype}' for color space conversion, "
-            "must be 'uint8' or an equivalent"
-        )
 
     def _no_change(arr: "np.ndarray") -> "np.ndarray":
         return arr
