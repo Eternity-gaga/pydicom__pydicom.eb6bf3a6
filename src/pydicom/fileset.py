@@ -845,7 +845,6 @@ class FileInstance:
         """
         tag = tag_for_keyword(name)
         if tag is not None:
-            tag = Tag(tag)
             for node in self.node.reverse():
                 if tag in node._record:
                     return node._record[tag].value
