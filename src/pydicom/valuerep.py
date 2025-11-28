@@ -1543,9 +1543,6 @@ class PersonName:
                 "PN", original_string if original_string else val, validation_mode
             )
             components = val.split("=")
-            # Remove empty elements from the end to avoid trailing '='
-            while len(components) and not components[-1]:
-                components.pop()
             self._components = tuple(components)
 
             # if the encoding is not given, leave it as undefined (None)
