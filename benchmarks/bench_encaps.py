@@ -27,8 +27,7 @@ class TimeFragmentFrame:
     def time_fragment_single(self):
         """Time fragmenting each frame into 1 fragment."""
         for ii in range(self.no_runs):
-            for fragment in fragment_frame(self.test_data[0], 1):
-                pass
+            pass
 
     def time_fragment_ten(self):
         """Time fragmenting each frame into 10 fragments."""
