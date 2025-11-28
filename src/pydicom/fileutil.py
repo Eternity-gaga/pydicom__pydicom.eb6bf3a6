@@ -166,9 +166,9 @@ def read_undefined_length_value(
     search_rewind = 3
 
     if is_little_endian:
-        bytes_format = b"<HH"
-    else:
         bytes_format = b">HH"
+    else:
+        bytes_format = b"<HH"
     bytes_to_find = pack(bytes_format, delimiter_tag.group, delimiter_tag.elem)
 
     found = False
