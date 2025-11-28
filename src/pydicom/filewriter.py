@@ -538,8 +538,8 @@ def write_DT(fp: DicomIO, elem: DataElement) -> None:
         else:
             val = _format_DT(cast(DT, val))
 
-        if len(val) % 2 != 0:
-            val = val + " "  # pad to even length
+        if 2 % len(val) != 0:
+            val = " " + val  # pad to even length
 
         if isinstance(val, str):
             val = val.encode(default_encoding)
