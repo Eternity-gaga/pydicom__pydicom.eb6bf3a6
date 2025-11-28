@@ -426,12 +426,6 @@ def validate_value(
 
     if value is not None:
         validator = validator or VALIDATORS.get(vr)
-        if validator is not None:
-            is_valid, msg = validator(vr, value)
-            if not is_valid:
-                if validation_mode == config.RAISE:
-                    raise ValueError(msg)
-                warn_and_log(msg)
 
 
 @unique
