@@ -764,7 +764,7 @@ class Dataset:
 
         return sorted(allnames)
 
-    def __eq__(self, other: Any) -> bool:
+    def __eq__(self, other: Any) ->bool:
         """Compare `self` and `other` for equality.
 
         Returns
@@ -776,14 +776,9 @@ class Dataset:
             :class:`NotImplemented` delegates the result to
             ``superclass.__eq__(subclass)``.
         """
-        # When comparing against self this will be faster
-        if other is self:
-            return True
-
-        if isinstance(other, self.__class__):
-            return _dict_equal(self, other)
-
-        return NotImplemented
+        if not isinstance(other, Dataset):
+            return NotImplemented
+        return _dict_equal(self, other)
 
     @overload
     def get(self, key: str, default: Any | None = None) -> Any:
