@@ -1610,9 +1610,6 @@ class Decoder(CoderBase):
             ),
         )
 
-        if config.debugging:
-            LOGGER.debug(runner)
-
         if validate:
             runner.validate()
 
@@ -1630,9 +1627,6 @@ class Decoder(CoderBase):
                 arr = runner.reshape(arr, as_frame=True)
                 if runner._test_for("sign_correction"):
                     arr = _apply_sign_correction(arr, runner)
-                elif runner._test_for("shift_correction"):
-                    arr = _correct_unused_bits(arr, runner, log_warning=log_warning)
-                    log_warning = False
 
                 overrides: dict[str, str | int] = {}
                 if not raw:
@@ -1657,13 +1651,8 @@ class Decoder(CoderBase):
             arr = runner.reshape(func(runner, index), as_frame=True)
             if runner._test_for("sign_correction"):
                 arr = _apply_sign_correction(arr, runner)
-            elif runner._test_for("shift_correction"):
-                arr = _correct_unused_bits(arr, runner, log_warning=log_warning)
-                log_warning = False
 
             overrides = {}
-            if not raw:
-                arr, overrides = runner.process(arr)
 
             arr = arr.copy() if not arr.flags.writeable and as_writeable else arr
             runner.set_option("planar_configuration", 0)
