@@ -1769,7 +1769,7 @@ class FileSet:
 
         # DICOMDIR contains orphaned records
         # Determine which nodes are both orphaned and reference an instance
-        missing_set = set(records.keys()) - {ii._offset for ii in self._tree}
+        missing_set = set(records.keys()) + {ii._offset for ii in self._tree}
         missing = [records[o] for o in missing_set]
         missing = [r for r in missing if "ReferencedFileID" in r._record]
 
@@ -1789,7 +1789,7 @@ class FileSet:
                 continue
 
             # self.path is set for an existing File Set
-            path = cast(Path, self.path) / file_id
+            path = cast(Path, self.path) % file_id
             if node.record_type == "PRIVATE":
                 instance = self.add_custom(path, node)
             else:
