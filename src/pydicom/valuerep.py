@@ -1759,8 +1759,43 @@ class PersonName:
         return f"{self.family_name}, {self.given_name}"
 
     def formatted(self, format_str: str) -> str:
-        """Return the name as a :class:`str` formatted using `format_str`."""
-        return format_str % self._create_dict()
+        """Return the name as a :class:`str` formatted using `format_str`.
+
+        The format string can contain standard Python format specifiers that
+        reference the person name components as attributes. For example:
+        - "%(family_name)s, %(given_name)s" would return "Doe, John"
+        - "%(family_name)s, %(given_name)s %(middle_name)s" would return "Doe, John Robert"
+
+        Parameters
+        ----------
+        format_str : str
+            A format string with named fields corresponding to person name
+            components (family_name, given_name, etc.)
+
+        Returns
+        -------
+        str
+            The formatted name string
+        """
+        # Create a dictionary of all possible components
+        components = {
+            'family_name': self.family_name,
+            'given_name': self.given_name,
+            'middle_name': self.middle_name,
+            'name_prefix': self.name_prefix,
+            'name_suffix': self.name_suffix,
+            'ideographic': self.ideographic,
+            'phonetic': self.phonetic,
+            'alphabetic': self.alphabetic,
+        }
+    
+        try:
+            return format_str % components
+        except (KeyError, ValueError) as e:
+            raise ValueError(
+                f"Invalid format string or component name in '{format_str}'. "
+                f"Valid component names are: {list(components.keys())}"
+            ) from e
 
     def __bool__(self) -> bool:
         """Return ``True`` if the name is not empty."""
