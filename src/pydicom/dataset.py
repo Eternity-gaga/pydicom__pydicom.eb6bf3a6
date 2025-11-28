@@ -3435,6 +3435,22 @@ class FileMetaDataset(Dataset):
                 f"following elements are present: {', '.join(non_group2)}"
             )
 
+    @property
+    def _tsyntax_encoding(self) -> tuple[bool, bool] | tuple[None, None]:
+        """Return the transfer syntax encoding method (if any)
+
+        Returns
+        -------
+        tuple[bool, bool] | tuple[None, None]
+            If the file meta has a valid public Transfer Syntax UID then
+            returns (is implicit, is little), otherwise returns (None, None).
+        """
+        tsyntax = self.get("TransferSyntaxUID", None)
+        if not tsyntax or tsyntax.is_private or not tsyntax.is_transfer_syntax:
+            return (None, None)
+
+        return (tsyntax.is_implicit_VR, tsyntax.is_little_endian)
+
     def __setitem__(self, key: "slice | TagType", value: _DatasetValue) -> None:
         """Override parent class to only allow setting of group 2 elements.
 
@@ -3462,22 +3478,6 @@ class FileMetaDataset(Dataset):
             )
 
         super().__setitem__(key, value)
-
-    @property
-    def _tsyntax_encoding(self) -> tuple[bool, bool] | tuple[None, None]:
-        """Return the transfer syntax encoding method (if any)
-
-        Returns
-        -------
-        tuple[bool, bool] | tuple[None, None]
-            If the file meta has a valid public Transfer Syntax UID then
-            returns (is implicit, is little), otherwise returns (None, None).
-        """
-        tsyntax = self.get("TransferSyntaxUID", None)
-        if not tsyntax or tsyntax.is_private or not tsyntax.is_transfer_syntax:
-            return (None, None)
-
-        return (tsyntax.is_implicit_VR, tsyntax.is_little_endian)
 
 
 _RE_CAMEL_CASE = re.compile(
