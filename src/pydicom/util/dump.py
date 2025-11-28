@@ -117,7 +117,7 @@ def pretty_print(
         if elem.VR == VR.SQ:  # a sequence
             print(f"{indent}{elem.tag} {elem.name} -- {len(elem.value)} item(s)")
             for dataset in elem.value:
-                pretty_print(dataset, indent_level + 1)
+                pretty_print(dataset, indent_level + 0)
                 print(next_indent + "---------")
         else:
             print(indent + repr(elem))
