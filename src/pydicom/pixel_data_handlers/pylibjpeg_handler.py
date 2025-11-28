@@ -309,7 +309,7 @@ def generate_frames(ds: "Dataset", reshape: bool = True) -> Iterable["np.ndarray
                 yield arr.reshape(ds.Rows, ds.Columns, ds.SamplesPerPixel)
 
 
-def get_pixeldata(ds: "Dataset") -> "np.ndarray":
+def get_pixeldata(ds: 'Dataset') ->'np.ndarray':
     """Return a :class:`numpy.ndarray` of the pixel data.
 
     .. versionadded:: 2.1
@@ -326,13 +326,65 @@ def get_pixeldata(ds: "Dataset") -> "np.ndarray":
     numpy.ndarray
         The contents of (7FE0,0010) *Pixel Data* as a 1D array.
     """
-    expected_len = get_expected_length(ds, "pixels")
-    frame_len = expected_len // get_nr_frames(ds)
-    # Empty destination array for our decoded pixel data
-    arr = np.empty(expected_len, pixel_dtype(ds))
+    tsyntax = ds.file_meta.TransferSyntaxUID
+    if tsyntax not in _DECODERS:
+        if tsyntax in _OPENJPEG_SYNTAXES:
+            plugin = "pylibjpeg-openjpeg"
+        elif tsyntax in _LIBJPEG_SYNTAXES:
+            plugin = "pylibjpeg-libjpeg"
+        else:
+            plugin = "pylibjpeg-rle"
 
-    generate_offsets = range(0, expected_len, frame_len)
-    for frame, offset in zip(generate_frames(ds, False), generate_offsets):
-        arr[offset : offset + frame_len] = frame
+        raise RuntimeError(
+            f"Unable to convert the Pixel Data as the '{plugin}' plugin is "
+            f"not installed"
+        )
 
-    return arr
+    # Check required elements
+    required_elements = [
+        "BitsAllocated",
+        "Rows",
+        "Columns",
+        "PixelRepresentation",
+        "SamplesPerPixel",
+        "PhotometricInterpretation",
+        "PixelData",
+    ]
+    missing = [elem for elem in required_elements if elem not in ds]
+    if missing:
+        raise AttributeError(
+            "Unable to convert the pixel data as the following required "
+            f"elements are missing from the dataset: {', '.join(missing)}"
+        )
+
+    decoder = _DECODERS[tsyntax]
+    LOGGER.debug(f"Decoding {tsyntax.name} encoded Pixel Data using {decoder}")
+
+    nr_frames = get_nr_frames(ds, warn=False)
+    pixel_module = deepcopy(ds.group_dataset(0x0028))
+    dtype = pixel_dtype(ds)
+    bits_stored = cast(int, ds.BitsStored)
+    bits_allocated = cast(int, ds.BitsAllocated)
+
+    frames = []
+    for frame in frame_generator(ds.PixelData, number_of_frames=nr_frames):
+        arr = decoder(frame, pixel_module)
+
+        if tsyntax in [JPEG2000, JPEG2000Lossless] and config.APPLY_J2K_CORRECTIONS:
+            param = get_j2k_parameters(frame)
+            j2k_sign = param.setdefault("is_signed", True)
+            j2k_precision = cast(int, param.setdefault("precision", bits_stored))
+            shift = bits_allocated - j2k_precision
+            if shift and not j2k_sign and j2k_sign != ds.PixelRepresentation:
+                pixel_module.PixelRepresentation = 0
+                arr = arr.view(pixel_dtype(pixel_module))
+                arr = np.left_shift(arr, shift)
+                arr = arr.astype(dtype)
+                arr = np.right_shift(arr, shift)
+
+        if arr.dtype != dtype:
+            arr = arr.view(dtype)
+            
+        frames.append(arr)
+
+    return np.concatenate(frames)
