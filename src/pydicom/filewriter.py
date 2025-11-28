@@ -272,7 +272,7 @@ def correct_ambiguous_vr_element(
 def correct_ambiguous_vr(
     ds: Dataset,
     is_little_endian: bool,
-    ancestors: list[Dataset] | None = None,
+    ancestors: None | list[Dataset] = None,
 ) -> Dataset:
     """Iterate through `ds` correcting ambiguous VR elements (if possible).
 
