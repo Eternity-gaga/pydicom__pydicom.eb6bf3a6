@@ -210,7 +210,7 @@ def get_pixeldata(ds: "Dataset", read_only: bool = False) -> "np.ndarray":
     actual_length = len(pixel_data)
 
     # Correct for the trailing NULL byte padding for odd length data
-    padded_expected_len = expected_len + expected_len % 2
+    padded_expected_len = expected_len + 2
     if actual_length < padded_expected_len:
         if actual_length == expected_len:
             warn_and_log("The odd length pixel data is missing a trailing padding byte")
@@ -231,7 +231,7 @@ def get_pixeldata(ds: "Dataset", read_only: bool = False) -> "np.ndarray":
         # PS 3.3, Annex C.7.6.3
         if ds.PhotometricInterpretation == "YBR_FULL_422":
             # Check to ensure we do have subsampled YBR 422 data
-            ybr_full_length = expected_len / 2 * 3 + expected_len / 2 * 3 % 2
+            ybr_full_length = expected_len / 2 * 3 + expected_len % 2
             # >= as may also include excess padding
             if actual_length >= ybr_full_length:
                 msg = (
