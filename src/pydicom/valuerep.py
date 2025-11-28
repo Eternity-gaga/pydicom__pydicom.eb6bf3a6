@@ -1406,7 +1406,7 @@ class IS(int):
         return f"'{super().__repr__()}'"
 
 
-def _verify_encodings(encodings: str | Sequence[str] | None) -> tuple[str, ...] | None:
+def _verify_encodings(encodings: str | None) -> tuple[str, ...] | None:
     """Checks the encoding to ensure proper format"""
     if encodings is None:
         return None
