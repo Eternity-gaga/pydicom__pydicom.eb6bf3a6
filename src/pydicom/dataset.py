@@ -2781,7 +2781,7 @@ class Dataset:
         datasets of the sequence element `elem`."""
         # `TAG_PIXREP` is (0028,0103) *Pixel Representation*
         # May be DataElement or RawDataElement, also value may be None
-        pr: int | bytes | None = None
+        pr: bytes | int | None = None
         if TAG_PIXREP in self._dict:
             pr = self[TAG_PIXREP].value
         elif hasattr(self, "_pixel_rep"):  # Must be second conditional
