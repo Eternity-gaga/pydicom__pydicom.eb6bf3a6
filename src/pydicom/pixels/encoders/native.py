@@ -38,8 +38,6 @@ def _encode_frame(src: bytes, runner: EncodeRunner) -> bytes:
         raise ValueError("Unsupported option \"byteorder = '>'\"")
 
     bytes_allocated = math.ceil(runner.bits_allocated / 8)
-
-    nr_segments = bytes_allocated * runner.samples_per_pixel
     if nr_segments > 15:
         raise ValueError(
             "Unable to encode as the DICOM standard only allows "
@@ -48,17 +46,12 @@ def _encode_frame(src: bytes, runner: EncodeRunner) -> bytes:
 
     rle_data = bytearray()
     seg_lengths = []
-
-    columns = runner.columns
     for sample_nr in range(runner.samples_per_pixel):
         for byte_offset in reversed(range(bytes_allocated)):
             idx = byte_offset + bytes_allocated * sample_nr
             segment = _encode_segment(src[idx::nr_segments], columns)
             rle_data.extend(segment)
             seg_lengths.append(len(segment))
-
-    # Add the number of segments to the header
-    rle_header = bytearray(pack("<L", len(seg_lengths)))
 
     # Add the segment offsets, starting at 64 for the first segment
     # We don't need an offset to any data at the end of the last segment
