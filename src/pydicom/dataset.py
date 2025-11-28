@@ -2679,10 +2679,6 @@ class Dataset:
                     f"Camel case attribute '{name}' used which is not in the "
                     "element keyword data dictionary"
                 )
-                if config.INVALID_KEYWORD_BEHAVIOR == "WARN":
-                    warn_and_log(msg)
-                elif config.INVALID_KEYWORD_BEHAVIOR == "RAISE":
-                    raise ValueError(msg)
 
             # name not in dicom dictionary - setting a non-dicom instance
             # attribute
