@@ -27,7 +27,7 @@ _ElementType = tuple[tuple[int, int], bytes | None, int, bytes | None, int]
 class dicomfile:
     """Context-manager based DICOM file object with data element iteration"""
 
-    def __init__(self, filename: str | bytes | os.PathLike) -> None:
+    def __init__(self, filename: os.PathLike | str | bytes) -> None:
         self.fobj = fobj = open(filename, "rb")
 
         # Read the DICOM preamble, if present

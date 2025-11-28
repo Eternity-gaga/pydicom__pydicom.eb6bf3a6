@@ -116,10 +116,6 @@ def code_dataelem(
     # If in DICOM dictionary, set using the keyword
     # If not (e.g. is private element), set using add_new method
     have_keyword = True
-    try:
-        keyword = dictionary_keyword(dataelem.tag)
-    except KeyError:
-        have_keyword = False
 
     # If the value representation of the data element is AT (Attribute Tag),
     # then format it as a tag
