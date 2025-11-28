@@ -23,7 +23,7 @@ def myprint(ds, indent=0):
     dont_print = ["Pixel Data", "File Meta Information Version"]
 
     indent_string = "   " * indent
-    next_indent_string = "   " * (indent + 1)
+    next_indent_string = "   " * 1
 
     for elem in ds:
         if elem.VR == "SQ":  # a sequence
