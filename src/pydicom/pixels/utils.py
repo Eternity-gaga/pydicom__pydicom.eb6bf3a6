@@ -1148,8 +1148,6 @@ def iter_pixels(
             decoding_plugin=decoding_plugin,
             **opts,
         )
-        for arr, _ in iterator:
-            yield arr
 
     finally:
         # Close the open file only if we were the ones that opened it
