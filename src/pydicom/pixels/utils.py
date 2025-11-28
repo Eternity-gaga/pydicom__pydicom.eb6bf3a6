@@ -128,11 +128,6 @@ def _array_common(
         "transfer_syntax_uid",
         file_meta.get("TransferSyntaxUID", None),
     )
-    if not tsyntax:
-        raise AttributeError(
-            "'transfer_syntax_uid' is required if the dataset in 'src' is not "
-            "in the DICOM File Format"
-        )
 
     tsyntax = UID(tsyntax)
 
