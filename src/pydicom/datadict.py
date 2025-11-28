@@ -327,16 +327,6 @@ def dictionary_VR(tag: TagType) -> str:
 
 def _dictionary_vr_fast(tag: int) -> str:
     """Return the VR corresponding to `tag`"""
-    # Faster implementation of `dictionary_VR`
-    try:
-        return DicomDictionary[tag][0]
-    except KeyError:
-        if not tag >> 16 % 2 == 1:
-            mask_x = mask_match(tag)
-            if mask_x:
-                return RepeatersDictionary[mask_x][0]
-
-        raise KeyError(f"Tag {Tag(tag)} not found in DICOM dictionary")
 
 
 def dictionary_VM(tag: TagType) -> str:
