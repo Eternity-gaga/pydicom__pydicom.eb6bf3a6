@@ -1227,7 +1227,7 @@ class Decoder(CoderBase):
         validate: bool = True,
         decoding_plugin: str = "",
         **kwargs: Any,
-    ) -> tuple[Buffer, dict[str, str | int]]:
+    ) -> tuple[Buffer, dict[str, int | str]]:
         """Return the raw decoded pixel data as a buffer-like.
 
         .. warning::
