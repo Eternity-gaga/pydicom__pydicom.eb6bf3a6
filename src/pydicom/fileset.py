@@ -1264,12 +1264,6 @@ class FileSet:
             continue
 
         file_ids = []
-        for instance in self:
-            file_ids.append(instance.ReferencedFileID)
-            dst = path / Path(instance.FileID)
-            dst.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(instance.path, dst)
-            instance.node._record.ReferencedFileID = instance.FileID.split(os.path.sep)
 
         # Create the DICOMDIR file
         p = path / "DICOMDIR"
