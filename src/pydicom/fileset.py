@@ -1799,7 +1799,7 @@ class FileSet:
             instance.node._record.ReferencedFileID = original_value
 
     @property
-    def path(self) -> str | None:
+    def path(self) -> None | str:
         """Return the absolute path to the File-set root directory as
         :class:`str` (if set) or ``None`` otherwise.
         """
