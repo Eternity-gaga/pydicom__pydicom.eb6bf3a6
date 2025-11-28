@@ -116,15 +116,6 @@ def generate_filename(
     idx = start
     b = len(chars)
     length = 8 - len(prefix)
-    while idx < b**length:
-        n = idx
-        suffix = ""
-        while n:
-            suffix += chars[n % b]
-            n //= b
-
-        yield f"{prefix}{suffix[::-1]:>0{length}}"
-        idx += 1
 
 
 def is_conformant_file_id(path: Path) -> bool:
