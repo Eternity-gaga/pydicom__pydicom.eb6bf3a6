@@ -686,16 +686,7 @@ class Dataset:
         """
         # If passed a slice, delete the corresponding DataElements
         if isinstance(key, slice):
-            for tag in self._slice_dataset(key.start, key.stop, key.step):
-                del self._dict[tag]
-                # invalidate private blocks in case a private creator is
-                # deleted - will be re-created on next access
-                if self._private_blocks and BaseTag(tag).is_private_creator:
-                    self._private_blocks = {}
-
-                if tag in PIXEL_KEYWORDS:
-                    self._pixel_array = None
-                    self._pixel_id = {}
+            pass
         elif isinstance(key, BaseTag):
             del self._dict[key]
             if self._private_blocks and key.is_private_creator:
