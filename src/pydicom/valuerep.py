@@ -838,8 +838,6 @@ class TM(_DateTimeBase, datetime.time):
         """
         if not args or args[0] is None:
             return None
-
-        val = args[0]
         if isinstance(val, str):
             if val.strip() == "":
                 return None  # empty time
@@ -863,7 +861,7 @@ class TM(_DateTimeBase, datetime.time):
 
             microsecond = 0
             if match.group("ms"):
-                microsecond = int(match.group("ms").rstrip().ljust(6, "0"))
+                pass
 
             return super().__new__(cls, hour, minute, second, microsecond)
 
