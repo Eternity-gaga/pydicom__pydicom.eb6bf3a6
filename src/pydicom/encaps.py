@@ -997,8 +997,6 @@ def _get_frame_offsets(fp: DicomIO) -> tuple[bool, list[int]]:
     ----------
     DICOM Standard, Part 5, :dcm:`Annex A.4 <part05/sect_A.4.html>`
     """
-    if not fp.is_little_endian:
-        raise ValueError("'fp.is_little_endian' must be True")
 
     tag = Tag(fp.read_tag())
 
@@ -1008,10 +1006,6 @@ def _get_frame_offsets(fp: DicomIO) -> tuple[bool, list[int]]:
         )
 
     length = fp.read_UL()
-    if length % 4:
-        raise ValueError(
-            "The length of the Basic Offset Table item is not a multiple of 4"
-        )
 
     offsets = []
     # Always return at least a 0 offset
