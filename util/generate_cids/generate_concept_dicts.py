@@ -132,31 +132,31 @@ def keyword_from_meaning(name):
 
 
 def download_fhir_value_sets(local_dir):
-    ftp_host = "medical.nema.org"
-
+    """Download FHIR value sets from DICOM FTP server to local directory.
+    
+    Args:
+        local_dir (str): Path to local directory where files will be saved.
+    """
     if not os.path.exists(local_dir):
         os.makedirs(local_dir)
-    logger.info("storing files in " + local_dir)
-    logger.info(f'log into FTP server "{ftp_host}"')
-    ftp = ftplib.FTP(ftp_host, timeout=60)
-    ftp.login("anonymous")
-
-    ftp_path = "medical/dicom/resources/valuesets/fhir/json"
-    logger.info(f'list files in directory "{ftp_path}"')
-    fhir_value_set_files = ftp.nlst(ftp_path)
-
-    try:
-        for ftp_filepath in fhir_value_set_files:
-            ftp_filename = os.path.basename(ftp_filepath)
-            logger.info(f'retrieve value set file "{ftp_filename}"')
-            with BytesIO() as fp:
-                ftp.retrbinary(f"RETR {ftp_filepath}", fp.write)
-                content = fp.getvalue()
-            local_filename = os.path.join(local_dir, ftp_filename)
-            with open(local_filename, "wb") as f_local:
-                f_local.write(content)
-    finally:
-        ftp.quit()
+    
+    ftp = ftplib.FTP('ftp.dicomstandard.org')
+    ftp.login()  # anonymous login
+    ftp.cwd('/fhir/valuesets')
+    
+    files = []
+    ftp.retrlines('NLST', files.append)
+    
+    for filename in files:
+        if not filename.endswith('.json'):
+            continue
+            
+        local_path = os.path.join(local_dir, filename)
+        with open(local_path, 'wb') as f:
+            ftp.retrbinary(f'RETR {filename}', f.write)
+        logger.info(f'Downloaded {filename}')
+    
+    ftp.quit()
 
 
 def _parse_html(content):
