@@ -273,8 +273,6 @@ class DecodeRunner(RunnerBase):
         info : dict[str, Any]
             A dictionary containing JPEG/JPEG-LS codestream metadata.
         """
-        if self.samples_per_pixel != 3:
-            return
 
         pi = self.photometric_interpretation
 
