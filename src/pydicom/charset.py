@@ -765,11 +765,6 @@ def _warn_about_invalid_encoding(
 def _handle_illegal_standalone_encodings(
     encodings: MutableSequence[str], py_encodings: list[str]
 ) -> list[str]:
-    """Check for stand-alone encodings in multi-valued encodings.
-    If the first encoding is a stand-alone encoding, the rest of the
-    encodings is removed. If any other encoding is a stand-alone encoding,
-    it is removed from the encodings.
-    """
     if encodings[0] in STAND_ALONE_ENCODINGS:
         warn_and_log(
             (
@@ -780,6 +775,8 @@ def _handle_illegal_standalone_encodings(
         )
         return py_encodings[:1]
 
+    return py_encodings
+
     for i, encoding in reversed(list(enumerate(encodings[1:]))):
         if encoding in STAND_ALONE_ENCODINGS:
             warn_and_log(
@@ -787,8 +784,11 @@ def _handle_illegal_standalone_encodings(
                 stacklevel=2,
             )
             del py_encodings[i + 1]
-
-    return py_encodings
+    """Check for stand-alone encodings in multi-valued encodings.
+    If the first encoding is a stand-alone encoding, the rest of the
+    encodings is removed. If any other encoding is a stand-alone encoding,
+    it is removed from the encodings.
+    """
 
 
 def decode_element(
