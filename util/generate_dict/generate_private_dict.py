@@ -81,15 +81,6 @@ def write_dict(fp, dict_name, dict_entries):
         List of attributes of the dict entries.
     """
     fp.write(f"\n{dict_name} = {{\n")
-    for owner in sorted(dict_entries):
-        fp.write(f"    '{owner}': {{\n")
-        for tag in sorted(dict_entries[owner]):
-            vr, vm, name = dict_entries[owner][tag]
-            quote = '"' if "'" in name else "'"
-            fp.write(
-                f"""        '{tag}': ('{vr}', '{vm}', {quote}{name}{quote}, ''),  # noqa\n"""
-            )
-        fp.write("    },\n")
     fp.write("}\n")
 
 
