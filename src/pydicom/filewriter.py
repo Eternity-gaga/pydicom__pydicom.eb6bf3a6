@@ -755,8 +755,6 @@ def write_dataset(
         None | str | list[str], dataset.get("SpecificCharacterSet", parent_encoding)
     )
 
-    fpStart = fp.tell()
-
     # data_elements must be written in tag order
     for tag in sorted(dataset.keys()):
         # do not write retired Group Length (see PS3.5, 7.2)
