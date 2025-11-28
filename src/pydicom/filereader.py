@@ -405,17 +405,12 @@ def _is_implicit_vr(
     return found_implicit
 
 
-def read_dataset(
-    fp: BinaryIO,
-    is_implicit_VR: bool,
-    is_little_endian: bool,
-    bytelength: int | None = None,
-    stop_when: Callable[[BaseTag, str | None, int], bool] | None = None,
-    defer_size: str | int | float | None = None,
-    parent_encoding: str | MutableSequence[str] = default_encoding,
-    specific_tags: list[BaseTag | int] | None = None,
-    at_top_level: bool = True,
-) -> Dataset:
+def read_dataset(fp: BinaryIO, is_implicit_VR: bool, is_little_endian: bool,
+    bytelength: (int | None)=None, stop_when: (Callable[[BaseTag, str |
+    None, int], bool] | None)=None, defer_size: (str | int | float | None)=
+    None, parent_encoding: (str | MutableSequence[str])=default_encoding,
+    specific_tags: (list[BaseTag | int] | None)=None, at_top_level: bool=True
+    ) ->Dataset:
     """Return a :class:`~pydicom.dataset.Dataset` instance containing the next
     dataset in the file.
 
@@ -456,53 +451,49 @@ def read_dataset(
         A collection (dictionary) of DICOM
         :class:`~pydicom.dataelem.DataElement` instances.
     """
-    raw_data_elements: dict[BaseTag, RawDataElement | DataElement] = {}
-    fp_tell = fp.tell
+    dataset = Dataset()
+    dataset.is_implicit_VR = is_implicit_VR
+    dataset.is_little_endian = is_little_endian
+    dataset._parent_encoding = parent_encoding
+
+    # If reading a sequence item, bytelength can be None (until delimiter)
+    #    or can be a number of bytes to read
     fp_start = fp.tell()
-    is_implicit_VR = _is_implicit_vr(
-        fp, is_implicit_VR, is_little_endian, stop_when, is_sequence=not at_top_level
-    )
-    fp.seek(fp_start)
-    de_gen = data_element_generator(
+    generator = data_element_generator(
         fp,
         is_implicit_VR,
         is_little_endian,
-        stop_when,
-        defer_size,
-        parent_encoding,
-        specific_tags,
+        stop_when=stop_when,
+        defer_size=defer_size,
+        encoding=parent_encoding,
+        specific_tags=specific_tags,
     )
+
     try:
-        if bytelength is None:
-            raw_data_elements = {e.tag: e for e in de_gen}
-        else:
-            while fp_tell() - fp_start < bytelength:
-                raw_data_element = next(de_gen)
-                raw_data_elements[raw_data_element.tag] = raw_data_element
-    except StopIteration:
-        pass
-    except EOFError as details:
+        while bytelength is None or fp.tell() - fp_start < bytelength:
+            try:
+                raw_data_element = next(generator)
+            except StopIteration:
+                break
+
+            # Convert from raw to DataElement if possible
+            if isinstance(raw_data_element, RawDataElement):
+                # If specific_tags is None, read all
+                # If not None, then read only if tag is in the list
+                if specific_tags is None or raw_data_element.tag in specific_tags:
+                    data_element = DataElement_from_raw(raw_data_element, parent_encoding)
+                    dataset.add(data_element)
+            else:
+                # data_element already read (e.g. SQ)
+                dataset.add(raw_data_element)
+
+    except Exception as ex:
+        # Log the error and continue if configured to do so
         if config.settings.reading_validation_mode == config.RAISE:
             raise
-        msg = str(details) + " in file " + getattr(fp, "name", "<no filename>")
-        warn_and_log(msg, UserWarning)
-    except NotImplementedError as details:
-        logger.error(details)
+        logger.error(f"Error reading dataset: {str(ex)}")
 
-    ds = Dataset(raw_data_elements)
-
-    encoding: str | MutableSequence[str]
-    if 0x00080005 in raw_data_elements:
-        elem = cast(RawDataElement, raw_data_elements[BaseTag(0x00080005)])
-        char_set = cast(
-            str | MutableSequence[str] | None, DataElement_from_raw(elem).value
-        )
-        encoding = convert_encodings(char_set)  # -> List[str]
-    else:
-        encoding = parent_encoding  # -> str | MutableSequence[str]
-
-    ds.set_original_encoding(is_implicit_VR, is_little_endian, encoding)
-    return ds
+    return dataset
 
 
 def read_sequence(
