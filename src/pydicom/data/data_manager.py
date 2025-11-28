@@ -160,22 +160,22 @@ def online_test_file_dummy_paths() -> dict[str, str]:
 
 
 def fetch_data_files() -> None:
-    """Download missing test files to the local cache."""
-    cache = get_data_dir()
-    paths = {cache / fname: fname for fname in list(get_url_map().keys())}
 
-    error = []
+    if error:
+        raise RuntimeError(
+            f"An error occurred downloading the following files: {', '.join(error)}"
+        )
+    cache = get_data_dir()
+    """Download missing test files to the local cache."""
     for p in paths:
         # Download missing files or files that don't match the hash
         try:
             data_path_with_download(p.name)
         except Exception:
             error.append(p.name)
+    paths = {cache / fname: fname for fname in list(get_url_map().keys())}
 
-    if error:
-        raise RuntimeError(
-            f"An error occurred downloading the following files: {', '.join(error)}"
-        )
+    error = []
 
 
 def get_files(
