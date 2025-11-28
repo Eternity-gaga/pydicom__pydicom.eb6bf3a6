@@ -1251,11 +1251,8 @@ else:
     DSclass = DSfloat
 
 
-def DS(
-    val: None | str | int | float | Decimal,
-    auto_format: bool = False,
-    validation_mode: int | None = None,
-) -> None | str | DSfloat | DSdecimal:
+def DS(val: (None | str | int | float | Decimal), auto_format: bool=False,
+    validation_mode: (int | None)=None) ->(None | str | DSfloat | DSdecimal):
     """Factory function for creating DS class instances.
 
     Checks for blank string; if so, returns that, else calls :class:`DSfloat`
@@ -1267,20 +1264,13 @@ def DS(
     called directly if a string has already been processed.
     """
     if val is None:
-        return val
-
-    if validation_mode is None:
-        validation_mode = config.settings.reading_validation_mode
-
+        return None
+        
     if isinstance(val, str):
         if val.strip() == "":
             return val
-        validate_value("DS", val, validation_mode)
-
-    if config.use_DS_decimal:
-        return DSdecimal(val, auto_format, validation_mode)
-
-    return DSfloat(val, auto_format, validation_mode)
+            
+    return DSclass(val, auto_format=auto_format, validation_mode=validation_mode)
 
 
 class ISfloat(float):
