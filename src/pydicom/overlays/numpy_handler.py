@@ -140,21 +140,10 @@ def reshape_overlay_array(elem: dict[str, Any], arr: "np.ndarray") -> "np.ndarra
       and :dcm:`C.9.3<part03/sect_C.9.3.html>`
     * DICOM Standard, Part 5, :dcm:`Section 8.2<part05/sect_8.2.html>`
     """
-    if not HAVE_NP:
-        raise ImportError("Numpy is required to reshape the overlay array.")
 
     nr_frames = elem["NumberOfFramesInOverlay"]
     nr_rows = elem["OverlayRows"]
     nr_columns = elem["OverlayColumns"]
-
-    if nr_frames < 1:
-        raise ValueError(
-            f"Unable to reshape the overlay array as a value of {nr_frames} "
-            "for (60xx,0015) 'Number of Frames in Overlay' is invalid."
-        )
-
-    if nr_frames > 1:
-        return arr.reshape(nr_frames, nr_rows, nr_columns)
 
     return arr.reshape(nr_rows, nr_columns)
 
