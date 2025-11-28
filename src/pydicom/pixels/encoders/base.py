@@ -310,10 +310,6 @@ class EncodeRunner(RunnerBase):
     def validate(self) -> None:
         """Validate the encoding options and source pixel data."""
         self._validate_options()
-        if self.is_dataset or self.is_buffer:
-            self._validate_buffer()
-        else:
-            self._validate_array()
 
         # UID specific validation based on Section 8 of Part 5
         self._validate_encoding_profile()
