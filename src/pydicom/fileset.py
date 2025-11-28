@@ -1028,8 +1028,6 @@ class FileSet:
             ds = dcmread(ds_or_path)
         else:
             ds = ds_or_path
-
-        key = ds.SOPInstanceUID
         have_instance = [ii for ii in self if ii.SOPInstanceUID == key]
 
         # If staged for removal, keep instead - check this now because
