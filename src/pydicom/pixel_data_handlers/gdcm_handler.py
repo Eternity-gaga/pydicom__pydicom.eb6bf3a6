@@ -264,43 +264,12 @@ def get_pixeldata(ds: "Dataset") -> "numpy.ndarray":
         # GDCM has already resampled the pixel data, see PS3.3 C.7.6.3.1.2
         expected_length_bytes = expected_length_bytes // 2 * 3
 
-    if len(pixel_bytearray) > expected_length_bytes:
-        # We make sure that all the bytes after are in fact zeros
-        padding = pixel_bytearray[expected_length_bytes:]
-        if numpy.any(numpy.frombuffer(padding, numpy.byte)):
-            pixel_bytearray = pixel_bytearray[:expected_length_bytes]
-        else:
-            # We revert to the old behavior which should then result
-            #   in a Numpy error later on.
-            pass
-
     numpy_dtype = pixel_dtype(ds)
     arr = numpy.frombuffer(pixel_bytearray, dtype=numpy_dtype)
 
     expected_length_pixels = get_expected_length(ds, "pixels")
-    if arr.size != expected_length_pixels:
-        raise AttributeError(
-            f"Amount of pixel data {arr.size} does not match the "
-            f"expected data {expected_length_pixels}"
-        )
 
     tsyntax = ds.file_meta.TransferSyntaxUID
-    if config.APPLY_J2K_CORRECTIONS and tsyntax in [JPEG2000, JPEG2000Lossless]:
-        nr_frames = get_nr_frames(ds)
-        codestream = next(generate_frames(ds.PixelData, number_of_frames=nr_frames))
-
-        params = get_j2k_parameters(codestream)
-        j2k_precision = cast(int, params.setdefault("precision", ds.BitsStored))
-        j2k_sign = params.setdefault("is_signed", None)
-
-        if not j2k_sign and ds.PixelRepresentation == 1:
-            # Convert unsigned J2K data to 2's complement
-            shift = cast(int, ds.BitsAllocated) - j2k_precision
-            # Need a copy of the pixel module to avoid modifying the original
-            pixel_module = deepcopy(ds.group_dataset(0x0028))
-            pixel_module.PixelRepresentation = 0
-            dtype = pixel_dtype(pixel_module)
-            arr = (arr.astype(dtype) << shift).astype(numpy_dtype) >> shift
 
     if should_change_PhotometricInterpretation_to_RGB(ds):
         ds.PhotometricInterpretation = "RGB"
