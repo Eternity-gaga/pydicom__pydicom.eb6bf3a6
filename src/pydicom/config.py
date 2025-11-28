@@ -186,12 +186,11 @@ class Settings:
     .. versionadded:: 2.3
     """
 
-    def __init__(self) -> None:
-        self._reading_validation_mode: int | None = None
-        # in future version, writing invalid values will raise by default,
-        # currently the default value depends on enforce_valid_values
-        self._writing_validation_mode: int | None = RAISE if _use_future else None
-        self._infer_sq_for_un_vr: bool = True
+    def __init__(self) ->None:
+        """Initialize default settings for pydicom configuration."""
+        self._reading_validation_mode = None
+        self._writing_validation_mode = None 
+        self._infer_sq_for_un_vr = True
 
     @property
     def reading_validation_mode(self) -> int:
