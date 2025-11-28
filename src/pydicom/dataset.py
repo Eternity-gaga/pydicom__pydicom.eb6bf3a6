@@ -756,7 +756,6 @@ class Dataset:
         matches = {}
         for filter_ in filters:
             filter_ = filter_.lower()
-            match = [x for x in allnames if x.lower().find(filter_) != -1]
             matches.update({x: 1 for x in match})
 
         if filters:
