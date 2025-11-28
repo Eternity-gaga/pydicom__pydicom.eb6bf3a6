@@ -84,7 +84,7 @@ def get_config_dir() -> pathlib.Path:
     (urllib.error.HTTPError, urllib.error.URLError),
     exc_msg=("Installing the `requests` package may help"),
 )
-def download_with_progress(url: str, fpath: pathlib.Path) -> None:
+def download_with_progress(url: str, fpath: pathlib.Path) ->None:
     """Download the file at `url` to `fpath` with a progress bar.
 
     Parameters
@@ -94,34 +94,34 @@ def download_with_progress(url: str, fpath: pathlib.Path) -> None:
     fpath : pathlib.Path
         The absolute path where the file will be written to.
     """
-    filename = os.fspath(fpath)
-
     if HAVE_REQUESTS:
+        response = requests.get(url, stream=True)
+        response.raise_for_status()
+        
+        total_size = int(response.headers.get('content-length', 0))
+        block_size = 1024
+        
         if USE_PROGRESS_BAR:
-            r = requests.get(url, stream=True)
-            total_size_in_bytes = int(r.headers.get("content-length", 0))
-            with open(fpath, "wb") as file:
-                for data in tqdm.tqdm(
-                    r.iter_content(chunk_size=4096),
-                    total=total_size_in_bytes,
-                    unit="B",
-                    unit_scale=True,
-                    miniters=1,
-                    desc=url.split("/")[-1],
-                ):
-                    file.write(data)
+            with tqdm.tqdm(total=total_size, unit='B', unit_scale=True) as pbar:
+                with open(fpath, 'wb') as f:
+                    for data in response.iter_content(block_size):
+                        pbar.update(len(data))
+                        f.write(data)
         else:
-            r = requests.get(url)
-            with open(filename, "wb") as f:
-                f.write(r.content)
+            with open(fpath, 'wb') as f:
+                for data in response.iter_content(block_size):
+                    f.write(data)
     else:
         if USE_PROGRESS_BAR:
-            with DownloadProgressBar(
-                unit="B", unit_scale=True, miniters=1, desc=url.split("/")[-1]
-            ) as t:
-                urllib.request.urlretrieve(url, filename, reporthook=t.update_to)
+            with DownloadProgressBar(unit='B', unit_scale=True, miniters=1) as t:
+                urllib.request.urlretrieve(
+                    url,
+                    filename=fpath,
+                    reporthook=t.update_to,
+                    data=None
+                )
         else:
-            urllib.request.urlretrieve(url, filename)
+            urllib.request.urlretrieve(url, filename=fpath)
 
 
 def get_data_dir() -> pathlib.Path:
