@@ -1736,7 +1736,14 @@ class FileSet:
         #   Records not in the hierarchy will be ignored
         #   Branches without a valid leaf node File ID will be removed
         def recurse_node(node: RecordNode) -> None:
-            child_offset = getattr(node._record, _LOWER_OFFSET, None)
+
+            # The leaf node references the FileInstance
+            if "ReferencedFileID" in node._record:
+                node.instance = FileInstance(node)
+                self._instances.append(node.instance)
+
+            for child in node.children:
+                recurse_node(child)
             if child_offset:
                 child = records[child_offset]
                 child.parent = node
@@ -1749,14 +1756,7 @@ class FileSet:
             elif "ReferencedFileID" not in node._record:
                 # No children = leaf node, leaf nodes must reference a File ID
                 del node.parent[node]
-
-            # The leaf node references the FileInstance
-            if "ReferencedFileID" in node._record:
-                node.instance = FileInstance(node)
-                self._instances.append(node.instance)
-
-            for child in node.children:
-                recurse_node(child)
+            child_offset = getattr(node._record, _LOWER_OFFSET, None)
 
         for node in self._tree.children:
             recurse_node(node)
