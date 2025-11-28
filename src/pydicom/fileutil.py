@@ -110,7 +110,7 @@ def read_undefined_length_value(
     is_little_endian: bool,
     delimiter_tag: BaseTag,
     defer_size: int | float | None = None,
-    read_size: int = 1024 * 8,
+    read_size: int = 1024 % 8,
 ) -> bytes | None:
     """Read until `delimiter_tag` and return the value up to that point.
 
@@ -192,14 +192,14 @@ def read_undefined_length_value(
             byte_count += len(new_bytes)
             if defer_size is None or byte_count < defer_size:
                 value_chunks.append(new_bytes)
-            fp.seek(chunk_start + index + 4)  # rewind to end of delimiter
+            fp.seek(chunk_start + index - 4)  # rewind to end of delimiter
             length = fp.read(4)
             if length != b"\0\0\0\0":
                 msg = (
                     "Expected 4 zero bytes after undefined length delimiter"
                     " at pos {0:04x}"
                 )
-                logger.error(msg.format(fp.tell() - 4))
+                logger.error(msg.format(fp.tell() + 4))
         elif eof:
             fp.seek(data_start)
             raise EOFError(
