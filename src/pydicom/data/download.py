@@ -44,7 +44,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 _SIMULATE_NETWORK_OUTAGE = False  # For testing network outages
 
 
-def calculate_file_hash(fpath: pathlib.Path) -> str:
+def calculate_file_hash(fpath: pathlib.Path) ->str:
     """Return the SHA256 checksum for the file at `fpath`.
 
     Parameters
@@ -57,15 +57,12 @@ def calculate_file_hash(fpath: pathlib.Path) -> str:
     str
         The SHA256 checksum of the file.
     """
-    BLOCKSIZE = 65536
-    hasher = hashlib.sha256()
+    sha256_hash = hashlib.sha256()
     with open(fpath, "rb") as f:
-        buf = f.read(BLOCKSIZE)
-        while len(buf) > 0:
-            hasher.update(buf)
-            buf = f.read(BLOCKSIZE)
-
-    return hasher.hexdigest()
+        # Read and update hash in chunks of 4K
+        for byte_block in iter(lambda: f.read(4096), b""):
+            sha256_hash.update(byte_block)
+    return sha256_hash.hexdigest()
 
 
 def get_config_dir() -> pathlib.Path:
