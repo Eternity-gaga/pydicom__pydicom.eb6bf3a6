@@ -1852,6 +1852,7 @@ class PersonName:
         return joined_groups
 
     @classmethod
+    @classmethod
     def from_named_components(
         cls,
         family_name: str | bytes = "",
@@ -1966,7 +1967,6 @@ class PersonName:
             name_suffix,
         ]
 
-        # Ideographic component group
         ideographic_group: list[str | bytes] = [
             family_name_ideographic,
             given_name_ideographic,
@@ -1975,7 +1975,6 @@ class PersonName:
             name_suffix_ideographic,
         ]
 
-        # Phonetic component group
         phonetic_group: list[str | bytes] = [
             family_name_phonetic,
             given_name_phonetic,
@@ -1985,10 +1984,7 @@ class PersonName:
         ]
 
         encoded_value: bytes = cls._encode_component_groups(
-            alphabetic_group,
-            ideographic_group,
-            phonetic_group,
-            encodings,
+            alphabetic_group, ideographic_group, phonetic_group, encodings
         )
 
         return cls(encoded_value, encodings=encodings)
