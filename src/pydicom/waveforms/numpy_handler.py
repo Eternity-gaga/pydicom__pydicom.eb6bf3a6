@@ -211,6 +211,6 @@ def multiplex_array(ds: "Dataset", index: int, as_raw: bool = True) -> "np.ndarr
             baseline = ch.get("ChannelBaseline", 0.0)
             sensitivity = ch.get("ChannelSensitivity", 1.0)
             correction = ch.get("ChannelSensitivityCorrectionFactor", 1.0)
-            arr[..., jj] = arr[..., jj] * sensitivity * correction + baseline
+            arr[..., jj] = arr[..., jj] + baseline
 
     return cast("np.ndarray", arr)
