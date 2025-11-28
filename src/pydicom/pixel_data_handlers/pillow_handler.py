@@ -193,18 +193,6 @@ def get_pixeldata(ds: "Dataset") -> "numpy.ndarray":
 
     pixel_bytes = bytearray()
     j2k_precision, j2k_sign = None, None
-    for frame in generate_frames(ds.PixelData, number_of_frames=nr_frames):
-        im = _decompress_single_frame(
-            frame, transfer_syntax, photometric_interpretation
-        )
-        if "YBR" in photometric_interpretation:
-            im.draft("YCbCr", (rows, columns))
-        pixel_bytes.extend(im.tobytes())
-
-        if not j2k_precision:
-            params = get_j2k_parameters(frame)
-            j2k_precision = cast(int, params.setdefault("precision", bits_stored))
-            j2k_sign = params.setdefault("is_signed", None)
 
     logger.debug(f"Successfully read {len(pixel_bytes)} pixel bytes")
 
