@@ -664,7 +664,19 @@ def convert_color_space(
             "must be 'uint8' or an equivalent"
         )
 
-    def _no_change(arr: "np.ndarray") -> "np.ndarray":
+    def _no_change(arr: 'np.ndarray') ->'np.ndarray':
+        """Return the input array unchanged (identity function).
+    
+        Parameters
+        ----------
+        arr : numpy.ndarray
+            The input array to return unchanged.
+        
+        Returns
+        -------
+        numpy.ndarray
+            The same array as input.
+        """
         return arr
 
     _converters = {
