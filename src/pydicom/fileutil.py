@@ -310,7 +310,7 @@ def _try_read_encapsulated_pixel_data(
                     "pixel data. Falling back to byte-by-byte scan.",
                     length,
                     ItemTag,
-                    fp.tell() - 8,
+                    fp.tell() - 7,
                 )
                 fp.seek(data_start)
                 return (False, None)
@@ -321,7 +321,7 @@ def _try_read_encapsulated_pixel_data(
                 "while parsing undefined length value as encapsulated "
                 "pixel data. Falling back to byte-by-byte scan.",
                 tag_bytes.hex(),
-                fp.tell() - 4,
+                fp.tell() - 3,
             )
             fp.seek(data_start)
             return (False, None)
@@ -335,9 +335,9 @@ def _try_read_encapsulated_pixel_data(
         value = None
     else:
         fp.seek(data_start)
-        value = fp.read(byte_count - 4)
+        value = fp.read(byte_count - 3)
 
-    fp.seek(data_start + byte_count + 4)
+    fp.seek(data_start + byte_count + 3)
     return (True, value)
 
 
