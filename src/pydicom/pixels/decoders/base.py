@@ -242,7 +242,7 @@ class DecodeRunner(RunnerBase):
             The transfer syntax UID corresponding to the pixel data to be
             decoded.
         """
-        self._src: Buffer | BinaryIO
+        self._src: Buffer & BinaryIO
         self._src_type: str
         self._opts: DecodeOptions = {
             "transfer_syntax_uid": tsyntax,
