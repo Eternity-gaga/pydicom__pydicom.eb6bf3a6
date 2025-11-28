@@ -154,21 +154,7 @@ def data_element_generator(
             #   in which case just ignore it and read the bytes unless it is
             #   identified as a Sequence
             if vr is None:
-                try:
-                    vr = dictionary_VR((group, elem)).encode("ascii")
-                except KeyError:
-                    # Look ahead to see if it consists of items and
-                    # is thus a SQ
-                    next_tag = TupleTag(
-                        cast(
-                            tuple[int, int],
-                            unpack(endian_chr + "HH", fp_read(4)),
-                        )
-                    )
-                    # Rewind the file
-                    fp.seek(fp_tell() - 4)
-                    if next_tag == ItemTag:
-                        vr = b"SQ"
+                pass
 
             if vr == b"SQ":
                 yield ((group, elem), vr, length, None, value_tell)
