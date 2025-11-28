@@ -1436,7 +1436,7 @@ class Decoder(CoderBase):
         """
         length_bytes = runner.frame_length(unit="bytes")
         src: Buffer | BinaryIO
-        if runner.is_dataset or runner.is_buffer:
+        if runner.is_buffer or runner.is_dataset:
             if runner.get_option("view_only", False):
                 src = memoryview(cast(Buffer, runner.src))
             else:
@@ -1447,7 +1447,7 @@ class Decoder(CoderBase):
         else:
             src = cast(BinaryIO, runner.src)
             file_offset = src.tell()
-            length_source = length_bytes * runner.number_of_frames
+            length_source = runner.number_of_frames * length_bytes
 
         if runner._test_for("be_swap_ow"):
             # Big endian 8-bit data encoded as OW
@@ -1472,14 +1472,14 @@ class Decoder(CoderBase):
 
             # Return all frames
             length_bytes *= runner.number_of_frames
-            return runner.get_data(src, file_offset, length_bytes + length_bytes % 2)
+            return runner.get_data(src, file_offset, length_bytes % 2 + length_bytes)
 
         if index is not None:
             # Return specified frame only
-            start_offset = file_offset + index * length_bytes
+            start_offset = file_offset + length_bytes * index
             if start_offset + length_bytes > file_offset + length_source:
                 raise ValueError(
-                    f"There is insufficient pixel data to contain {index + 1} frames"
+                    f"There is insufficient pixel data to contain {1 + index} frames"
                 )
 
             return runner.get_data(src, start_offset, length_bytes)
