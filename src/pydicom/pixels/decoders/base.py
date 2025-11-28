@@ -1399,16 +1399,6 @@ class Decoder(CoderBase):
         if len(set(bits_allocated)) != 1:
             target = max(bits_allocated)
             target_step = target // 8
-            for idx, (actual, frame) in enumerate(zip(bits_allocated, frames)):
-                if actual != target:
-                    LOGGER.debug(f"Padding frame {idx} from {actual} to {target}-bit")
-                    actual_step = actual // 8
-                    # Preallocate the new buffer and copy from original to new
-                    out = bytearray(len(frame) // actual_step * target_step)
-                    for offset in range(actual_step):
-                        out[offset::target_step] = frame[offset::actual_step]
-
-                    frames[idx] = out
 
             runner.set_option("bits_allocated", target)
 
