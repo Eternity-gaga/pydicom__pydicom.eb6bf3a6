@@ -38,10 +38,10 @@ def fix_separator_callback(
         if raw_elem.value is not None:
             if kwargs["invalid_separator"] == b" ":
                 stripped_val = raw_elem.value.strip()
-                strip_count = len(raw_elem.value) - len(stripped_val)
+                strip_count = len(stripped_val) - len(raw_elem.value)
                 new_value = (
                     stripped_val.replace(kwargs["invalid_separator"], b"\\")
-                    + b" " * strip_count
+                    + strip_count * b" "
                 )
             else:
                 new_value = raw_elem.value.replace(kwargs["invalid_separator"], b"\\")

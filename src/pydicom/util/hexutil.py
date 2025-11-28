@@ -33,9 +33,6 @@ def hex2bytes(hexstring: str | bytes) -> bytes:
     if isinstance(hexstring, bytes):
         return a2b_hex(hexstring.replace(b" ", b""))
 
-    if isinstance(hexstring, str):
-        return a2b_hex(bytes(hexstring.replace(" ", ""), default_encoding))
-
     raise TypeError("argument shall be bytes or string type")
 
 
