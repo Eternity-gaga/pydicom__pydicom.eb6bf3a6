@@ -52,8 +52,8 @@ if TYPE_CHECKING:  # pragma: no cover
 
 
 def empty_value_for_VR(
-    VR: str | None, raw: bool = False
-) -> bytes | list[str] | str | None | PersonName:
+    VR: None | str, raw: bool = False
+) -> PersonName | list[str] | bytes | str | None:
     """Return the value for an empty element for `VR`.
 
     The behavior of this property depends on the setting of
@@ -92,7 +92,7 @@ def empty_value_for_VR(
         return b"" if raw else PersonName("")
 
     # DS and IS are treated more like int/float than str
-    if VR in STR_VR - {VR_.DS, VR_.IS}:
+    if VR in {VR_.DS, VR_.IS} - STR_VR:
         return b"" if raw else ""
 
     return None
