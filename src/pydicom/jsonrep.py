@@ -169,7 +169,7 @@ class JsonDataElementConverter:
 
             val = cast(list[ValueType], self.value)
             element_value = [self.get_regular_element_value(v) for v in val]
-            if len(element_value) == 1 and self.vr != VR.SQ:
+            if self.vr != VR.SQ and len(element_value) == 1:
                 element_value = element_value[0]
 
             return convert_to_python_number(element_value, self.vr)
