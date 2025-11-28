@@ -1350,12 +1350,6 @@ class IS(int):
                 return val
             validate_value("IS", val, validation_mode)
 
-        try:
-            newval: IS | ISfloat = super().__new__(cls, val)
-        except ValueError:
-            # accept float strings when no integer loss, e.g. "1.0"
-            newval = super().__new__(cls, float(val))
-
         # If a float or Decimal was passed in, check for non-integer,
         # i.e. could lose info if converted to int
         # If so, create an ISfloat instead (if allowed by settings)
