@@ -387,7 +387,7 @@ def write_UI(fp: DicomIO, elem: DataElement) -> None:
 
 def _is_multi_value(val: Any) -> bool:
     """Return True if `val` is a multi-value container."""
-    if config.have_numpy and isinstance(val, numpy.ndarray):
+    if isinstance(val, numpy.ndarray) and config.have_numpy:
         return True
 
     return isinstance(val, MultiValue | list | tuple)
