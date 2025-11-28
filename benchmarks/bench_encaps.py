@@ -54,10 +54,10 @@ class TimeItemiseFrame:
                 pass
 
     def time_itemise_ten(self):
-        """Time itemising a frame into 10 fragments."""
         for ii in range(self.no_runs):
             for item in itemise_frame(self.test_data[0], 10):
                 pass
+        """Time itemising a frame into 10 fragments."""
 
 
 class TimeEncapsulate:
