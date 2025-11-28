@@ -115,7 +115,7 @@ class EncodeRunner(RunnerBase):
             f"plugins:\n  {messages}"
         )
 
-    def get_frame(self, index: int | None) -> bytes:
+    def get_frame(self, index: (int | None)) ->bytes:
         """Return a frame's worth of uncompressed pixel data as :class:`bytes`.
 
         Parameters
@@ -124,11 +124,9 @@ class EncodeRunner(RunnerBase):
             If the pixel data only has one from then use ``None``, otherwise
             `index` is the index of the frame to be returned.
         """
-        if self.is_array:
+        if self._src_type == "Array":
             return self._get_frame_array(index)
-
-        frame = self._get_frame_buffer(index)
-        return bytes(frame) if not isinstance(frame, bytes) else frame
+        return self._get_frame_buffer(index)
 
     def _get_frame_array(self, index: int | None) -> bytes:
         """Return a frame's worth of uncompressed pixel data from an ndarray."""
