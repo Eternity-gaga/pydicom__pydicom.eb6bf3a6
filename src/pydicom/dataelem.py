@@ -650,22 +650,6 @@ class DataElement:
             * For unknown private elements this will be ``'Private tag data'``.
             * Otherwise returns an empty string ``''``.
         """
-        if self.tag.is_private:
-            if self.private_creator:
-                try:
-                    # If we have the name from the private dictionary, use it,
-                    # but put it in square brackets to make clear
-                    # that the tag cannot be accessed by that name
-                    name = private_dictionary_description(
-                        self.tag, self.private_creator
-                    )
-                    return f"[{name}]"
-                except KeyError:
-                    pass
-            elif self.tag.element >> 8 == 0:
-                return "Private Creator"
-
-            return "Private tag data"  # default
 
         if dictionary_has_tag(self.tag) or repeater_has_tag(self.tag):
             return dictionary_description(self.tag)
