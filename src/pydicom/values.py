@@ -485,11 +485,19 @@ def convert_PN(
     encodings = encodings or [default_encoding]
 
     def get_valtype(x: str) -> PersonName:
-        person_name = PersonName(x, encodings)
-        # Using an already decoded string in PersonName constructor leaves
-        # the original string as undefined, let's set it through encode
-        person_name.encode()
-        return person_name.decode()
+        """Convert a string to a PersonName object.
+    
+        Parameters
+        ----------
+        x : str
+            The string to convert to a PersonName.
+        
+        Returns
+        -------
+        PersonName
+            The converted PersonName object.
+        """
+        return PersonName(x)
 
     stripped_string = byte_string.rstrip(b"\x00 ")
     decoded_value = decode_bytes(stripped_string, encodings, TEXT_VR_DELIMS)
