@@ -472,7 +472,7 @@ class RunnerBase:
         raise AttributeError("No value for 'rows' has been set")
 
     @property
-    def samples_per_pixel(self) -> int:
+    def samples_per_pixel(self) ->int:
         """Return the expected number of samples per pixel in the data."""
         if (value := self._opts.get("samples_per_pixel", None)) is not None:
             return value
