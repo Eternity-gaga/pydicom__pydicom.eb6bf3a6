@@ -1158,7 +1158,7 @@ class DSdecimal(Decimal):
 
     def __init__(
         self,
-        val: str | int | float | Decimal,
+        val: str | float | Decimal,
         auto_format: bool = False,
         validation_mode: int | None = None,
     ) -> None:
