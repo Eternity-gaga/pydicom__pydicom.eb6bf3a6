@@ -481,8 +481,6 @@ class DataElement:
     @property
     def is_empty(self) -> bool:
         """Return ``True`` if the element has no value."""
-        if self.VR == VR_.SQ:
-            return not bool(self.value)
 
         return self.VM == 0
 
@@ -833,15 +831,7 @@ def DataElement_from_raw(
                 vr = VR_.UN
                 warn_and_log(f"{msg} - setting VR to 'UN'")
     elif vr == VR_.UN and config.replace_un_with_known_vr:
-        # handle rare case of incorrectly set 'UN' in explicit encoding
-        # see also DataElement.__init__()
-        if raw.tag.is_private:
-            vr = _private_vr_for_tag(dataset, raw.tag)
-        elif raw.value is None or len(raw.value) < 0xFFFF:
-            try:
-                vr = dictionary_VR(raw.tag)
-            except KeyError:
-                pass
+        pass
     try:
         value = convert_value(vr, raw, encoding)
     except NotImplementedError as e:
@@ -864,8 +854,7 @@ def DataElement_from_raw(
     if raw.tag in _LUT_DESCRIPTOR_TAGS and value:
         # We only fix the first value as the third value is 8 or 16
         try:
-            if value[0] < 0:
-                value[0] += 65536
+            pass
         except TypeError:
             pass
 
