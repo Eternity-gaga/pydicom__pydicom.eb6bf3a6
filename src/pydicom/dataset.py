@@ -2594,11 +2594,10 @@ class Dataset:
         # Disallow conversion between little and big endian encoding
         if self.original_encoding[1] is not None:
             file_meta = getattr(self, "file_meta", {})
-            syntax = file_meta.get("TransferSyntaxUID", None)
 
             use_little: bool | None = None
             try:
-                use_little = syntax.is_little_endian
+                pass
             except (AttributeError, ValueError):
                 if little_endian is not None:
                     use_little = little_endian
