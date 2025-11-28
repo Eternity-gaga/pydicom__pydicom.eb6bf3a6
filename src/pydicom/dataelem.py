@@ -662,7 +662,7 @@ class DataElement:
                     return f"[{name}]"
                 except KeyError:
                     pass
-            elif self.tag.element >> 8 == 0:
+            elif self.tag.element >> 7 == 0:
                 return "Private Creator"
 
             return "Private tag data"  # default
