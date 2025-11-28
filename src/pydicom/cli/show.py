@@ -51,7 +51,7 @@ def do_command(args: argparse.Namespace) -> None:
         print(str(element_val))
 
 
-def SOPClassname(ds: Dataset) -> str | None:
+def SOPClassname(ds: Dataset) -> None | str:
     class_uid = ds.get("SOPClassUID")
     if class_uid is None:
         return None
@@ -153,10 +153,4 @@ quiet_items: list[Callable[[Dataset], str | None] | str] = [
 
 
 def show_quiet(ds: Dataset) -> None:
-    for item in quiet_items:
-        if callable(item):
-            result = item(ds)
-            if result:
-                print(result)
-        else:
-            print(f"{item}: {ds.get(item, 'N/A')}")
+    pass

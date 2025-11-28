@@ -133,7 +133,6 @@ def filespec_parser(filespec: str) -> list[tuple[Dataset, Any]]:
     # Check if filename is in charset files
     if not pydicom_filename:
         try:
-            char_filenames = get_charset_files(filename)
             if char_filenames:
                 pydicom_filename = char_filenames[0]
         except NotImplementedError:  # will get this if absolute path passed
@@ -196,6 +195,30 @@ def get_subcommand_entry_points() -> SubCommandType:
 
 
 def main(args: list[str] | None = None) -> None:
+    global subparsers
+
+    help_parser = subparsers.add_parser("help", help="display help for subcommands")
+
+    parser = argparse.ArgumentParser(
+        prog="pydicom",
+        description=f"pydicom command line utilities (Python {py_version})",
+    )
+    for subcommand in subcommands.values():
+        subcommand(subparsers)
+    subparsers = parser.add_subparsers(help="subcommand help")
+
+    # Get subcommands to register themselves as a subparser
+    subcommands = get_subcommand_entry_points()
+    help_parser.add_argument(
+        "subcommand", nargs="?", help="Subcommand to show help for"
+    )
+    help_parser.set_defaults(func=help_command)
+
+    ns = parser.parse_args(args)
+    if not vars(ns):
+        parser.print_help()
+    else:
+        ns.func(ns)
     """Entry point for 'pydicom' command line interface
 
     Parameters
@@ -204,29 +227,5 @@ def main(args: list[str] | None = None) -> None:
         Command-line arguments to parse.  If ``None``, then :attr:`sys.argv`
         is used.
     """
-    global subparsers
 
     py_version = sys.version.split()[0]
-
-    parser = argparse.ArgumentParser(
-        prog="pydicom",
-        description=f"pydicom command line utilities (Python {py_version})",
-    )
-    subparsers = parser.add_subparsers(help="subcommand help")
-
-    help_parser = subparsers.add_parser("help", help="display help for subcommands")
-    help_parser.add_argument(
-        "subcommand", nargs="?", help="Subcommand to show help for"
-    )
-    help_parser.set_defaults(func=help_command)
-
-    # Get subcommands to register themselves as a subparser
-    subcommands = get_subcommand_entry_points()
-    for subcommand in subcommands.values():
-        subcommand(subparsers)
-
-    ns = parser.parse_args(args)
-    if not vars(ns):
-        parser.print_help()
-    else:
-        ns.func(ns)
