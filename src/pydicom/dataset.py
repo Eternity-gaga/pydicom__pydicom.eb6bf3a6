@@ -833,11 +833,6 @@ class Dataset:
         except Exception as exc:
             raise TypeError("Dataset.get key must be a string or tag") from exc
 
-        try:
-            return self.__getitem__(key)
-        except KeyError:
-            return default
-
     def items(self) -> Set[tuple[BaseTag, _DatasetValue]]:
         """Return the :class:`Dataset` items to simulate :meth:`dict.items`.
 
