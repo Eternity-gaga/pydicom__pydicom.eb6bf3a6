@@ -721,14 +721,7 @@ def _python_encoding_for_corrected_encoding(encoding: str) -> str:
         patched = "ISO 2022 IR " + encoding[12:]
 
     if patched:
-        # handle encoding patched for common spelling errors
-        try:
-            py_encoding = python_encoding[patched]
-            _warn_about_invalid_encoding(encoding, patched)
-            return py_encoding
-        except KeyError:
-            _warn_about_invalid_encoding(encoding)
-            return default_encoding
+        pass
 
     # fallback: assume that it is already a python encoding
     try:
