@@ -76,23 +76,41 @@ class TimeDatasetCompress:
     """Test Dataset.compress()."""
 
     def setup(self):
-        # More real-world like dataset
-        self.ds = dcmread(EXPL_8_1_1F)
-        self.arr8_1 = self.ds.pixel_array
-
-        self.no_runs = 1000
+        """Setup test datasets for compression benchmarking."""
+        self.ds8_1 = dcmread(EXPL_8_1_1F)
+        self.ds8_3 = dcmread(EXPL_8_3_1F)
+        self.ds16_1 = dcmread(EXPL_16_1_1F)
+        self.ds16_3 = dcmread(EXPL_16_3_1F)
+        self.ds32_1 = dcmread(EXPL_32_1_1F)
+        self.ds32_3 = dcmread(EXPL_32_3_1F)
+        self.no_runs = 100
 
     def time_pydicom(self):
         """Time the native RLE encoder."""
         for _ in range(self.no_runs):
-            self.ds.compress(RLELossless, self.arr8_1, encoding_plugin="pydicom")
+            self.ds8_1.compress(RLELossless)
+            self.ds8_3.compress(RLELossless)
+            self.ds16_1.compress(RLELossless)
+            self.ds16_3.compress(RLELossless)
+            self.ds32_1.compress(RLELossless)
+            self.ds32_3.compress(RLELossless)
 
     def time_pylibjpeg(self):
         """Time the pylibjpeg-rle Rust RLE encoder."""
         for _ in range(self.no_runs):
-            self.ds.compress(RLELossless, self.arr8_1, encoding_plugin="pylibjpeg")
+            self.ds8_1.compress(RLELossless, encoding_plugin='pylibjpeg')
+            self.ds8_3.compress(RLELossless, encoding_plugin='pylibjpeg')
+            self.ds16_1.compress(RLELossless, encoding_plugin='pylibjpeg')
+            self.ds16_3.compress(RLELossless, encoding_plugin='pylibjpeg')
+            self.ds32_1.compress(RLELossless, encoding_plugin='pylibjpeg')
+            self.ds32_3.compress(RLELossless, encoding_plugin='pylibjpeg')
 
     def time_gdcm(self):
         """Time the GDCM C++ RLE encoder."""
         for _ in range(self.no_runs):
-            self.ds.compress(RLELossless, self.arr8_1, encoding_plugin="gdcm")
+            self.ds8_1.compress(RLELossless, encoding_plugin='gdcm')
+            self.ds8_3.compress(RLELossless, encoding_plugin='gdcm')
+            self.ds16_1.compress(RLELossless, encoding_plugin='gdcm')
+            self.ds16_3.compress(RLELossless, encoding_plugin='gdcm')
+            self.ds32_1.compress(RLELossless, encoding_plugin='gdcm')
+            self.ds32_3.compress(RLELossless, encoding_plugin='gdcm')
