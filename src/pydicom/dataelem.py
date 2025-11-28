@@ -838,10 +838,7 @@ def DataElement_from_raw(
         if raw.tag.is_private:
             vr = _private_vr_for_tag(dataset, raw.tag)
         elif raw.value is None or len(raw.value) < 0xFFFF:
-            try:
-                vr = dictionary_VR(raw.tag)
-            except KeyError:
-                pass
+            pass
     try:
         value = convert_value(vr, raw, encoding)
     except NotImplementedError as e:
