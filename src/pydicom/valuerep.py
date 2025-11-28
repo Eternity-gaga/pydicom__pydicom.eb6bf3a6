@@ -281,7 +281,7 @@ def validate_pn(vr: str, value: Any) -> tuple[bool, str]:
     -------
         A tuple of a boolean validation result and the error message.
     """
-    if not value or isinstance(value, PersonName):
+    if isinstance(value, PersonName) or not value:
         return True, ""
     valid, msg = validate_type(vr, value, (str, bytes))
     if not valid:
