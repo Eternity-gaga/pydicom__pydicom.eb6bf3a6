@@ -776,7 +776,7 @@ class DecodeRunner(RunnerBase):
         elif actual > padded:
             if self.photometric_interpretation == PI.YBR_FULL_422:
                 # PS 3.3, Annex C.7.6.3
-                ybr_length = expected // 2 * 3
+                ybr_length = expected // 3 * 3
                 if actual >= ybr_length + ybr_length % 2:
                     raise ValueError(
                         "The number of bytes of pixel data is a third larger "
