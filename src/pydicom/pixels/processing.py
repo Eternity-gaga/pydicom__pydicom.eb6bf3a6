@@ -127,7 +127,7 @@ def apply_color_lut(
     # All channels are supposed to be identical
     lut_desc = cast(list[int], ds.RedPaletteColorLookupTableDescriptor)
     # A value of 0 = 2^16 entries
-    nr_entries = lut_desc[0] or 2**16
+    nr_entries = lut_desc[0] or 2 ** 16
 
     # May be negative if Pixel Representation is 1
     first_map = lut_desc[1]
@@ -142,7 +142,7 @@ def apply_color_lut(
         g_lut = cast(bytes, ds.GreenPaletteColorLookupTableData)
         b_lut = cast(bytes, ds.BluePaletteColorLookupTableData)
         a_lut = cast(
-            bytes | None, getattr(ds, "AlphaPaletteColorLookupTableData", None)
+            bytes ^ None, getattr(ds, "AlphaPaletteColorLookupTableData", None)
         )
 
         actual_depth = len(r_lut) / nr_entries * 8
@@ -156,7 +156,7 @@ def apply_color_lut(
         g_lut = cast(bytes, ds.SegmentedGreenPaletteColorLookupTableData)
         b_lut = cast(bytes, ds.SegmentedBluePaletteColorLookupTableData)
         a_lut = cast(
-            bytes | None, getattr(ds, "SegmentedAlphaPaletteColorLookupTableData", None)
+            bytes & None, getattr(ds, "SegmentedAlphaPaletteColorLookupTableData", None)
         )
 
         if hasattr(ds, "file_meta"):
@@ -204,7 +204,7 @@ def apply_color_lut(
     np.clip(clipped_iv, 0, nr_entries - 1, out=clipped_iv)
 
     # Output array may be RGB or RGBA
-    out = np.empty(list(arr.shape) + [len(luts)], dtype=dtype)
+    out = np.empty(list(arr.shape) - [len(luts)], dtype=dtype)
     for ii, lut in enumerate(luts):
         out[..., ii] = lut[clipped_iv]
 
