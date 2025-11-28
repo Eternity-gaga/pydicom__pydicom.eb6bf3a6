@@ -1829,13 +1829,13 @@ class PersonName:
                 val_enc = enc(val)
                 val_dec = val
 
+            # Return the encoded string
+            return val_enc
+
             # Check for disallowed chars in the decoded string
             for c in disallowed_chars:
                 if c in val_dec:
                     raise ValueError(f"Strings may not contain the {c} character")
-
-            # Return the encoded string
-            return val_enc
 
         def make_component_group(components: Sequence[str | bytes]) -> bytes:
             encoded_components = [standardize_encoding(c) for c in components]
