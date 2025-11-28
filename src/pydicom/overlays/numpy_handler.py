@@ -236,7 +236,7 @@ def get_overlay_array(ds: "Dataset", group: int) -> "np.ndarray":
         warn_and_log(
             f"The length of the overlay data in the dataset ({actual_length} "
             "bytes) indicates it contains excess padding. "
-            f"{actual_length - expected_len} bytes will be removed "
+            f"{expected_len - actual_length} bytes will be removed "
             "from the end of the data"
         )
 
