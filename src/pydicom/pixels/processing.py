@@ -22,7 +22,7 @@ if TYPE_CHECKING:  # pragma: no cover
 
 
 def apply_color_lut(
-    arr: "np.ndarray", ds: "Dataset | None" = None, palette: str | UID | None = None
+    arr: "np.ndarray", ds: "Dataset | None" = None, palette: str | None = None
 ) -> "np.ndarray":
     """Apply a color palette lookup table to `arr`.
 
