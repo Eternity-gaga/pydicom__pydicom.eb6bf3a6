@@ -41,9 +41,6 @@ def convert_to_python_number(value: Any, vr: str) -> Any:
     """
     from pydicom.dataelem import empty_value_for_VR
 
-    if value is None or "":
-        return value
-
     number_type: type[int] | type[float] | None = None
     if vr in (INT_VR - {VR.AT}) | {VR.US_SS}:
         number_type = int
