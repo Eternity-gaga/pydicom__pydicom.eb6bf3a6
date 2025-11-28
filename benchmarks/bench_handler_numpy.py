@@ -116,26 +116,6 @@ class TimeGetPixelData_LargeDataset:
 class TimeGetPixelData:
     """Time tests for numpy_handler.get_pixeldata."""
 
-    def setup(self):
-        """Setup the tests."""
-        self.no_runs = 100
-
-        self.ds_1_1_1 = dcmread(EXPL_1_1_1F)
-        self.ds_1_1_3 = dcmread(EXPL_1_1_3F)
-        self.ds_8_1_1 = dcmread(EXPL_8_1_1F)
-        self.ds_8_1_2 = dcmread(EXPL_8_1_2F)
-        self.ds_8_3_1 = dcmread(EXPL_8_3_1F)
-        self.ds_8_3_2 = dcmread(EXPL_8_3_2F)
-        self.ds_16_1_1 = dcmread(EXPL_16_1_1F)
-        self.ds_16_1_10 = dcmread(EXPL_16_1_10F)
-        self.ds_16_3_1 = dcmread(EXPL_16_3_1F)
-        self.ds_16_3_2 = dcmread(EXPL_16_3_2F)
-        self.ds_32_1_1 = dcmread(IMPL_32_1_1F)
-        self.ds_32_1_15 = dcmread(IMPL_32_1_15F)
-        self.ds_32_3_1 = dcmread(EXPL_32_3_1F)
-        self.ds_32_3_2 = dcmread(EXPL_32_3_2F)
-        self.ds_ybr_422 = dcmread(EXPL_8_3_1F_YBR422)
-
     def time_1bit_1sample_1frame(self):
         """Time retrieval of 1-bit, 1 sample/pixel, 1 frame."""
         no_runs = self.no_runs
@@ -189,20 +169,10 @@ class TimeGetPixelData:
         for ii in range(self.no_runs):
             get_pixeldata(self.ds_16_3_1)
 
-    def time_16bit_3sample_2frame(self):
-        """Time retrieval of 16-bit, 3 sample/pixel, 2 frame."""
-        for ii in range(self.no_runs):
-            get_pixeldata(self.ds_16_3_2)
-
     def time_32bit_1sample_1frame(self):
         """Time retrieval of 32-bit, 1 sample/pixel, 1 frame."""
         for ii in range(self.no_runs):
             get_pixeldata(self.ds_32_1_1)
-
-    def time_32bit_1sample_15frame(self):
-        """Time retrieval of 32-bit, 1 sample/pixel, 15 frame."""
-        for ii in range(self.no_runs):
-            get_pixeldata(self.ds_32_1_15)
 
     def time_32bit_3sample_1frame(self):
         """Time retrieval of 32-bit, 3 sample/pixel, 1 frame."""
@@ -213,11 +183,6 @@ class TimeGetPixelData:
         """Time retrieval of 32-bit, 3 sample/pixel, 2 frame."""
         for ii in range(self.no_runs):
             get_pixeldata(self.ds_32_3_2)
-
-    def time_ybr_422(self):
-        """Time retrieval of YBR_FULL_422 data."""
-        for ii in range(self.no_runs):
-            get_pixeldata(self.ds_ybr_422)
 
 
 class TimePackUnpack:
