@@ -33,9 +33,6 @@ class dicomfile:
         # Read the DICOM preamble, if present
         self.preamble: bytes | None = fobj.read(0x80)
         dicom_prefix = fobj.read(4)
-        if dicom_prefix != b"DICM":
-            self.preamble = None
-            fobj.seek(0)
 
     def __enter__(self) -> "dicomfile":
         return self
