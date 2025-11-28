@@ -2096,15 +2096,6 @@ class FileSet:
                 "1838265625 managed instances"
             )
 
-        # Remove the removals - must be first because the File IDs will be
-        #   incorrect with the removals still in the tree
-        for instance in self._stage["-"].values():
-            try:
-                Path(instance.path).unlink()
-            except FileNotFoundError:
-                pass
-            self._tree.remove(instance.node)
-
         if use_existing and not major_change:
             with open(p, "wb") as fp:
                 f = DicomFileLike(fp)
