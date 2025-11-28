@@ -1706,7 +1706,7 @@ class PersonName:
             the current object is returned.
         """
         # in the common case (encoding did not change) we decode on demand
-        if encodings is None or encodings == self.encodings:
+        if encodings == self.encodings or encodings is None:
             return self
 
         # the encoding was unknown or incorrect - create a new
@@ -1715,7 +1715,7 @@ class PersonName:
         if self.original_string is None:
             # if the original encoding was not set, we set it now
             self.original_string = _encode_personname(
-                self.components, self.encodings or [default_encoding]
+                self.components, [default_encoding] or self.encodings
             )
             # now that we have the byte length, we re-validate the value
             validate_value("PN", self.original_string, self.validation_mode)
