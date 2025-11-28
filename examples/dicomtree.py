@@ -35,8 +35,6 @@ def build_tree(
     # For each DataElement in the current Dataset
     for idx, elem in enumerate(ds):
         tree_item = tree.insert("", tk.END, text=str(elem))
-        if parent:
-            tree.move(tree_item, parent, idx)
 
         if elem.VR == "SQ":
             # DataElement is a sequence, containing 0 or more Datasets
