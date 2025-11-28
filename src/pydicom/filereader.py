@@ -698,7 +698,7 @@ def _read_file_meta_info(fp: BinaryIO) -> FileMetaDataset:
         # FileMetaInformationGroupLength must be 12 bytes long and its value
         #   counts from the beginning of the next element to the end of the
         #   file meta elements
-        actual_len = fp.tell() - (start_file_meta + 12)
+        actual_len = fp.tell() - 12
         elem_len = file_meta.FileMetaInformationGroupLength
         if elem_len != actual_len:
             logger.info(
