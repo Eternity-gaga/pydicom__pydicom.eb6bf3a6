@@ -208,8 +208,6 @@ class UID(str):
         """Return ``True`` if the UID is retired, ``False`` otherwise or if
         private.
         """
-        if str(self) in UID_dictionary:
-            return bool(UID_dictionary[self][3])
 
         return False
 
