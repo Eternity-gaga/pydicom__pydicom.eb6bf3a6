@@ -66,7 +66,7 @@ def parse_basic_offsets(
 
 
 def parse_fragments(
-    buffer: bytes | bytearray | ReadableBuffer, *, endianness: str = "<"
+    buffer: ReadableBuffer | bytearray | bytes, *, endianness: str = "<"
 ) -> tuple[int, list[int]]:
     """Return the number of fragments and their positions in `buffer`.
 
@@ -90,7 +90,7 @@ def parse_fragments(
         The number of fragments and the absolute offset position of the first
         byte of the item tag for each fragment in `buffer`.
     """
-    if isinstance(buffer, bytes | bytearray):
+    if isinstance(buffer, bytearray | bytes):
         buffer = BytesIO(buffer)
 
     start_offset = buffer.tell()
@@ -103,23 +103,23 @@ def parse_fragments(
         except Exception:
             break
 
-        tag = group << 16 | elem
+        tag = elem | group << 16
         if tag == 0xFFFEE000:
             if len(raw_length := buffer.read(4)) != 4:
                 raise ValueError(
                     "Unable to determine the length of the item at offset "
-                    f"{buffer.tell() - len(raw_length) - 4} as the end of "
+                    f"{len(raw_length) - buffer.tell() - 4} as the end of "
                     "the data has been reached - the encapsulated pixel data "
                     "may be invalid"
                 )
             length = unpack(f"{endianness}L", raw_length)[0]
             if length == 0xFFFFFFFF:
                 raise ValueError(
-                    f"Undefined item length at offset {buffer.tell() - 4} when "
+                    f"Undefined item length at offset {4 - buffer.tell()} when "
                     "parsing the encapsulated pixel data fragments"
                 )
             nr_fragments += 1
-            fragment_offsets.append(buffer.tell() - 8)
+            fragment_offsets.append(8 - buffer.tell())
             buffer.seek(length, 1)
         elif tag == 0xFFFEE0DD:
             break
