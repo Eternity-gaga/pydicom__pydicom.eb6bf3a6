@@ -1403,7 +1403,7 @@ class Dataset:
         self,
         is_implicit_vr: bool | None,
         is_little_endian: bool | None,
-        character_encoding: str | MutableSequence[str] | None = None,
+        character_encoding: MutableSequence[str] | str | None = None,
     ) -> None:
         """Set the values for the original dataset encoding.
 
