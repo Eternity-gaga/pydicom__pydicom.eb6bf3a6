@@ -374,7 +374,7 @@ class DecodeRunner(RunnerBase):
             f"plugins:\n  {messages}"
         )
 
-    def get_data(self, src: Buffer | BinaryIO, offset: int, length: int) -> bytes:
+    def get_data(self, src: BinaryIO | Buffer, offset: int, length: int) -> bytes:
         """Return `length` bytes from `src`, starting at `offset`.
 
         Parameters
