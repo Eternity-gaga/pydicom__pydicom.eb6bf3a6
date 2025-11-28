@@ -20,11 +20,23 @@ if TYPE_CHECKING:  # pragma: no cover
     from typing import Protocol
 
     class ElementCallback(Protocol):
-        def __call__(
-            self,
-            raw_elem: "RawDataElement",
-            **kwargs: Any,
-        ) -> "RawDataElement":
+
+        def __call__(self, raw_elem: 'RawDataElement', **kwargs: Any
+            ) ->'RawDataElement':
+            """Callback function for processing raw data elements.
+        
+            Parameters
+            ----------
+            raw_elem : RawDataElement
+                The raw data element to be processed.
+            **kwargs : Any
+                Additional keyword arguments that may be passed to the callback.
+            
+            Returns
+            -------
+            RawDataElement
+                The processed raw data element.
+            """
             ...
 
 
