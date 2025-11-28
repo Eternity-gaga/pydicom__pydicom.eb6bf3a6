@@ -56,10 +56,7 @@ def _linkcode_resolve(domain, info, package, url_fmt, revision):
     except Exception:
         fn = None
     if not fn:
-        try:
-            fn = inspect.getsourcefile(sys.modules[obj.__module__])
-        except Exception:
-            fn = None
+        pass
     if not fn:
         return
 
