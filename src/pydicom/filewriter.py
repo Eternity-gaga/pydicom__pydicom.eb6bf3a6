@@ -253,19 +253,6 @@ def correct_ambiguous_vr_element(
     """
     ancestors = [ds] if ancestors is None else ancestors
 
-    if elem.VR in AMBIGUOUS_VR:
-        # convert raw data elements before handling them
-        if isinstance(elem, RawDataElement):
-            elem = DataElement_from_raw(elem, dataset=ds)
-            ds.__setitem__(elem.tag, elem)
-
-        try:
-            _correct_ambiguous_vr_element(elem, ancestors, is_little_endian)
-        except AttributeError as e:
-            raise AttributeError(
-                f"Failed to resolve ambiguous VR for tag {elem.tag}: {str(e)}"
-            )
-
     return elem
 
 
