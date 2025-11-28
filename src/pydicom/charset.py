@@ -295,7 +295,8 @@ custom_encoders = {
 }
 
 
-def decode_bytes(value: bytes, encodings: Sequence[str], delimiters: set[int]) -> str:
+def decode_bytes(value: bytes, encodings: Sequence[str], delimiters: set[int]
+    ) -> str:
     """Decode an encoded byte `value` into a unicode string using `encodings`.
 
     Parameters
@@ -329,49 +330,50 @@ def decode_bytes(value: bytes, encodings: Sequence[str], delimiters: set[int]) -
         If :attr:`~pydicom.config.settings.reading_validation_mode`
         is ``RAISE`` and the given encodings are invalid.
     """
-    # shortcut for the common case - no escape sequences present
-    if ESC not in value:
-        first_encoding = encodings[0]
-        try:
-            return value.decode(first_encoding)
-        except LookupError:
-            if config.settings.reading_validation_mode == config.RAISE:
-                raise
-            # IGNORE is handled as WARN here, as this is
-            # not an optional validation check
-            warn_and_log(
-                f"Unknown encoding '{first_encoding}' - using default "
-                "encoding instead"
-            )
-            first_encoding = default_encoding
-            return value.decode(first_encoding)
-        except UnicodeError:
-            if config.settings.reading_validation_mode == config.RAISE:
-                raise
-            warn_and_log(
-                "Failed to decode byte string with encoding "
-                f"'{first_encoding}' - using replacement characters in "
-                "decoded string"
-            )
-            return value.decode(first_encoding, errors="replace")
+    if not value:
+        return ""
 
-    # Each part of the value that starts with an escape sequence is decoded
-    # separately. If it starts with an escape sequence, the
-    # corresponding encoding is used, otherwise (e.g. the first part if it
-    # does not start with an escape sequence) the first encoding.
-    # See PS3.5, 6.1.2.4 and 6.1.2.5 for the use of code extensions.
-    #
-    # The following regex splits the value into these parts, by matching
-    # the substring until the first escape character, and subsequent
-    # substrings starting with an escape character.
-    regex = b"(^[^\x1b]+|[\x1b][^\x1b]*)"
-    fragments: list[bytes] = re.findall(regex, value)
+    # Split the byte string at delimiters
+    fragments = []
+    start = 0
+    for i, byte in enumerate(value):
+        if byte in delimiters:
+            if start < i:
+                fragments.append(value[start:i])
+            fragments.append(value[i:i+1])  # Add delimiter as separate fragment
+            start = i + 1
+    if start < len(value):
+        fragments.append(value[start:])
 
-    # decode each byte string fragment with it's corresponding encoding
-    # and join them all together
-    return "".join(
-        [_decode_fragment(fragment, encodings, delimiters) for fragment in fragments]
-    )
+    # Decode each fragment
+    decoded_parts = []
+    for fragment in fragments:
+        if len(fragment) == 1 and fragment[0] in delimiters:
+            # Delimiter - decode with first encoding
+            try:
+                decoded_parts.append(fragment.decode(encodings[0]))
+            except UnicodeError:
+                if config.settings.reading_validation_mode == config.RAISE:
+                    raise
+                warn_and_log(
+                    "Failed to decode delimiter with encoding: "
+                    f"{encodings[0]} - using replacement character"
+                )
+                decoded_parts.append(fragment.decode(encodings[0], errors="replace"))
+        else:
+            # Regular fragment - decode with appropriate encoding
+            try:
+                decoded_parts.append(_decode_fragment(fragment, encodings, delimiters))
+            except UnicodeError:
+                if config.settings.reading_validation_mode == config.RAISE:
+                    raise
+                warn_and_log(
+                    "Failed to decode fragment with encodings: "
+                    f"{', '.join(encodings)} - using replacement characters"
+                )
+                decoded_parts.append(fragment.decode(encodings[0], errors="replace"))
+
+    return "".join(decoded_parts)
 
 
 decode_string = decode_bytes
