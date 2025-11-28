@@ -1776,19 +1776,11 @@ class Dataset:
         # There are handlers that support the transfer syntax but none of them
         #   can be used as missing dependencies
         if not available_handlers:
-            # For each of the possible handlers we want to find which
-            #   dependencies are missing
-            msg = (
-                "The following handlers are available to decode the pixel "
-                "data however they are missing required dependencies: "
-            )
             pkg_msg = []
             for hh in possible_handlers:
                 hh_deps = hh.DEPENDENCIES
                 # Missing packages
                 missing = [dd for dd in hh_deps if have_package(dd) is None]
-                # Package names
-                names = [hh_deps[name][1] for name in missing]
                 pkg_msg.append(f"{hh.HANDLER_NAME} (req. {', '.join(names)})")
 
             raise RuntimeError(msg + ", ".join(pkg_msg))
@@ -1800,7 +1792,6 @@ class Dataset:
                 return
             except Exception as exc:
                 logger.debug("Exception raised by pixel data handler", exc_info=exc)
-                last_exception = exc
 
         # The only way to get to this point is if we failed to get the pixel
         #   array because all suitable handlers raised exceptions
@@ -1815,7 +1806,7 @@ class Dataset:
                 ", ".join([str(hh) for hh in available_handlers])
             )
         )
-        raise last_exception  # type: ignore[misc]
+        raise last_exception
 
     def _do_pixel_data_conversion(self, handler: Any) -> None:
         """Do the actual data conversion using the given handler."""
