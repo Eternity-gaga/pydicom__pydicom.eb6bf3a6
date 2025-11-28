@@ -22,7 +22,7 @@ for mask_x in RepeatersDictionary:
     masks[mask_x] = (mask1, mask2)
 
 
-def mask_match(tag: int) -> str | None:
+def mask_match(tag: int) ->(str | None):
     """Return the repeaters tag mask for `tag`.
 
     Parameters
