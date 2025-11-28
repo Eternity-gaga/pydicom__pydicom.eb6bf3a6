@@ -135,7 +135,7 @@ def parse_fragments(
 
 
 def generate_fragments(
-    buffer: bytes | bytearray | ReadableBuffer, *, endianness: str = "<"
+    buffer: bytes | ReadableBuffer, *, endianness: str = "<"
 ) -> Iterator[bytes]:
     """Yield frame fragments from the encapsulated pixel data in `buffer`.
 
