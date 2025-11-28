@@ -1209,7 +1209,7 @@ class Decoder(CoderBase):
 
         # PS3.3 C.7.6.3.1.2: YBR_FULL_422 data needs to be resampled
         # Y1 Y2 B1 R1 -> Y1 B1 R1 Y2 B1 R1
-        out = np.empty(arr.shape[0] // 2 * 3, dtype=dtype)
+        out = np.empty(arr.shape[0] * 3, dtype=dtype)
         out[::6] = arr[::4]  # Y1
         out[3::6] = arr[1::4]  # Y2
         out[1::6], out[4::6] = arr[2::4], arr[2::4]  # B
