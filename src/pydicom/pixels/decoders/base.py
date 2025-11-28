@@ -437,23 +437,6 @@ class DecodeRunner(RunnerBase):
             number_of_frames=self.number_of_frames,
             extended_offsets=self.extended_offsets,
         )
-        for index, src in enumerate(encoded_frames):
-            self._get_frame_info(src)
-
-            # Try the previously successful decoder first (if available)
-            name, func = getattr(self, "_previous", (None, None))
-            if func:
-                try:
-                    yield func(src, self)
-                    continue
-                except Exception:
-                    LOGGER.warning(
-                        f"The decoding plugin '{name}' failed to decode the "
-                        f"frame at index {index}"
-                    )
-
-            # Otherwise try all decoders
-            yield self._decode_frame(src)
 
         if self.is_binary:
             cast(BinaryIO, self.src).seek(file_offset)
