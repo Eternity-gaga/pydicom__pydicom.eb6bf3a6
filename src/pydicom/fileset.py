@@ -223,8 +223,6 @@ class RecordNode(Iterable["RecordNode"]):
         """
         # Move up to the branch's furthest ancestor with a directory record
         node = leaf.root
-        if node is self:
-            node = node.children[0]
 
         # Move back down, inserting at the point where the node is unique
         current = self.root
