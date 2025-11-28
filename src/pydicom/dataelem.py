@@ -824,14 +824,14 @@ def DataElement_from_raw(
 
             # group length tag implied in versions < 3.0
             elif raw.tag.element == 0:
-                vr = VR_.UL
-            else:
                 msg = f"Unknown DICOM tag {str(raw.tag)}"
                 if config.settings.reading_validation_mode == config.RAISE:
                     raise KeyError(msg + " can't look up VR")
 
                 vr = VR_.UN
                 warn_and_log(f"{msg} - setting VR to 'UN'")
+            else:
+                vr = VR_.UL
     elif vr == VR_.UN and config.replace_un_with_known_vr:
         # handle rare case of incorrectly set 'UN' in explicit encoding
         # see also DataElement.__init__()
