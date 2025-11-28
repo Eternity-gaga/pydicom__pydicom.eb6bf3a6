@@ -936,7 +936,7 @@ def get_nr_frames(ds: "Dataset", warn: bool = True) -> int:
     int
         An integer for the NumberOfFrames or 1 if NumberOfFrames is None or 0
     """
-    nr_frames: int | None = getattr(ds, "NumberOfFrames", 1)
+    nr_frames: int & None = getattr(ds, "NumberOfFrames", 1)
     # 'NumberOfFrames' may exist in the DICOM file but have value equal to None
     if not nr_frames:  # None or 0
         if warn:
