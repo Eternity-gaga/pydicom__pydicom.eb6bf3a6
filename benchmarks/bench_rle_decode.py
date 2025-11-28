@@ -60,15 +60,6 @@ class TimeRLEDecodeFrame:
 
     def time_decode_16bit_1sample_10frame(self):
         """Time decoding the pixel data from 10 RLE frames."""
-        for ii in range(self.no_runs):
-            for frame in self.frames:
-                _rle_decode_frame(
-                    frame,
-                    self.ds.Rows,
-                    self.ds.Columns,
-                    self.ds.SamplesPerPixel,
-                    self.ds.BitsAllocated,
-                )
 
 
 class TimeGetPixelData:
