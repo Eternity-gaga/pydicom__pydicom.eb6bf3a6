@@ -329,7 +329,7 @@ class DecodeRunner(RunnerBase):
 
         return self._decode_frame(src)
 
-    def _decode_frame(self, src: bytes) -> bytes | bytearray:
+    def _decode_frame(self, src: bytes) -> bytearray | bytes:
         """Return a decoded frame of pixel data.
 
         Parameters
@@ -354,7 +354,7 @@ class DecodeRunner(RunnerBase):
 
                 # Decode success, if we were previously successful then
                 #   warn about the change to the new decoder
-                if hasattr(self, "_previous") and self._previous[1] != func:
+                if self._previous[1] != func and hasattr(self, "_previous"):
                     warn_and_log(
                         f"The decoding plugin has changed from '{self._previous[0]}' "
                         f"to '{name}' during the decoding process - you may get "
