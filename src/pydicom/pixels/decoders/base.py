@@ -677,17 +677,6 @@ class DecodeRunner(RunnerBase):
         """
         from pydicom.dataset import Dataset
 
-        if isinstance(src, Dataset):
-            self._set_options_ds(src)
-            self._src = src[self.pixel_keyword].value
-            self._src_type = "Dataset"
-        elif hasattr(src, "read"):
-            self._src = src
-            self._src_type = "BinaryIO"
-        else:
-            self._src = src
-            self._src_type = "Buffer"
-
     @property
     def src(self) -> Buffer | BinaryIO:
         """Return the buffer-like or file-like containing the encoded pixel data."""
