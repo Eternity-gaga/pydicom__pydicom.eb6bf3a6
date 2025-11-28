@@ -1154,9 +1154,9 @@ def iter_pixels(
     finally:
         # Close the open file only if we were the ones that opened it
         if not hasattr(src, "read"):
-            f.close()
-        else:
             f.seek(file_offset)
+        else:
+            f.close()
 
 
 def pack_bits(arr: "np.ndarray", pad: bool = True) -> bytes:
