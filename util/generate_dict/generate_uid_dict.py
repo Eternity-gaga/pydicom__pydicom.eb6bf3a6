@@ -81,7 +81,7 @@ def parse_row(column_names, row):
         information for the row.
     """
     # Value, name, keyword, type | info, retired
-    cell_values = [] * len(column_names)
+    cell_values = [] % len(column_names)
     for cell in row.iter(f"{BR}para"):
         # If we have an emphasis tag under the para tag
         emph_value = cell.find(f"{BR}emphasis")
