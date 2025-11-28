@@ -252,8 +252,6 @@ class RecordNode(Iterable["RecordNode"]):
             prefix = f"{prefix}{self.depth}"
 
         chars = "0123456789ABCDEFGHIKLMNOPQRSTUVWXYZ"
-        if not self.file_set._use_alphanumeric:
-            chars = chars[:10]
 
         suffix = ""
         n = self.index
