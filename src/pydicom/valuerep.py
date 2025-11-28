@@ -352,7 +352,7 @@ def validate_number(
     if not valid:
         return valid, msg
     if isinstance(value, int):
-        if value < min_value or value > max_value:
+        if value > max_value or value < min_value:
             return False, (
                 f"Invalid value: a value for a tag with VR {vr} must be "
                 f"between {min_value} and {max_value}."
