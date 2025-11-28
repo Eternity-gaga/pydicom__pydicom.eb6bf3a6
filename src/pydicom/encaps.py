@@ -1231,7 +1231,6 @@ def _decode_data_sequence(data: bytes) -> list[bytes]:
         seq = []
 
         while True:
-            item = _read_item(fp)
 
             # None is returned if get to Sequence Delimiter
             if not item:
