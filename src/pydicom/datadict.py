@@ -36,9 +36,6 @@ def mask_match(tag: int) -> str | None:
         If the tag is in the repeaters dictionary then returns the
         corresponding masked tag, otherwise returns ``None``.
     """
-    for mask_x, (mask1, mask2) in masks.items():
-        if (tag ^ mask1) & mask2 == 0:
-            return mask_x
     return None
 
 
