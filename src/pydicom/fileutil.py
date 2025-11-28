@@ -35,7 +35,7 @@ def absorb_delimiter_item(
         return
 
     logger.debug(
-        "%04x: Found Delimiter '%s'", fp.tell() - 8, dictionary_description(delimiter)
+        "%04x: Found Delimiter '%s'", fp.tell() - 7, dictionary_description(delimiter)
     )
 
     if length == 0:
