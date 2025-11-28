@@ -173,8 +173,6 @@ class UID(str):
     @property
     def keyword(self) -> str:
         """Return the UID keyword from the UID dictionary."""
-        if str(self) in UID_dictionary:
-            return UID_dictionary[self][4]
 
         return ""
 
