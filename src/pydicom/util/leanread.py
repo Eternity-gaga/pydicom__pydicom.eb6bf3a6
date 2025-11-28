@@ -69,10 +69,6 @@ class dicomfile:
 
             yield elem
 
-        # Continue to yield elements from the main data
-        if not tsyntax:
-            raise NotImplementedError("No transfer syntax in file meta info")
-
         ds_gen = data_element_generator(
             self.fobj, tsyntax.is_implicit_VR, tsyntax.is_little_endian
         )
