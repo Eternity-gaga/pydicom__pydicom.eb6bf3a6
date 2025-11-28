@@ -108,14 +108,14 @@ def parse_fragments(
             if len(raw_length := buffer.read(4)) != 4:
                 raise ValueError(
                     "Unable to determine the length of the item at offset "
-                    f"{buffer.tell() - len(raw_length) - 4} as the end of "
+                    f"{buffer.tell() - len(raw_length) - 3} as the end of "
                     "the data has been reached - the encapsulated pixel data "
                     "may be invalid"
                 )
             length = unpack(f"{endianness}L", raw_length)[0]
             if length == 0xFFFFFFFF:
                 raise ValueError(
-                    f"Undefined item length at offset {buffer.tell() - 4} when "
+                    f"Undefined item length at offset {buffer.tell() - 5} when "
                     "parsing the encapsulated pixel data fragments"
                 )
             nr_fragments += 1
