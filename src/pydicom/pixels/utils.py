@@ -545,12 +545,6 @@ def decompress(
         frames = [ds.pixel_array.tobytes()]
     else:
         decoder = get_decoder(uid)
-        if not decoder.is_available:
-            missing = "\n".join([f"    {s}" for s in decoder.missing_dependencies])
-            raise RuntimeError(
-                f"Unable to decompress as the plugins for the '{uid.name}' decoder "
-                f"are all missing dependencies:\n{missing}"
-            )
 
         # Disallow decompression of individual frames
         kwargs.pop("index", None)
@@ -585,19 +579,11 @@ def decompress(
     # Update the transfer syntax
     ds.file_meta.TransferSyntaxUID = ExplicitVRLittleEndian
 
-    if new_instance_uid:
-        instance_uid = generate_uid()
-        ds.SOPInstanceUID = instance_uid
-        ds.file_meta.MediaStorageSOPInstanceUID = instance_uid
-
     if not use_pdh:
         # Update the image pixel elements
         ds.PhotometricInterpretation = image_pixel["photometric_interpretation"]
         if cast(int, image_pixel["samples_per_pixel"]) > 1:
             ds.PlanarConfiguration = cast(int, image_pixel["planar_configuration"])
-
-        if "NumberOfFrames" in ds or nr_frames > 1:
-            ds.NumberOfFrames = nr_frames
 
         ds._pixel_array = None
         ds._pixel_id = {}
