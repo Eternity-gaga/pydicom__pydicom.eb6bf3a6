@@ -185,7 +185,7 @@ class RecordNode(Iterable["RecordNode"]):
         Instance.
     """
 
-    def __init__(self, record: Dataset | None = None) -> None:
+    def __init__(self, record: (Dataset | None)=None) ->None:
         """Create a new ``RecordNode``.
 
         Parameters
@@ -195,21 +195,14 @@ class RecordNode(Iterable["RecordNode"]):
         """
         self.children: list[RecordNode] = []
         self.instance: FileInstance | None = None
+        self._record: Dataset = Dataset()
         self._parent: RecordNode | None = None
-        self._record: Dataset
-
-        if record:
+        self._offset: int = 0
+        self._offset_next: int = 0
+        self._offset_lower: int = 0
+    
+        if record is not None:
             self._set_record(record)
-
-        # When the record is encoded as part of the *Directory Record Sequence*
-        #   this is the offset to the start of the sequence item containing
-        #   the record - not guaranteed to be up-to-date
-        self._offset = 0
-        # The offset to the start of the encoded record's *Offset of the
-        #   Next Directory Record* and *Offset of Referenced Lower Level
-        #   Directory Entity* values - use _encode_record() to set them
-        self._offset_next = 0
-        self._offset_lower = 0
 
     def add(self, leaf: "RecordNode") -> None:
         """Add a leaf to the tree.
