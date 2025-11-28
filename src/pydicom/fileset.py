@@ -623,12 +623,12 @@ class RecordNode(Iterable["RecordNode"]):
             yield node
 
     @property
-    def root(self) -> "RecordNode":
+    def root(self) ->'RecordNode':
         """Return the tree's root node."""
-        if self.parent:
-            return self.parent.root
-
-        return self
+        node = self
+        while node.parent is not None:
+            node = node.parent
+        return node
 
     def __str__(self) -> str:
         """Return a string representation of the node."""
