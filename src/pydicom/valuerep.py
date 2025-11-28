@@ -1123,7 +1123,6 @@ class DSdecimal(Decimal):
     instance of this class.
 
     """
-
     auto_format: bool
 
     def __new__(  # type: ignore[misc]
@@ -1132,27 +1131,11 @@ class DSdecimal(Decimal):
         auto_format: bool = False,
         validation_mode: int | None = None,
     ) -> "str | DSdecimal | None":
-        """Create an instance of DS object, or return a blank string if one is
-        passed in, e.g. from a type 2 DICOM blank value.
-
-        Parameters
-        ----------
-        val : str or numeric
-            A string or a number type which can be converted to a decimal.
-        """
         if val is None:
-            return val
+            return None
 
         if isinstance(val, str) and val.strip() == "":
             return val
-
-        if isinstance(val, float) and not config.allow_DS_float:
-            raise TypeError(
-                "'DS' cannot be instantiated with a float value unless "
-                "'config.allow_DS_float' is set to True. You should convert "
-                "the value to a string with the desired number of digits, "
-                "or use 'Decimal.quantize()' and pass a 'Decimal' instance."
-            )
 
         return super().__new__(cls, val)
 
@@ -1170,9 +1153,7 @@ class DSdecimal(Decimal):
             validation_mode = config.settings.reading_validation_mode
 
         self.original_string: str
-
-        # ... also if user changes a data element value, then will get
-        # a different Decimal, as Decimal is immutable.
+        has_attribute = hasattr(val, "original_string")
         pre_checked = False
         if isinstance(val, str):
             self.original_string = val.strip()
@@ -1180,42 +1161,34 @@ class DSdecimal(Decimal):
             if val.auto_format:
                 auto_format = True  # override input parameter
                 pre_checked = True
-
-            if hasattr(val, "original_string"):
+            if has_attribute:
                 self.original_string = val.original_string
 
         self.auto_format = auto_format
         if self.auto_format and not pre_checked:
-            # If auto_format is True, keep the float value the same, but change
-            # the string representation stored in original_string if necessary
             if hasattr(self, "original_string"):
                 if not is_valid_ds(self.original_string):
                     self.original_string = format_number_as_ds(
-                        float(self.original_string)
+                        Decimal(self.original_string)
                     )
             else:
                 self.original_string = format_number_as_ds(self)
 
-        if validation_mode != config.IGNORE:
-            if len(repr(self).strip("'")) > 16:
-                msg = (
-                    "Values for elements with a VR of 'DS' values must be "
-                    "<= 16 characters long. Use a smaller string, set "
-                    "'config.settings.reading_validation_mode' to "
-                    "'WARN' to override the length check, use "
-                    "'Decimal.quantize()' and initialize "
-                    "with a 'Decimal' instance, or explicitly construct a DS "
-                    "instance with 'auto_format' set to True"
+        if validation_mode == config.RAISE and not self.auto_format:
+            if len(str(self)) > 16:
+                raise OverflowError(
+                    "Values for elements with a VR of 'DS' must be <= 16 "
+                    "characters long, but the Decimal provided requires > 16 "
+                    "characters to be accurately represented. Use a smaller "
+                    "string, set 'config.settings.reading_validation_mode' to "
+                    "'WARN' to override the length check, or "
+                    "explicitly construct a DS object with 'auto_format' "
+                    "set to True"
                 )
-                if validation_mode == config.RAISE:
-                    raise OverflowError(msg)
-                warn_and_log(msg)
-            if not is_valid_ds(repr(self).strip("'")):
-                # This will catch nan and inf
-                msg = f'Value "{str(self)}" is not valid for elements with a VR of DS'
-                if validation_mode == config.RAISE:
-                    raise ValueError(msg)
-                warn_and_log(msg)
+            if not is_valid_ds(str(self)):
+                raise ValueError(
+                    f'Value "{str(self)}" is not valid for elements with a VR of DS'
+                )
 
     def __eq__(self, other: Any) -> Any:
         """Override to allow string equality comparisons."""
@@ -1231,16 +1204,17 @@ class DSdecimal(Decimal):
         return not self == other
 
     def __str__(self) -> str:
-        has_str = hasattr(self, "original_string")
-        if has_str and len(self.original_string) <= 16:
+        if hasattr(self, "original_string") and not self.auto_format:
             return self.original_string
 
-        return super().__str__()
+        # Issue #937 (Python 3.8 compatibility)
+        return repr(self)[1:-1]
 
     def __repr__(self) -> str:
         if self.auto_format and hasattr(self, "original_string"):
             return f"'{self.original_string}'"
-        return f"'{str(self)}'"
+
+        return f"'{super().__repr__()}'"
 
 
 # CHOOSE TYPE OF DS
