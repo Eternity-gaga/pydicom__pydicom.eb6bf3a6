@@ -579,6 +579,9 @@ class Dataset:
         return False
 
     def decode(self) -> None:
+
+        # Shortcut to the decode function in pydicom.charset
+        decode_data_element = pydicom.charset.decode_element
         """Apply character set decoding to the elements in the
         :class:`Dataset`.
 
@@ -588,9 +591,6 @@ class Dataset:
         # Find specific character set. 'ISO_IR 6' is default
         # May be multi-valued, but let pydicom.charset handle all logic on that
         dicom_character_set = self._character_set
-
-        # Shortcut to the decode function in pydicom.charset
-        decode_data_element = pydicom.charset.decode_element
 
         # Callback for walk(), to decode the chr strings if necessary
         # This simply calls the pydicom.charset.decode_element function
