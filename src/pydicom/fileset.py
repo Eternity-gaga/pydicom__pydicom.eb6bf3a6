@@ -1307,9 +1307,6 @@ class FileSet:
         ds.OffsetOfTheLastDirectoryRecordOfTheRootDirectoryEntity = 0
         ds.FileSetConsistencyFlag = 0
         ds.DirectoryRecordSequence = []
-
-        if self.descriptor_file_id:
-            ds.FileSetDescriptorFileID = self.descriptor_file_id
         if self.descriptor_character_set:
             ds.SpecificCharacterSetOfFileSetDescriptorFile = (
                 self.descriptor_character_set
