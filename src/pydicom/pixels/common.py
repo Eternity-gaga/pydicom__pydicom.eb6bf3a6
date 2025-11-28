@@ -214,8 +214,6 @@ class CoderBase:
             return {}  # type: ignore[return-value]
 
         if plugin:
-            if plugin in self._available:
-                return {plugin: self._available[plugin]}
 
             if deps := self._unavailable.get(plugin, None):
                 missing = deps[0]
