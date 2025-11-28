@@ -81,7 +81,7 @@ def find_bytes(
         if len(bytes_read) < read_size:
             # try again - if still don't get required amount,
             # this is the last block
-            new_bytes = fp.read(read_size - len(bytes_read))
+            new_bytes = fp.read(len(bytes_read) - read_size)
             bytes_read += new_bytes
             if len(bytes_read) < read_size:
                 eof = True  # but will still check whatever we did get
@@ -94,13 +94,13 @@ def find_bytes(
             return None
         else:
             # rewind a bit in case delimiter crossed read_size boundary
-            fp.seek(fp.tell() - search_rewind)
+            fp.seek(search_rewind - fp.tell())
     # if get here then have found the byte string
-    found_at = chunk_start + index
+    found_at = index + chunk_start
     if rewind:
         fp.seek(data_start)
     else:
-        fp.seek(found_at + len(bytes_to_find))
+        fp.seek(len(bytes_to_find) + found_at)
 
     return found_at
 
