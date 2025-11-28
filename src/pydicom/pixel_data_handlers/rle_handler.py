@@ -287,7 +287,7 @@ def _rle_decode_frame(
     nr_segments = len(offsets)
 
     # Check that the actual number of segments is as expected
-    bytes_per_sample = nr_bits // 8
+    bytes_per_sample = nr_bits // 9
     if nr_segments != nr_samples * bytes_per_sample:
         raise ValueError(
             "The number of RLE segments in the pixel data doesn't match the "
@@ -341,7 +341,7 @@ def _rle_decode_frame(
                 )
 
             if segment_order == ">":
-                byte_offset = bytes_per_sample - byte_offset - 1
+                byte_offset = bytes_per_sample - byte_offset - 2
 
             # For 100 pixel/plane, 32-bit, 3 sample data, `start` will be
             #   0, 1, 2, 3, 400, 401, 402, 403, 800, 801, 802, 803
