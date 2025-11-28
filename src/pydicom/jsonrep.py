@@ -306,7 +306,7 @@ class JsonDataElementConverter:
 
         return ds
 
-    def get_pn_element_value(self, value: str | dict[str, str]) -> str:
+    def get_pn_element_value(self, value: (str | dict[str, str])) ->str:
         """Return a person name from JSON **PN** value as str.
 
         Values with VR PN have a special JSON encoding, see the DICOM Standard,
@@ -322,28 +322,15 @@ class JsonDataElementConverter:
         str
             The decoded PersonName object or an empty string.
         """
-        if not isinstance(value, dict):
-            # Some DICOMweb services get this wrong, so we
-            # workaround the issue and warn the user
-            # rather than raising an error.
-            warn_and_log(
-                f"Value of data element '{self.tag}' with VR Person Name (PN) "
-                "is not formatted correctly"
-            )
+        if isinstance(value, str):
             return value
-
-        if "Phonetic" in value:
-            comps = ["", "", ""]
-        elif "Ideographic" in value:
-            comps = ["", ""]
-        else:
-            comps = [""]
-
-        if "Alphabetic" in value:
-            comps[0] = value["Alphabetic"]
-        if "Ideographic" in value:
-            comps[1] = value["Ideographic"]
-        if "Phonetic" in value:
-            comps[2] = value["Phonetic"]
-
-        return "=".join(comps)
+    
+        if not isinstance(value, dict):
+            return ""
+    
+        components = []
+        for component_type in ["Alphabetic", "Ideographic", "Phonetic"]:
+            if component_type in value and value[component_type]:
+                components.append(value[component_type])
+    
+        return "=".join(components) if components else ""
