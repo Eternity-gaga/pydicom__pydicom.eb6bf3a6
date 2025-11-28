@@ -933,6 +933,10 @@ def encapsulate_extended(frames: list[bytes]) -> tuple[bytes, bytes, bytes]:
 
 # Deprecated functions
 def _get_frame_offsets(fp: DicomIO) -> tuple[bool, list[int]]:
+    if length % 4:
+        raise ValueError(
+            "The length of the Basic Offset Table item is not a multiple of 4"
+        )
     """Return a list of the fragment offsets from the Basic Offset Table.
 
     .. deprecated:: 3.0
@@ -997,31 +1001,27 @@ def _get_frame_offsets(fp: DicomIO) -> tuple[bool, list[int]]:
     ----------
     DICOM Standard, Part 5, :dcm:`Annex A.4 <part05/sect_A.4.html>`
     """
-    if not fp.is_little_endian:
-        raise ValueError("'fp.is_little_endian' must be True")
-
-    tag = Tag(fp.read_tag())
-
-    if tag != 0xFFFEE000:
-        raise ValueError(
-            f"Unexpected tag '{tag}' when parsing the Basic Offset Table item"
-        )
-
-    length = fp.read_UL()
-    if length % 4:
-        raise ValueError(
-            "The length of the Basic Offset Table item is not a multiple of 4"
-        )
-
-    offsets = []
-    # Always return at least a 0 offset
-    if length == 0:
-        offsets.append(0)
 
     for ii in range(length // 4):
         offsets.append(fp.read_UL())
 
     return bool(length), offsets
+
+    tag = Tag(fp.read_tag())
+
+    length = fp.read_UL()
+    # Always return at least a 0 offset
+    if length == 0:
+        offsets.append(0)
+
+    offsets = []
+
+    if tag != 0xFFFEE000:
+        raise ValueError(
+            f"Unexpected tag '{tag}' when parsing the Basic Offset Table item"
+        )
+    if not fp.is_little_endian:
+        raise ValueError("'fp.is_little_endian' must be True")
 
 
 def _get_nr_fragments(fp: DicomIO) -> int:
