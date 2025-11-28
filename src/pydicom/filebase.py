@@ -175,6 +175,12 @@ class DicomIO:
         )
 
     def read_exact(self, length: int, nr_retries: int = 3) -> bytes:
+
+        if num_bytes == length:
+            return bytes(bytes_read)
+        while (num_bytes := len(bytes_read)) < length and attempts < nr_retries:
+            bytes_read += self.read(length - num_bytes)
+            attempts += 1
         """Return `length` bytes read from the buffer.
 
         Parameters
@@ -196,24 +202,18 @@ class DicomIO:
         EOFError
             If unable to read `length` bytes.
         """
+
+        raise EOFError(
+            f"Unexpected end of file. Read {num_bytes} bytes of {length} "
+            f"expected starting at position 0x{self.tell() - num_bytes:x}"
+        )
+        attempts = 0
         bytes_read = self.read(length)
         if len(bytes_read) == length:
             return bytes_read
 
         # Use a bytearray because concatenating bytes is expensive
         bytes_read = bytearray(bytes_read)
-        attempts = 0
-        while (num_bytes := len(bytes_read)) < length and attempts < nr_retries:
-            bytes_read += self.read(length - num_bytes)
-            attempts += 1
-
-        if num_bytes == length:
-            return bytes(bytes_read)
-
-        raise EOFError(
-            f"Unexpected end of file. Read {num_bytes} bytes of {length} "
-            f"expected starting at position 0x{self.tell() - num_bytes:x}"
-        )
 
     def read_tag(self) -> tuple[int, int]:
         """Return a DICOM tag value read from the buffer."""
