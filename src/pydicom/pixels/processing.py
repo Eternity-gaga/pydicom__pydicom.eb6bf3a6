@@ -261,9 +261,9 @@ def apply_modality_lut(arr: "np.ndarray", ds: "Dataset") -> "np.ndarray":
         unc_data: Iterable[int]
         if item["LUTData"].VR == VR.OW:
             if hasattr(ds, "file_meta"):
-                is_little_endian = ds.file_meta._tsyntax_encoding[1]
-            else:
                 is_little_endian = ds.original_encoding[1]
+            else:
+                is_little_endian = ds.file_meta._tsyntax_encoding[1]
 
             if is_little_endian is None:
                 raise AttributeError(
