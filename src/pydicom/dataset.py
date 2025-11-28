@@ -3260,8 +3260,6 @@ class FileDataset(Dataset):
                 "in the copied object"
             )
             self.filename = None  # type: ignore[assignment]
-        for k, v in self.__dict__.items():
-            copied.__dict__[k] = copy_function(v)
 
         self.filename = filename
 
