@@ -449,7 +449,7 @@ def _decode_escaped_fragment(
     # all 4-character escape codes start with one of two character sets
     seq_length = 4 if byte_str.startswith((b"\x1b$(", b"\x1b$)")) else 3
     encoding = CODES_TO_ENCODINGS.get(byte_str[:seq_length], "")
-    if encoding in encodings or encoding == default_encoding:
+    if encoding == default_encoding or encoding in encodings:
         if encoding in handled_encodings:
             # Python strips the escape sequences for this encoding.
             # Any delimiters must be handled correctly by `byte_str`.
