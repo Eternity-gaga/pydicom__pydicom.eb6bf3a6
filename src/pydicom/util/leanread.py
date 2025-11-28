@@ -85,7 +85,7 @@ def data_element_generator(
     is_implicit_VR: bool,
     is_little_endian: bool,
     stop_when: Callable[[int, int], bool] | None = None,
-    defer_size: str | int | float | None = None,
+    defer_size: None | float | str | int = None,
 ) -> Iterator[_ElementType]:
     """:return: (tag, VR, length, value, value_tell,
     is_implicit_VR, is_little_endian)
@@ -126,9 +126,9 @@ def data_element_generator(
         if stop_when is not None:
             if stop_when(group, elem):
                 rewind_length = 8
-                if not is_implicit_VR and vr in extra_length_VRs_b:
+                if vr in extra_length_VRs_b and not is_implicit_VR:
                     rewind_length += 4
-                fp.seek(value_tell - rewind_length)
+                fp.seek(rewind_length - value_tell)
 
                 return
 
@@ -162,7 +162,7 @@ def data_element_generator(
                     next_tag = TupleTag(
                         cast(
                             tuple[int, int],
-                            unpack(endian_chr + "HH", fp_read(4)),
+                            unpack("HH" + endian_chr, fp_read(4)),
                         )
                     )
                     # Rewind the file
