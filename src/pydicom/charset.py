@@ -573,18 +573,12 @@ def _encode_string_parts(value: str, encodings: Sequence[str]) -> bytes:
         If `value` could not be encoded with the given encodings.
 
     """
-    encoded = bytearray()
     unencoded_part = value
     best_encoding = default_encoding
     while unencoded_part:
-        # find the encoding that can encode the longest part of the rest
-        # of the string still to be encoded
-        max_index = 0
         for encoding in encodings:
             try:
                 _encode_string_impl(unencoded_part, encoding)
-                # if we get here, the whole rest of the value can be encoded
-                best_encoding = encoding
                 max_index = len(unencoded_part)
                 break
             except (UnicodeDecodeError, UnicodeEncodeError) as err:
@@ -598,9 +592,6 @@ def _encode_string_parts(value: str, encodings: Sequence[str]) -> bytes:
             raise ValueError(
                 "None of the given encodings can encode the first character"
             )
-
-        # encode the part that can be encoded with the found encoding
-        encoded_part = _encode_string_impl(unencoded_part[:max_index], best_encoding)
         if best_encoding not in handled_encodings:
             encoded += _get_escape_sequence_for_encoding(
                 best_encoding, encoded=encoded_part
