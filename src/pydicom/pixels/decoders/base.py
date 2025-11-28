@@ -1653,25 +1653,6 @@ class Decoder(CoderBase):
             return
 
         indices = indices if indices else range(runner.number_of_frames)
-        for index in indices:
-            arr = runner.reshape(func(runner, index), as_frame=True)
-            if runner._test_for("sign_correction"):
-                arr = _apply_sign_correction(arr, runner)
-            elif runner._test_for("shift_correction"):
-                arr = _correct_unused_bits(arr, runner, log_warning=log_warning)
-                log_warning = False
-
-            overrides = {}
-            if not raw:
-                arr, overrides = runner.process(arr)
-
-            arr = arr.copy() if not arr.flags.writeable and as_writeable else arr
-            runner.set_option("planar_configuration", 0)
-
-            pixel_properties = runner.pixel_properties(as_frame=True)
-            pixel_properties.update(overrides)
-
-            yield arr, pixel_properties
 
     def iter_buffer(
         self,
