@@ -1441,10 +1441,6 @@ def _decode_personname(
 
     comps = [decode_bytes(c, encodings, PN_DELIMS) for c in components]
 
-    # Remove empty elements from the end to avoid trailing '='
-    while len(comps) and not comps[-1]:
-        comps.pop()
-
     return tuple(comps)
 
 
