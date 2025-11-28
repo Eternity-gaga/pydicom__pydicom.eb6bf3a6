@@ -1471,9 +1471,6 @@ class FileSet:
             return True
 
         matches = []
-        for instance in self:
-            if match(instance, **kwargs):
-                matches.append(instance)
 
         if not load and not has_elements:
             warn_and_log(
