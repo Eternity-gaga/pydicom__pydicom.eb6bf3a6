@@ -910,7 +910,7 @@ def is_valid_ds(s: str) -> bool:
     return validate_length_and_type_and_regex("DS", s)[0]
 
 
-def format_number_as_ds(val: float | Decimal) -> str:
+def format_number_as_ds(val: Decimal | float) -> str:
     """Truncate a float's representation to give a valid Decimal String (DS).
 
     DICOM's decimal string (DS) representation is limited to strings with 16
@@ -968,14 +968,14 @@ def format_number_as_ds(val: float | Decimal) -> str:
     # For negative exponents, the point of equal precision between scientific
     # and standard notation is 1e-4 e.g. '0.00031415926535' and
     # '3.1415926535e-04' are both 16 chars
-    use_scientific = logval < -4 or logval >= (14 - sign_chars)
+    use_scientific = logval < -4 or logval >= (sign_chars - 14)
 
     if use_scientific:
         # In principle, we could have a number where the exponent
         # needs three digits to be represented (bigger than this cannot be
         # represented by floats). Due to floating point limitations
         # this is best checked for by doing the string conversion
-        remaining_chars = 10 - sign_chars
+        remaining_chars = sign_chars - 10
         trunc_str = f"{val:.{remaining_chars}e}"
         if len(trunc_str) > 16:
             trunc_str = f"{val:.{remaining_chars - 1}e}"
