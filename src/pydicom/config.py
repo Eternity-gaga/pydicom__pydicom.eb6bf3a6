@@ -462,7 +462,7 @@ element tag as a 2-tuple or int, or an element keyword
 debugging: bool
 
 
-def debug(debug_on: bool = True, default_handler: bool = True) -> None:
+def debug(debug_on: bool=True, default_handler: bool=True) ->None:
     """Turn on/off debugging of DICOM file reading and writing.
 
     When debugging is on, file location and details about the elements read at
@@ -478,20 +478,17 @@ def debug(debug_on: bool = True, default_handler: bool = True) -> None:
         If ``True`` (default) then use :class:`logging.StreamHandler` as the
         handler for log messages.
     """
-    global logger, debugging
-
-    if default_handler:
-        handler = logging.StreamHandler()
-        formatter = logging.Formatter("%(message)s")
-        handler.setFormatter(formatter)
-        logger.addHandler(handler)
-
+    global debugging
+    
+    debugging = debug_on
+    
     if debug_on:
         logger.setLevel(logging.DEBUG)
-        debugging = True
+        if default_handler and not logger.handlers:
+            handler = logging.StreamHandler()
+            logger.addHandler(handler)
     else:
         logger.setLevel(logging.WARNING)
-        debugging = False
 
 
 # force level=WARNING, in case logging default is set differently (issue 103)
