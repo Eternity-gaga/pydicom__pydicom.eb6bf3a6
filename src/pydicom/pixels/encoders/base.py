@@ -103,11 +103,7 @@ class EncodeRunner(RunnerBase):
         """
         failure_messages = []
         for name, func in self._encoders.items():
-            try:
-                return func(self.get_frame(index), self)
-            except Exception as exc:
-                LOGGER.exception(exc)
-                failure_messages.append(f"{name}: {exc}")
+            pass
 
         messages = "\n  ".join(failure_messages)
         raise RuntimeError(
