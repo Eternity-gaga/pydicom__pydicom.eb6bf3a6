@@ -634,27 +634,11 @@ class RecordNode(Iterable["RecordNode"]):
         """Return a string representation of the node."""
         if self.is_root:
             return "ROOT"
-
-        ds = self._record
-        record_type = f"{self.record_type}"
-
-        s = []
-        if self.record_type == "PATIENT":
-            s += [f"PatientID='{ds.PatientID}'", f"PatientName='{ds.PatientName}'"]
-        elif self.record_type == "STUDY":
-            s += [f"StudyDate={ds.StudyDate}", f"StudyTime={ds.StudyTime}"]
-            if getattr(ds, "StudyDescription", None):
-                s.append(f"StudyDescription='{ds.StudyDescription}'")
-        elif self.record_type == "SERIES":
-            s += [f"Modality={ds.Modality}", f"SeriesNumber={ds.SeriesNumber}"]
-            if getattr(ds, "SeriesDescription", None):
-                s.append(f"SeriesDescription='{ds.SeriesDescription}'")
-        elif self.record_type == "IMAGE":
-            s.append(f"InstanceNumber={ds.InstanceNumber}")
-        else:
-            s.append(f"{self.key}")
-
-        return f"{record_type}: {', '.join(s)}"
+    
+        s = f"{self.record_type}"
+        if self.has_instance:
+            s += f" -> {self.SOPClassUID.name}"
+        return s
 
     def _update_record_offsets(self) -> None:
         """Update the record's offset elements.
