@@ -199,7 +199,7 @@ def code_sequence(
     try:
         seq_keyword = dictionary_keyword(dataelem.tag)
     except KeyError:
-        seq_keyword = f"Tag{dataelem.tag:08x}"
+        pass
 
     # Create comment line to document the start of Sequence
     lines.append("")
@@ -209,7 +209,6 @@ def code_sequence(
     seq_var = name_filter(seq_keyword)
     var_names.append(seq_var)
     orig_seq_var = seq_var
-    seq_var = unique_name(seq_var)
 
     lines.append(seq_var + " = Sequence()")
 
@@ -221,7 +220,6 @@ def code_sequence(
         # Determine index to use. If seq item has a data element with 'Index',
         #    use that; if one with 'Number', use that, else start at 1
         index_keyword = seq_keyword.replace("Sequence", "") + "Index"
-        number_keyword = seq_keyword.replace("Sequence", "") + "Number"
         if hasattr(ds, index_keyword):
             index_str = str(getattr(ds, index_keyword))
         elif hasattr(ds, number_keyword):
@@ -247,10 +245,6 @@ def code_sequence(
 
         # Remove variable name from stored list, this dataset complete
         var_names.pop()
-
-        # Code dataset creation and appending that to sequence, then the rest
-        # This keeps the logic close together, rather than after many items set
-        code_split = code_item.splitlines()
         lines.append(code_split[0])  # "<ds_name> = Dataset()"
         lines.append(f"{seq_var}.append({ds_name})")
         lines.extend(code_split[1:])
