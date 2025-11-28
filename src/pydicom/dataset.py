@@ -2884,7 +2884,7 @@ class Dataset:
         """
         return dir(self)
 
-    def update(self, d: _DatasetType) -> None:
+    def update(self, d: _DatasetType) ->None:
         """Extend :meth:`dict.update` to handle DICOM tags and keywords.
 
         Parameters
@@ -2893,11 +2893,26 @@ class Dataset:
             The :class:`dict` or :class:`Dataset` to use when updating the
             current object.
         """
-        for key, value in list(d.items()):
+        for key, value in d.items():
             if isinstance(key, str):
-                setattr(self, key, value)
+                # Handle DICOM keywords
+                tag = tag_for_keyword(key)
+                if tag is not None:
+                    # It's a valid DICOM keyword - add as DataElement
+                    vr = dictionary_VR(tag)
+                    self.add_new(tag, vr, value)
+                else:
+                    # Not a DICOM keyword - set as regular attribute
+                    setattr(self, key, value)
             else:
-                self[Tag(cast(int, key))] = value
+                # Handle tags directly
+                tag = Tag(key)
+                if isinstance(value, DataElement | RawDataElement):
+                    self[tag] = value
+                else:
+                    # Convert raw value to DataElement
+                    vr = dictionary_VR(tag) if not tag.is_private else VR_.UN
+                    self.add_new(tag, vr, value)
 
     def iterall(self) -> Iterator[DataElement]:
         """Iterate through the :class:`Dataset`, yielding all the elements.
