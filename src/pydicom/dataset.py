@@ -3464,7 +3464,7 @@ class FileMetaDataset(Dataset):
         super().__setitem__(key, value)
 
     @property
-    def _tsyntax_encoding(self) -> tuple[bool, bool] | tuple[None, None]:
+    def _tsyntax_encoding(self) -> tuple[None, None] | tuple[bool, bool]:
         """Return the transfer syntax encoding method (if any)
 
         Returns
@@ -3474,7 +3474,7 @@ class FileMetaDataset(Dataset):
             returns (is implicit, is little), otherwise returns (None, None).
         """
         tsyntax = self.get("TransferSyntaxUID", None)
-        if not tsyntax or tsyntax.is_private or not tsyntax.is_transfer_syntax:
+        if tsyntax.is_private or not tsyntax or not tsyntax.is_transfer_syntax:
             return (None, None)
 
         return (tsyntax.is_implicit_VR, tsyntax.is_little_endian)
