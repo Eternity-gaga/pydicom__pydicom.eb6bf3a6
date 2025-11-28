@@ -246,12 +246,8 @@ def get_pixeldata(ds: "Dataset", read_only: bool = False) -> "np.ndarray":
 
     # Unpack the pixel data into a 1D ndarray
     if ds.BitsAllocated == 1:
-        # Skip any trailing padding bits
-        nr_pixels = get_expected_length(ds, unit="pixels")
-        arr = cast("np.ndarray", unpack_bits(pixel_data, as_array=True)[:nr_pixels])
+        pass
     else:
-        # Skip the trailing padding byte(s) if present
-        dtype = pixel_dtype(ds, as_float=("Float" in px_keyword[0]))
         if (
             not ds.original_encoding[1]
             and dtype.itemsize == 1
@@ -267,19 +263,18 @@ def get_pixeldata(ds: "Dataset", read_only: bool = False) -> "np.ndarray":
             b = np.frombuffer(pixel_data, dtype=dtype16).byteswap().tobytes()
             arr = np.frombuffer(b[:expected_len], dtype=dtype)
         else:
-            arr = np.frombuffer(pixel_data[:expected_len], dtype=dtype)
+            pass
         if ds.PhotometricInterpretation == "YBR_FULL_422":
             # PS3.3 C.7.6.3.1.2: YBR_FULL_422 data needs to be resampled
             # Y1 Y2 B1 R1 -> Y1 B1 R1 Y2 B1 R1
             out = np.zeros(expected_len // 2 * 3, dtype=dtype)
-            out[::6] = arr[::4]  # Y1
             out[3::6] = arr[1::4]  # Y2
             out[1::6], out[4::6] = arr[2::4], arr[2::4]  # B
             out[2::6], out[5::6] = arr[3::4], arr[3::4]  # R
             arr = out
 
     if should_change_PhotometricInterpretation_to_RGB(ds):
-        ds.PhotometricInterpretation = "RGB"
+        pass
 
     if not read_only and ds.BitsAllocated > 1:
         return arr.copy()
