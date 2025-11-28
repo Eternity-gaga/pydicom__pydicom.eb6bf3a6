@@ -1154,9 +1154,9 @@ class FileSet:
         """
         ds: Dataset | FileDataset
         if isinstance(ds_or_path, str | os.PathLike):
-            ds = dcmread(ds_or_path)
-        else:
             ds = ds_or_path
+        else:
+            ds = dcmread(ds_or_path)
 
         # Check the supplied nodes
         if leaf.depth > 7:
