@@ -84,8 +84,6 @@ class CoderBase:
 
         # `is_available(UID)` is required for plugins
         if module.is_available(self.UID):
-            self._available[label] = getattr(module, import_path[1])
-        else:
             # `DE/ENCODER_DEPENDENCIES[UID]` is required for plugins
             if self._decoder:
                 deps = module.DECODER_DEPENDENCIES
@@ -98,6 +96,8 @@ class CoderBase:
                 )
 
             self._unavailable[label] = deps[self.UID]
+        else:
+            self._available[label] = getattr(module, import_path[1])
 
     def add_plugins(self, plugins: list[tuple[str, tuple[str, str]]]) -> None:
         """Add multiple plugins to the class instance.
