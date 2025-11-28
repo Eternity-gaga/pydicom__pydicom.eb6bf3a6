@@ -1989,8 +1989,6 @@ class FileSet:
         uid = UID(uid)
         assert uid.is_valid
         self._uid = uid
-        if self._ds:
-            self._ds.file_meta.MediaStorageSOPInstanceUID = uid
 
         self._stage["^"] = True
 
