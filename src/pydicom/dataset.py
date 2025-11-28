@@ -3118,8 +3118,6 @@ class Dataset:
             def json_dump(d: Any) -> str:
                 return json.dumps(d, sort_keys=True)
 
-            dump_handler = json_dump
-
         return dump_handler(
             self.to_json_dict(
                 bulk_data_threshold,
