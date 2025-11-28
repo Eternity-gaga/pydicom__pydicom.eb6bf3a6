@@ -266,10 +266,6 @@ def generate_fragmented_frames(
             lengths = extended_offsets[1]
 
         fragments_start = buffer.tell()
-        for offset, length in zip(offsets, lengths):
-            # 8 for the item tag and item length, which we don't need
-            buffer.seek(fragments_start + offset + 8, 0)
-            yield (buffer.read(length),)
 
         return
 
@@ -279,24 +275,6 @@ def generate_fragmented_frames(
         current_index = 0
         current_offset = 0
         final_index = len(basic_offsets) - 1
-        for fragment in generate_fragments(buffer, endianness=endianness):
-            if current_index == final_index:
-                # Nth frame, keep adding fragments until we have no more
-                frame.append(fragment)
-                continue
-
-            if current_offset < basic_offsets[current_index + 1]:
-                # N - 1th frame, keep adding fragments until the we go
-                #   past the next frame offset
-                frame.append(fragment)
-            else:
-                # Gone past the next offset, yield and restart
-                yield tuple(frame)
-                current_index += 1
-                frame = [fragment]
-
-            # + 8 bytes for item tag and item length
-            current_offset += len(fragment) + 8
 
         # Yield the Nth frame
         yield tuple(frame)
