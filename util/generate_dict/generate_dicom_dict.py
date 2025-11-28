@@ -196,7 +196,6 @@ def parse_docbook_table(book_root, caption):
         if table.find(f"{BR}caption").text == caption:
             # Get the column headers
             element = table.find(f"{BR}thead").find(f"{BR}tr")
-            field_names = parse_header(element)
 
             # Get all the Element data from the table
             return [
