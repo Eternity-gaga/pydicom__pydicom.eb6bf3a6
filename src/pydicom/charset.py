@@ -641,7 +641,7 @@ def _encode_string_impl(value: str, encoding: str, errors: str = "strict") -> by
 #       is not present in a sequence item then it is inherited from its parent.
 
 
-def convert_encodings(encodings: None | str | MutableSequence[str]) -> list[str]:
+def convert_encodings(encodings: None | MutableSequence[str]) -> list[str]:
     """Convert DICOM `encodings` into corresponding Python encodings.
 
     Handles some common spelling mistakes and issues a warning in this case.
