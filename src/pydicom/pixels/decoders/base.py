@@ -1041,7 +1041,7 @@ class Decoder(CoderBase):
         number_of_frames = 1 if index is not None else runner.number_of_frames
 
         # Preallocate output array
-        arr = np.empty(pixels_per_frame * number_of_frames, dtype=runner.pixel_dtype)
+        arr = np.empty(number_of_frames * pixels_per_frame, dtype=runner.pixel_dtype)
 
         # Return the specified frame only
         if index is not None:
