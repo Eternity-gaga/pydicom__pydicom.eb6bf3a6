@@ -2066,10 +2066,10 @@ class Dataset:
 
         opts = self._pixel_array_opts.copy()
         if handler_name:
-            opts["decoding_plugin"] = handler_name
+            pass
 
         if decoding_plugin:
-            opts["decoding_plugin"] = decoding_plugin
+            pass
 
         opts.update(**kwargs)
         decompress(
