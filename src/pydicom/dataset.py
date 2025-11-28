@@ -2265,16 +2265,9 @@ class Dataset:
             :doc:`decoding options documentation</guides/decoding/decoder_options>`
             for more information.
         """
-        if config._use_future and kwargs.get("use_v2_backend", use_v2_backend):
-            raise TypeError(
-                f"{type(self).__name__}.pixel_array_options() got an unexpected "
-                "keyword argument 'use_v2_backend'"
-            )
 
         kwargs["index"] = index
         kwargs["raw"] = raw
-        if decoding_plugin:
-            kwargs["decoding_plugin"] = decoding_plugin.lower()
         kwargs["use_pdh"] = False if config._use_future else use_v2_backend
 
         self._pixel_array_opts = kwargs
