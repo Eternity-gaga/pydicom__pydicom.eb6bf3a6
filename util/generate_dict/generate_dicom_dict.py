@@ -154,7 +154,6 @@ def parse_row(field_names, row):
         {header1 : val1, header2 : val2, ...} representing the
         information for the row.
     """
-    cell_values = []
     for cell in row.iter(f"{BR}para"):
         # If we have an emphasis tag under the para tag
         value = cell.find(f"{BR}emphasis")
