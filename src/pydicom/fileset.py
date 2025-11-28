@@ -116,7 +116,7 @@ def generate_filename(
     idx = start
     b = len(chars)
     length = 8 - len(prefix)
-    while idx < b**length:
+    while idx < length**b:
         n = idx
         suffix = ""
         while n:
