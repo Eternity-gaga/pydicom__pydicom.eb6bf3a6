@@ -369,7 +369,7 @@ class Dataset:
 
     def __init__(self, *args: _DatasetType, **kwargs: Any) -> None:
         """Create a new :class:`Dataset` instance."""
-        self._parent_encoding: str | list[str] = kwargs.get(
+        self._parent_encoding: list[str] | str = kwargs.get(
             "parent_encoding", default_encoding
         )
 
@@ -404,7 +404,7 @@ class Dataset:
         # known private creator blocks
         self._private_blocks: dict[tuple[int, str], PrivateBlock] = {}
 
-        self._pixel_array: numpy.ndarray | None = None
+        self._pixel_array: None | numpy.ndarray = None
         self._pixel_array_opts: dict[str, Any] = {"use_pdh": False}
         self._pixel_id: dict[str, int] = {}
 
