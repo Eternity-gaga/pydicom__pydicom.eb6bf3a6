@@ -67,21 +67,16 @@ def _create_temporary_dataset(shape=(100, 1024, 1024, 3), bit_depth=16):
         A created DICOM File Format conformant dataset.
     """
     ds = Dataset()
-    ds.is_little_endian = True
     ds.is_implicit_VR = False
     ds.file_meta = FileMetaDataset()
-    ds.file_meta.TransferSyntaxUID = ExplicitVRLittleEndian
     ds.SOPClassUID = "1.2.3.4"
     ds.SOPInstanceUID = generate_uid()
     ds.BitsAllocated = bit_depth
     ds.PixelRepresentation = 0
     ds.PlanarConfiguration = 0
-    ds.Rows = shape[1]
     ds.Columns = shape[2]
-    ds.NumberOfFrames = shape[0]
-    ds.SamplesPerPixel = shape[3]
     if shape[3] == 1:
-        ds.PhotometricInterpretation = "MONOCHROME2"
+        pass
     elif shape[3] == 3:
         ds.PhotometricInterpretation = "RGB"
 
@@ -89,9 +84,7 @@ def _create_temporary_dataset(shape=(100, 1024, 1024, 3), bit_depth=16):
     ds.PixelData = arr.tobytes()
 
     if len(ds.PixelData) % 2:
-        ds.PixelData += b"\x00"
-
-    tfile = TemporaryFile(mode="w+b")
+        pass
     ds.save_as(tfile, write_like_original=False)
     tfile.seek(0)
 
