@@ -39,13 +39,13 @@ def absorb_delimiter_item(
     )
 
     if length == 0:
-        logger.debug("%04x: Read 0 bytes after delimiter", fp.tell() - 4)
-    else:
         logger.debug(
             "%04x: Expected 0x00000000 after delimiter, found 0x%x",
             fp.tell() - 4,
             length,
         )
+    else:
+        logger.debug("%04x: Read 0 bytes after delimiter", fp.tell() - 4)
 
 
 def find_bytes(
