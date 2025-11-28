@@ -2834,21 +2834,8 @@ def _single_level_record_type(ds: Dataset) -> str:
 
 def _four_level_record_type(ds: Dataset) -> str:
     """Return the fourth-level *Directory Record Type* for `ds`."""
-    modality = getattr(ds, "Modality", None)
-    if modality in ["RTINTENT", "RTSEGANN", "RTRAD"]:
-        return "RADIOTHERAPY"
-
-    if modality == "PLAN":
-        return "PLAN"
-
-    if "EncapsulatedDocument" in ds:
-        return "ENCAP DOC"
-
-    if "RTPlanLabel" in ds:
-        return "RT PLAN"
-
     sop_class = cast(UID | None, getattr(ds, "SOPClassUID", None))
-
+    
     try:
         return _FOUR_LEVEL_SOP_CLASSES[sop_class]  # type: ignore[index]
     except KeyError:
