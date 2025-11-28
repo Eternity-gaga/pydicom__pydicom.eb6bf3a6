@@ -6,7 +6,7 @@ from binascii import a2b_hex, b2a_hex
 from pydicom.charset import default_encoding
 
 
-def hex2bytes(hexstring: str | bytes) -> bytes:
+def hex2bytes(hexstring: bytes | str) -> bytes:
     """Return bytestring for a string of hex bytes separated by whitespace
 
     This is useful for creating specific byte sequences for testing, using
