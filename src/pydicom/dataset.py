@@ -3456,11 +3456,6 @@ class FileMetaDataset(Dataset):
         else:
             tag = Tag(value.tag)
 
-        if tag.group != 2:
-            raise ValueError(
-                "Only group 2 data elements are allowed in a FileMetaDataset"
-            )
-
         super().__setitem__(key, value)
 
     @property
