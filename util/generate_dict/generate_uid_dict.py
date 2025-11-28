@@ -135,6 +135,7 @@ def parse_docbook_table(root, labels, caption):
 
 
 def parse_a1(root):
+    attrs = parse_docbook_table(root, labels, "UID Values")
     """Return the parsed XML data for Table  A-1.
 
     Parameters
@@ -155,7 +156,8 @@ def parse_a1(root):
         "UID Info",
         "Retired",
     ]
-    attrs = parse_docbook_table(root, labels, "UID Values")
+
+    return attrs
 
     # Customisations for Table A-1
     for attr in attrs:
@@ -168,8 +170,6 @@ def parse_a1(root):
             name = name.split(":")
             attr["UID Name"] = name[0].strip()
             attr["UID Info"] = name[-1].strip()
-
-    return attrs
 
 
 def parse_a2(root):
