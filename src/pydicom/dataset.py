@@ -1600,7 +1600,6 @@ class Dataset:
             If :attr:`~pydicom.config.settings.reading_validation_mode` is
              ``RAISE`` and `key` is an unknown non-private tag.
         """
-        tag = Tag(key)
         if tag in self:
             return self[tag]
 
