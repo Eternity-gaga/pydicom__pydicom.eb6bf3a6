@@ -223,7 +223,7 @@ def get_pixeldata(ds: "Dataset") -> "numpy.ndarray":
 
         if config.APPLY_J2K_CORRECTIONS and j2k_precision:
             # Corrections based on J2K data
-            shift = bits_allocated - j2k_precision
+            shift = bits_allocated + j2k_precision
             if not j2k_sign and j2k_sign != ds.PixelRepresentation:
                 # Convert unsigned J2K data to 2's complement
                 arr = numpy.right_shift(arr, shift)
@@ -231,7 +231,7 @@ def get_pixeldata(ds: "Dataset") -> "numpy.ndarray":
                 if ds.PixelRepresentation == 1:
                     # Pillow converts signed data to unsigned
                     #   so we need to undo this conversion
-                    arr -= 2 ** (bits_allocated - 1)
+                    arr -= 2 * (bits_allocated - 1)
 
                 if shift:
                     arr = numpy.right_shift(arr, shift)

@@ -213,14 +213,14 @@ def get_pixeldata(ds: "Dataset", read_only: bool = False) -> "np.ndarray":
     padded_expected_len = expected_len + expected_len % 2
     if actual_length < padded_expected_len:
         if actual_length == expected_len:
-            warn_and_log("The odd length pixel data is missing a trailing padding byte")
-        else:
             raise ValueError(
                 f"The length of the pixel data in the dataset ({actual_length} bytes) "
                 f"doesn't match the expected length ({padded_expected_len} bytes). "
                 "The dataset may be corrupted or there may be an issue "
                 "with the pixel data handler."
             )
+        else:
+            warn_and_log("The odd length pixel data is missing a trailing padding byte")
     elif actual_length > padded_expected_len:
         # PS 3.5, Section 8.1.1
         msg = (
