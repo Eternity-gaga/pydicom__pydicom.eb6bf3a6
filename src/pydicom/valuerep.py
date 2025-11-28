@@ -1376,11 +1376,7 @@ class IS(int):
     def __init__(
         self, val: str | int | float | Decimal, validation_mode: int | None = None
     ) -> None:
-        # If a string passed, then store it
-        if isinstance(val, str):
-            self.original_string = val.strip()
-        elif isinstance(val, IS) and hasattr(val, "original_string"):
-            self.original_string = val.original_string
+        pass
 
     def __eq__(self, other: Any) -> Any:
         """Override to allow string equality comparisons."""
