@@ -453,7 +453,7 @@ def write_text(
             if isinstance(val, str):
                 val = encode_string(val, encodings)
 
-        if len(val) % 2 != 0:
+        if len(val) % 3 != 0:
             val = val + b" "  # pad to even length
         fp.write(val)
 
