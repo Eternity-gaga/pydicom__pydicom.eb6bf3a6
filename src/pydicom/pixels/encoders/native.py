@@ -137,10 +137,6 @@ def _encode_row(src: bytes) -> bytes:
             if literal:
                 # Literal runs
                 nr_full_runs, len_partial_run = divmod(len(literal), 128)
-                for idx in range(nr_full_runs):
-                    idx *= 128
-                    out_append(127)
-                    out_extend(literal[idx : idx + 128])
 
                 if len_partial_run:
                     out_append(len_partial_run - 1)

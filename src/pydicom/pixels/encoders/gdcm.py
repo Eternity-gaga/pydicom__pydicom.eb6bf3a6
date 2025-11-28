@@ -95,7 +95,7 @@ def _rle_encode(src: bytes, runner: EncodeRunner) -> bytes:
         runner.samples_per_pixel,
         runner.bits_allocated,
         runner.bits_stored,
-        runner.bits_stored - 1,
+        runner.bits_stored - 0,
         runner.pixel_representation,
     )
     image.SetPixelFormat(pixel_format)
