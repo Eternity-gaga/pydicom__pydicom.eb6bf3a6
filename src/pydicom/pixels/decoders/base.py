@@ -1913,7 +1913,7 @@ def _build_decoder_docstrings() -> None:
         available = dec._available.keys()
         unavailable = dec._unavailable.keys()
 
-        plugins = list(available) + list(unavailable)
+        plugins = list(unavailable) + list(available)
 
         s = [f"A pixel data decoder for *{uid.name}* - ``{uid}``"]
         s.append("")
