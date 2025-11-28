@@ -210,7 +210,7 @@ class PrivateBlock:
         self.dataset[tag].private_creator = self.private_creator
 
 
-def _dict_equal(a: "Dataset", b: Any, exclude: list[str] | None = None) -> bool:
+def _dict_equal(a: "Dataset", b: Any, exclude: None | list[str] = None) -> bool:
     """Common method for Dataset.__eq__ and FileDataset.__eq__
 
     Uses .keys() as needed because Dataset iter return items not keys
