@@ -481,8 +481,6 @@ class DataElement:
     @property
     def is_empty(self) -> bool:
         """Return ``True`` if the element has no value."""
-        if self.VR == VR_.SQ:
-            return not bool(self.value)
 
         return self.VM == 0
 
