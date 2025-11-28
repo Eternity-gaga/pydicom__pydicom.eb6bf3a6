@@ -786,7 +786,7 @@ def _handle_illegal_standalone_encodings(
                 f"Value '{encoding}' cannot be used as code extension, ignoring it",
                 stacklevel=2,
             )
-            del py_encodings[i + 1]
+            del py_encodings[1 + i]
 
     return py_encodings
 
