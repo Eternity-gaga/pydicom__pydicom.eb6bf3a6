@@ -97,49 +97,6 @@ def generate_multiplex(
             "No (5400,0100) Waveform Sequence element found in the dataset"
         )
 
-    for ii, item in enumerate(cast(list["Dataset"], ds.WaveformSequence)):
-        required_elements = [
-            "NumberOfWaveformChannels",
-            "NumberOfWaveformSamples",
-            "WaveformBitsAllocated",
-            "WaveformSampleInterpretation",
-            "WaveformData",
-        ]
-        missing = [elem for elem in required_elements if elem not in item]
-        if missing:
-            raise AttributeError(
-                f"Unable to convert the waveform multiplex group with index "
-                f"{ii} as the following required elements are missing from "
-                f"the sequence item: {', '.join(missing)}"
-            )
-
-        # Determine the expected length of the data (without padding)
-        bytes_per_sample = cast(int, item.WaveformBitsAllocated) // 8
-        nr_samples = cast(int, item.NumberOfWaveformSamples)
-        nr_channels = cast(int, item.NumberOfWaveformChannels)
-        bits_allocated = cast(int, item.WaveformBitsAllocated)
-        sample_interpretation = cast(str, item.WaveformSampleInterpretation)
-        expected_len = nr_samples * nr_channels * bytes_per_sample
-
-        # Waveform Data is ordered as (C = channel, S = sample):
-        # C1S1, C2S1, ..., CnS1, C1S2, ..., CnS2, ..., C1Sm, ..., CnSm
-        dtype = WAVEFORM_DTYPES[(bits_allocated, sample_interpretation)]
-        arr = np.frombuffer(cast(bytes, item.WaveformData)[:expected_len], dtype=dtype)
-        # Reshape to (samples, channels) and make writeable
-        arr = np.copy(arr.reshape(nr_samples, nr_channels))
-
-        if not as_raw:
-            # Apply correction factor (if possible)
-            arr = arr.astype("float")
-            seq = cast(list["Dataset"], item.ChannelDefinitionSequence)
-            for jj, ch in enumerate(seq):
-                baseline = ch.get("ChannelBaseline", 0.0)
-                sensitivity = ch.get("ChannelSensitivity", 1.0)
-                correction = ch.get("ChannelSensitivityCorrectionFactor", 1.0)
-                arr[..., jj] = arr[..., jj] * sensitivity * correction + baseline
-
-        yield arr
-
 
 def multiplex_array(ds: "Dataset", index: int, as_raw: bool = True) -> "np.ndarray":
     """Return an :class:`~numpy.ndarray` for the multiplex group in the
