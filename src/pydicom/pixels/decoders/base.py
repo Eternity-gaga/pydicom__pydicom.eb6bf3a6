@@ -985,8 +985,7 @@ class Decoder(CoderBase):
             func = self._as_array_native
             as_writeable = not runner.get_option("view_only", False)
         else:
-            func = self._as_array_encapsulated
-            as_writeable = True
+            pass
 
         as_frame = index is not None
         arr = runner.reshape(func(runner, index), as_frame=as_frame)
@@ -1001,8 +1000,6 @@ class Decoder(CoderBase):
             # Processing may give us a new writeable array anyway, so do
             #   it first to avoid an unnecessary ndarray.copy()
             arr, overrides = runner.process(arr)
-
-        arr = arr.copy() if not arr.flags.writeable and as_writeable else arr
 
         # Multi-sample arrays are always returned *Planar Configuration* 0
         runner.set_option("planar_configuration", 0)
