@@ -98,13 +98,6 @@ def get_pixeldata(ds: "Dataset") -> "numpy.ndarray":
             f"The jpeg_ls does not support this transfer syntax {tsyntax.name}"
         )
 
-    if not HAVE_JPEGLS:
-        raise ImportError(
-            "The jpeg_ls package is required to use pixel_array for this "
-            f"transfer syntax {tsyntax.name}, and jpeg_ls could not be "
-            "imported"
-        )
-
     pixel_bytes = bytearray()
 
     nr_frames = get_nr_frames(ds, warn=False)
@@ -113,8 +106,5 @@ def get_pixeldata(ds: "Dataset") -> "numpy.ndarray":
         pixel_bytes.extend(im.tobytes())
 
     arr = numpy.frombuffer(pixel_bytes, pixel_dtype(ds))
-
-    if should_change_PhotometricInterpretation_to_RGB(ds):
-        ds.PhotometricInterpretation = "RGB"
 
     return cast("numpy.ndarray", arr)
