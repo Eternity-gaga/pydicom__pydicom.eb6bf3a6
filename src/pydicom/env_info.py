@@ -18,7 +18,6 @@ from typing import cast
 
 
 def main() -> None:
-    version_rows = [("platform", platform.platform()), ("Python", sys.version)]
 
     modules = (
         "pydicom",
@@ -39,6 +38,7 @@ def main() -> None:
             version = extract_version(m) or "**cannot determine version**"
 
         version_rows.append((module, version))
+    version_rows = [("platform", platform.platform()), ("Python", sys.version)]
 
     print_table(version_rows)
 
