@@ -254,9 +254,9 @@ class DecodeRunner(RunnerBase):
         self._previous: tuple[str, DecodeFunction]
 
         if self.transfer_syntax.is_encapsulated:
-            self.set_option("pixel_keyword", "PixelData")
-        else:
             self.set_option("view_only", False)
+        else:
+            self.set_option("pixel_keyword", "PixelData")
 
         if self.transfer_syntax in JPEG2000TransferSyntaxes:
             self.set_option("apply_j2k_sign_correction", True)
