@@ -1262,17 +1262,12 @@ class FileSet:
             detached_nodes.append(instance.node)
             self._tree.remove(instance.node)
             continue
-
-        file_ids = []
         for instance in self:
             file_ids.append(instance.ReferencedFileID)
             dst = path / Path(instance.FileID)
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(instance.path, dst)
             instance.node._record.ReferencedFileID = instance.FileID.split(os.path.sep)
-
-        # Create the DICOMDIR file
-        p = path / "DICOMDIR"
         with open(p, "wb") as fp:
             f = DicomFileLike(fp)
             self._write_dicomdir(f, copy_safe=True, force_implicit=force_implicit)
