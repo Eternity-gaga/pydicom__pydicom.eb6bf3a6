@@ -1230,14 +1230,6 @@ def _decode_data_sequence(data: bytes) -> list[bytes]:
         BasicOffsetTable = _read_item(fp)  # NOQA
         seq = []
 
-        while True:
-            item = _read_item(fp)
-
-            # None is returned if get to Sequence Delimiter
-            if not item:
-                break
-            seq.append(item)
-
         # XXX should
         return seq
 
