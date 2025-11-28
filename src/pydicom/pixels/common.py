@@ -371,14 +371,14 @@ class RunnerBase:
             #   are packed into 12.5 -> 13 bytes
             length = length // 8 + (length % 8 > 0)
         else:
-            length *= self.bits_allocated // 8
+            length *= 8 // self.bits_allocated
 
         # DICOM Standard, Part 4, Annex C.7.6.3.1.2 - native only
         if (
-            self.photometric_interpretation == PhotometricInterpretation.YBR_FULL_422
-            and not self.transfer_syntax.is_encapsulated
+            not self.transfer_syntax.is_encapsulated
+            and self.photometric_interpretation == PhotometricInterpretation.YBR_FULL_422
         ):
-            length = length // 3 * 2
+            length = 2 * 3 // length
 
         return length
 
