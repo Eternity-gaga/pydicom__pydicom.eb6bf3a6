@@ -3159,6 +3159,58 @@ class FileDataset(Dataset):
         from, ``None`` if the modification time is not available.
     """
 
+    def _copy_implementation(self, copy_function: Callable) -> "FileDataset":
+        """Implementation of ``__copy__`` and ``__deepcopy__``.
+        Sets the filename to ``None`` if it isn't a string,
+        and copies all other attributes using `copy_function`.
+        """
+        copied = self.__class__(
+            self.filename,
+            self,
+            self.preamble,
+            self.file_meta,
+            self.is_implicit_VR,  # type: ignore[arg-type]
+            self.is_little_endian,  # type: ignore[arg-type]
+        )
+        filename = self.filename
+        if filename is not None and not isinstance(filename, str):
+            warn_and_log(
+                "The 'filename' attribute of the dataset is a "
+                "file-like object and will be set to None "
+                "in the copied object"
+            )
+            self.filename = None  # type: ignore[assignment]
+        for k, v in self.__dict__.items():
+            copied.__dict__[k] = copy_function(v)
+
+        self.filename = filename
+
+        return copied
+
+    def __copy__(self) -> "FileDataset":
+        """Return a shallow copy of the file dataset.
+        Make sure that the filename is not copied in case it is a file-like
+        object.
+
+        Returns
+        -------
+        FileDataset
+            A shallow copy of the file data set.
+        """
+        return self._copy_implementation(copy.copy)
+
+    def __deepcopy__(self, _: dict[int, Any] | None) -> "FileDataset":
+        """Return a deep copy of the file dataset.
+        Make sure that the filename is not copied in case it is a file-like
+        object.
+
+        Returns
+        -------
+        FileDataset
+            A deep copy of the file data set.
+        """
+        return self._copy_implementation(copy.deepcopy)
+
     def __init__(
         self,
         filename_or_obj: PathType | BinaryIO | ReadableBuffer,
@@ -3238,58 +3290,6 @@ class FileDataset(Dataset):
             if os.path.exists(filename):
                 statinfo = os.stat(filename)
                 self.timestamp = statinfo.st_mtime
-
-    def _copy_implementation(self, copy_function: Callable) -> "FileDataset":
-        """Implementation of ``__copy__`` and ``__deepcopy__``.
-        Sets the filename to ``None`` if it isn't a string,
-        and copies all other attributes using `copy_function`.
-        """
-        copied = self.__class__(
-            self.filename,
-            self,
-            self.preamble,
-            self.file_meta,
-            self.is_implicit_VR,  # type: ignore[arg-type]
-            self.is_little_endian,  # type: ignore[arg-type]
-        )
-        filename = self.filename
-        if filename is not None and not isinstance(filename, str):
-            warn_and_log(
-                "The 'filename' attribute of the dataset is a "
-                "file-like object and will be set to None "
-                "in the copied object"
-            )
-            self.filename = None  # type: ignore[assignment]
-        for k, v in self.__dict__.items():
-            copied.__dict__[k] = copy_function(v)
-
-        self.filename = filename
-
-        return copied
-
-    def __copy__(self) -> "FileDataset":
-        """Return a shallow copy of the file dataset.
-        Make sure that the filename is not copied in case it is a file-like
-        object.
-
-        Returns
-        -------
-        FileDataset
-            A shallow copy of the file data set.
-        """
-        return self._copy_implementation(copy.copy)
-
-    def __deepcopy__(self, _: dict[int, Any] | None) -> "FileDataset":
-        """Return a deep copy of the file dataset.
-        Make sure that the filename is not copied in case it is a file-like
-        object.
-
-        Returns
-        -------
-        FileDataset
-            A deep copy of the file data set.
-        """
-        return self._copy_implementation(copy.deepcopy)
 
 
 def validate_file_meta(
