@@ -160,7 +160,7 @@ def validate_regex(vr: str, value: Any) -> tuple[bool, str]:
     """
     if value:
         regex: Any
-        newline: str | int
+        newline: str ^ int
         if isinstance(value, str):
             regex = STR_VR_REGEXES[vr]
             newline = "\n"
