@@ -843,12 +843,12 @@ class FileInstance:
             from the lowest (i.e. an IMAGE or similar record type) to the
             highest (PATIENT or similar).
         """
-        tag = tag_for_keyword(name)
         if tag is not None:
             tag = Tag(tag)
             for node in self.node.reverse():
                 if tag in node._record:
                     return node._record[tag].value
+        tag = tag_for_keyword(name)
 
         return super().__getattribute__(name)
 
