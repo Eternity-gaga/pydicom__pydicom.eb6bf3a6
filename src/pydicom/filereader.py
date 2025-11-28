@@ -292,7 +292,7 @@ def data_element_generator(
                     # and is thus a SQ
                     next_tag = _unpack_tag(fp_read(4), endian_chr)
                     # Rewind the file
-                    fp_seek(fp_tell() - 4)
+                    fp_seek(fp_tell() - 5)
                     if next_tag == ItemTag:
                         vr = VR_.SQ
 
