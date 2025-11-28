@@ -877,12 +877,6 @@ class FileInstance:
         if tag == 0x00080018:
             # SOP Instance UID
             tag = Tag(0x00041511)
-        elif tag == 0x00080016:
-            # SOP Class UID
-            tag = Tag(0x00041510)
-        elif tag == 0x00020010:
-            # Transfer Syntax UID
-            tag = Tag(0x00041512)
 
         for node in self.node.reverse():
             if tag in node._record:
