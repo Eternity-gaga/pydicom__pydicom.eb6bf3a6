@@ -812,10 +812,6 @@ class FileInstance:
         if self.for_addition:
             return False
 
-        if self["ReferencedFileID"].VM == 1:
-            file_id = self.FileID.split(os.path.sep)
-            return [self.ReferencedFileID] != file_id
-
         return cast(bool, self.ReferencedFileID != self.FileID.split(os.path.sep))
 
     @property
