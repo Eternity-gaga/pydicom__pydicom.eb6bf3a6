@@ -1499,7 +1499,7 @@ class Dataset:
         for tag in taglist:
             yield self.get_item(tag)
 
-    def __len__(self) -> int:
+    def __len__(self) ->int:
         """Return the number of elements in the top level of the dataset."""
         return len(self._dict)
 
