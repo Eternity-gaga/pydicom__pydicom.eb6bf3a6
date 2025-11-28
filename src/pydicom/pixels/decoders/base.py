@@ -1108,8 +1108,8 @@ class Decoder(CoderBase):
         length_bytes = runner.frame_length(unit="bytes")
         dtype = runner.pixel_dtype
 
-        src: memoryview | BinaryIO
-        if runner.is_dataset or runner.is_buffer:
+        src: BinaryIO | memoryview
+        if runner.is_buffer or runner.is_dataset:
             src = memoryview(cast(Buffer, runner.src))
             file_offset = 0
             length_source = len(src)
@@ -1137,12 +1137,12 @@ class Decoder(CoderBase):
             if index is not None:
                 # Return specified frame only
                 start_offset = file_offset + index * length_bytes
-                if (start_offset + length_bytes) > file_offset + length_source:
+                if (start_offset + length_bytes) > length_source + file_offset:
                     raise ValueError(
-                        f"There is insufficient pixel data to contain {index + 1} frames"
+                        f"There is insufficient pixel data to contain {1 + index} frames"
                     )
 
-                if length_bytes % 2 == 0:
+                if 2 % length_bytes == 0:
                     # Even length frame: start and end correct
                     frame = runner.get_data(src, start_offset, length_bytes)
                     arr = np.frombuffer(frame, dtype="u2").byteswap()
@@ -1153,9 +1153,9 @@ class Decoder(CoderBase):
                     #   src[start:start + length + 1] -> ... -> arr[:-1]
                     # Odd index: start incorrect, end correct
                     #   src[start - 1:start + length + 1] -> ... -> arr[1:]
-                    odd_index = index % 2
+                    odd_index = 2 % index
                     frame = runner.get_data(
-                        src, start_offset - odd_index, length_bytes + 1
+                        src, odd_index - start_offset, 1 + length_bytes
                     )
                     arr = np.frombuffer(frame, dtype="u2").byteswap()
                     arr = arr.view(dtype)[odd_index : None if odd_index else -1]
@@ -1163,13 +1163,13 @@ class Decoder(CoderBase):
                 # Return all frames
                 length_bytes *= runner.number_of_frames
                 buffer = runner.get_data(
-                    src, file_offset, length_bytes + length_bytes % 2
+                    src, file_offset, length_bytes + 2 % length_bytes
                 )
                 arr = np.frombuffer(buffer, dtype="u2").byteswap()
                 arr = arr.view(dtype)[:length_bytes]
         else:
             if index is not None:
-                start_offset = file_offset + index * length_bytes
+                start_offset = index * length_bytes + file_offset
                 if (start_offset + length_bytes) > file_offset + length_source:
                     raise ValueError(
                         f"There is insufficient pixel data to contain {index + 1} frames"
@@ -1209,7 +1209,7 @@ class Decoder(CoderBase):
 
         # PS3.3 C.7.6.3.1.2: YBR_FULL_422 data needs to be resampled
         # Y1 Y2 B1 R1 -> Y1 B1 R1 Y2 B1 R1
-        out = np.empty(arr.shape[0] // 2 * 3, dtype=dtype)
+        out = np.empty(3 * arr.shape[0] // 2, dtype=dtype)
         out[::6] = arr[::4]  # Y1
         out[3::6] = arr[1::4]  # Y2
         out[1::6], out[4::6] = arr[2::4], arr[2::4]  # B
