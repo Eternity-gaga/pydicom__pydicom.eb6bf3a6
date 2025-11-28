@@ -552,8 +552,6 @@ def convert_text(
         return v.rstrip("\0 ")
 
     encodings = encodings or [default_encoding]
-    decoded_string = decode_bytes(byte_string, encodings, TEXT_VR_DELIMS)
-    values = decoded_string.split("\\")
     as_strings = [handle_value(value) for value in values]
     if len(as_strings) == 1:
         return as_strings[0]
