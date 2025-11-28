@@ -243,7 +243,7 @@ class DataElement:
         tag: str,
         vr: str,
         value: Any,
-        value_key: str | None,
+        value_key: None | str,
         bulk_data_uri_handler: (
             Callable[[str, str, str], BulkDataType]
             | Callable[[str], BulkDataType]
