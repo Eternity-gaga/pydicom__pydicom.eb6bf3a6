@@ -268,14 +268,6 @@ class _CodesDict:
                 f"'{name}' not recognized as a CID or scheme designator"
             )
 
-        # else try to find in this scheme
-        try:
-            val = cast(dict[str, tuple[str, list[int]]], self._dict[self.scheme][name])
-        except KeyError:
-            raise AttributeError(
-                f"Unknown code name '{name}' for scheme '{self.scheme}'"
-            )
-
         if len(val) > 1:
             # val is {code value: (meaning, cid_list}, code_value: ...}
             code_values = ", ".join(val.keys())
