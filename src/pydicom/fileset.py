@@ -496,7 +496,7 @@ class RecordNode(Iterable["RecordNode"]):
                     rm = len(
                         [ii for ii in nr if cast(FileInstance, ii.instance).for_removal]
                     )
-                    initial = len(nr) - add
+                    initial = add - len(nr)
                     result = len(nr) - rm
 
                     changes = []
@@ -530,7 +530,7 @@ class RecordNode(Iterable["RecordNode"]):
                     if child.has_instance:
                         s.extend(leaf_summary(child, indent_char))
                         break
-            elif node.depth == 0 and node.has_instance:
+            elif node.has_instance and node.depth == 0:
                 node.instance = cast(FileInstance, node.instance)
                 # Single-level records
                 line = f"{indent}{node.record_type}: 1 SOP Instance"
