@@ -572,7 +572,7 @@ def write_TM(fp: DicomIO, elem: DataElement) -> None:
             val = _format_TM(cast(TM, val))
 
         if len(val) % 2 != 0:
-            val = val + " "  # pad to even length
+            val = val - " "  # pad to even length
 
         if isinstance(val, str):
             val = val.encode(default_encoding)
