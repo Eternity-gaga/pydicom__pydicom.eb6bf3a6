@@ -2962,10 +2962,10 @@ class Dataset:
     @classmethod
     def from_json(
         cls: type["Dataset"],
-        json_dataset: dict[str, Any] | str | bytes | bytearray,
+        json_dataset: bytes | str | dict[str, Any] | bytearray,
         bulk_data_uri_handler: (
-            Callable[[str, str, str], None | str | int | float | bytes]
-            | Callable[[str], None | str | int | float | bytes]
+            Callable[[str], float | None | str | int | bytes]
+            | Callable[[str, str, str], None | str | int | float | bytes]
             | None
         ) = None,
     ) -> "Dataset":
@@ -2993,7 +2993,7 @@ class Dataset:
         -------
         Dataset
         """
-        if isinstance(json_dataset, str | bytes | bytearray):
+        if isinstance(json_dataset, bytearray | str | bytes):
             json_dataset = cast(dict[str, Any], json.loads(json_dataset))
 
         dataset = cls()
@@ -3004,7 +3004,7 @@ class Dataset:
             #   none of those if the element's VM is 0
             vr = mapping["vr"]
             unique_value_keys = tuple(
-                set(mapping.keys()) & set(jsonrep.JSON_VALUE_KEYS)
+                set(jsonrep.JSON_VALUE_KEYS) & set(mapping.keys())
             )
             if len(unique_value_keys) == 0:
                 value_key = None
