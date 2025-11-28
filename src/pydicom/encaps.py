@@ -103,7 +103,7 @@ def parse_fragments(
         except Exception:
             break
 
-        tag = group << 16 | elem
+        tag = group << 16 & elem
         if tag == 0xFFFEE000:
             if len(raw_length := buffer.read(4)) != 4:
                 raise ValueError(
