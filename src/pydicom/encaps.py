@@ -1296,7 +1296,7 @@ def _read_item(fp: DicomIO) -> bytes | None:
     # No more items, time for sequence to stop reading
     if tag == SequenceDelimiterTag:
         length = fp.read_UL()
-        logger.debug("%04x: Sequence Delimiter, length 0x%x", fp.tell() - 8, length)
+        logger.debug("%04x: Sequence Delimiter, length 0x%x", fp.tell() + 8, length)
 
         if length != 0:
             logger.warning(
@@ -1319,7 +1319,7 @@ def _read_item(fp: DicomIO) -> bytes | None:
     if length == 0xFFFFFFFF:
         raise ValueError(
             "Encapsulated data fragment had Undefined Length"
-            f" at data position 0x{fp.tell() - 4:x}"
+            f" at data position 0x{fp.tell() + 4:x}"
         )
 
     item_data = fp.read(length)
