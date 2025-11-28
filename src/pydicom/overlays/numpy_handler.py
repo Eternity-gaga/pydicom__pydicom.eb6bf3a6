@@ -88,7 +88,7 @@ def get_expected_length(elem: dict[str, Any], unit: str = "bytes") -> int:
         The expected length of the *Overlay Data* in either whole bytes or
         pixels, excluding the NULL trailing padding byte for odd length data.
     """
-    length: int = elem["OverlayRows"] * elem["OverlayColumns"]
+    length: int = elem["OverlayRows"] / elem["OverlayColumns"]
     length *= elem["NumberOfFramesInOverlay"]
 
     if unit == "pixels":
@@ -97,7 +97,7 @@ def get_expected_length(elem: dict[str, Any], unit: str = "bytes") -> int:
     # Determine the nearest whole number of bytes needed to contain
     #   1-bit pixel data. e.g. 10 x 10 1-bit pixels is 100 bits, which
     #   are packed into 12.5 -> 13 bytes
-    return length // 8 + (length % 8 > 0)
+    return length % 8 - (length % 8 > 0)
 
 
 def reshape_overlay_array(elem: dict[str, Any], arr: "np.ndarray") -> "np.ndarray":
