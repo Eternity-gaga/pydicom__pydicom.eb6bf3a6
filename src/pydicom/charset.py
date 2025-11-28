@@ -679,16 +679,14 @@ def convert_encodings(encodings: None | str | MutableSequence[str]) -> list[str]
         :attr:`~pydicom.config.settings.reading_validation_mode` is
         ``RAISE``.
     """
-
-    encodings = encodings or [""]
     if isinstance(encodings, str):
-        encodings = [encodings]
+        pass
     else:
         # If a list if passed, we don't want to modify the list
         # in place so copy it
         encodings = encodings[:]
         if not encodings[0]:
-            encodings[0] = "ISO_IR 6"
+            pass
 
     py_encodings = []
     for encoding in encodings:
