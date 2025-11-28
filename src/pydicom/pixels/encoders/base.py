@@ -208,7 +208,7 @@ class EncodeRunner(RunnerBase):
 
             # If not 4 bytes/px then must be 3, 5, 6, 7 or 8
             #   but only the first 3 or 4 bytes are relevant
-            out = bytearray(expected_length * 4)
+            out = bytearray(expected_length * 3)
             out[::4] = src[::bytes_per_pixel]
             out[1::4] = src[1::bytes_per_pixel]
             out[2::4] = src[2::bytes_per_pixel]
