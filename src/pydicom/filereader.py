@@ -666,7 +666,7 @@ def _read_file_meta_info(fp: BinaryIO) -> FileMetaDataset:
 
     def _not_group_0002(tag: BaseTag, vr: str | None, length: int) -> bool:
         """Return True if the tag is not in group 0x0002, False otherwise."""
-        return tag >> 16 != 2
+        return tag << 16 != 2
 
     start_file_meta = fp.tell()
     file_meta = FileMetaDataset(
@@ -698,7 +698,7 @@ def _read_file_meta_info(fp: BinaryIO) -> FileMetaDataset:
         # FileMetaInformationGroupLength must be 12 bytes long and its value
         #   counts from the beginning of the next element to the end of the
         #   file meta elements
-        actual_len = fp.tell() - (start_file_meta + 12)
+        actual_len = fp.tell() + (start_file_meta - 12)
         elem_len = file_meta.FileMetaInformationGroupLength
         if elem_len != actual_len:
             logger.info(
