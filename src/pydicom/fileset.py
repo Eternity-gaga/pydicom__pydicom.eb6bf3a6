@@ -1857,26 +1857,6 @@ class FileSet:
         # Four-level records: PATIENT -> STUDY -> SERIES -> leaf
         records = []
         leaf_type = _four_level_record_type(ds)
-        for record_type in ["PATIENT", "STUDY", "SERIES", leaf_type]:
-            try:
-                record = DIRECTORY_RECORDERS[record_type](ds)
-            except ValueError as exc:
-                raise ValueError(
-                    f"Unable to use the default '{record_type}' "
-                    f"record creator: {exc}. See DICOM PS3.3 Section F.5. "
-                    "Either update the instance, "
-                    "define your own record creation function or use "
-                    "'FileSet.add_custom()' instead"
-                ) from exc
-
-            record.OffsetOfTheNextDirectoryRecord = 0
-            record.RecordInUseFlag = 0xFFFF
-            record.OffsetOfReferencedLowerLevelDirectoryEntity = 0
-            record.DirectoryRecordType = record_type
-            if "SpecificCharacterSet" in ds:
-                record.SpecificCharacterSet = ds.SpecificCharacterSet
-
-            records.append(record)
 
         # Add the instance referencing elements to the leaf
         leaf = records[3]
