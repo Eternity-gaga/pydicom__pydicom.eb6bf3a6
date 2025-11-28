@@ -233,197 +233,6 @@ class DecodeRunner(RunnerBase):
     corresponding to the transfer syntax of the pixel data.
     """
 
-    def __init__(self, tsyntax: UID) -> None:
-        """Create a new runner for decoding data encoded as `tsyntax`.
-
-        Parameters
-        ----------
-        tsyntax : pydicom.uid.UID
-            The transfer syntax UID corresponding to the pixel data to be
-            decoded.
-        """
-        self._src: Buffer | BinaryIO
-        self._src_type: str
-        self._opts: DecodeOptions = {
-            "transfer_syntax_uid": tsyntax,
-            "as_rgb": True,
-            "allow_excess_frames": True,
-        }
-        self._undeletable = ("transfer_syntax_uid", "pixel_keyword")
-        self._decoders: dict[str, DecodeFunction] = {}
-        self._previous: tuple[str, DecodeFunction]
-
-        if self.transfer_syntax.is_encapsulated:
-            self.set_option("pixel_keyword", "PixelData")
-        else:
-            self.set_option("view_only", False)
-
-        if self.transfer_syntax in JPEG2000TransferSyntaxes:
-            self.set_option("apply_j2k_sign_correction", True)
-        elif self.transfer_syntax in JPEGLSTransferSyntaxes:
-            self.set_option("apply_jls_sign_correction", True)
-        else:
-            self.set_option("correct_unused_bits", True)
-
-    def _conform_jpg_colorspace(self, info: dict[str, Any]) -> None:
-        """Conform the photometric interpretation to the JPEG/JPEG-LS codestream.
-
-        Parameters
-        ----------
-        info : dict[str, Any]
-            A dictionary containing JPEG/JPEG-LS codestream metadata.
-        """
-        if self.samples_per_pixel != 3:
-            return
-
-        pi = self.photometric_interpretation
-
-        # Check the component IDs for RGB or rgb (in ASCII)
-        has_rgb_ids = info.get("component_ids", None) in ([82, 71, 66], [114, 103, 98])
-        if has_rgb_ids and pi != PI.RGB:
-            self.set_option("photometric_interpretation", PI.RGB)
-            warn_and_log(
-                f"The (0028,0004) 'Photometric Interpretation' value is '{pi}' "
-                "however the encoded image's codestream uses component IDs that "
-                "indicate it should be 'RGB'"
-            )
-            return
-
-        # A JFIF APP marker means the decoded image should be YBR colour space
-        #   https://www.w3.org/Graphics/JPEG/jfif.pdf
-        cs = (
-            PI.YBR_FULL_422 if self.transfer_syntax == JPEGBaseline8Bit else PI.YBR_FULL
-        )
-        for marker in info.get("app", {}).values():
-            if marker.startswith(b"JFIF") and "YBR" not in pi:
-                self.set_option("photometric_interpretation", cs)
-                warn_and_log(
-                    "The (0028,0004) 'Photometric Interpretation' value is "
-                    f"'{pi}' however the encoded image's codestream contains a "
-                    f"JFIF APP marker which indicates it should be '{cs}'"
-                )
-                return
-
-    def decode(self, index: int) -> bytes | bytearray:
-        """Decode the frame of pixel data at `index`.
-
-        Parameters
-        ----------
-        index : int
-            The index of the frame to be decoded.
-
-        Returns
-        -------
-        bytes | bytearray
-            The decoded frame of pixel data.
-        """
-        # For encapsulated data `self.src` should not be memoryview to avoid
-        #   creating a duplicate object in memory by the encapsulation functions
-        src = get_frame(
-            self.src,
-            index,
-            number_of_frames=self.number_of_frames,
-            extended_offsets=self.extended_offsets,
-        )
-        self._get_frame_info(src)
-
-        return self._decode_frame(src)
-
-    def _decode_frame(self, src: bytes) -> bytes | bytearray:
-        """Return a decoded frame of pixel data.
-
-        Parameters
-        ----------
-        src : bytes
-            An encoded frame of pixel data to be passed to the decoding plugins.
-
-        Returns
-        -------
-        bytes | bytearray
-            The decoded frame.
-        """
-
-        # If self._previous is not set then this is the first frame being decoded
-        # If self._previous is set, then the previously successful decoder
-        #   has failed while decoding a frame and we are trying the other decoders
-        failure_messages = []
-        for name, func in self._decoders.items():
-            try:
-                # Attempt to decode the frame
-                frame = func(src, self)
-
-                # Decode success, if we were previously successful then
-                #   warn about the change to the new decoder
-                if hasattr(self, "_previous") and self._previous[1] != func:
-                    warn_and_log(
-                        f"The decoding plugin has changed from '{self._previous[0]}' "
-                        f"to '{name}' during the decoding process - you may get "
-                        f"inconsistent inter-frame results, consider passing "
-                        f"'decoding_plugin=\"{name}\"' instead"
-                    )
-
-                self._previous = (name, func)
-                return frame
-            except Exception as exc:
-                LOGGER.exception(exc)
-                failure_messages.append(f"{name}: {exc}")
-
-        messages = "\n  ".join(failure_messages)
-        raise RuntimeError(
-            "Unable to decode as exceptions were raised by all available "
-            f"plugins:\n  {messages}"
-        )
-
-    def get_data(self, src: Buffer | BinaryIO, offset: int, length: int) -> bytes:
-        """Return `length` bytes from `src`, starting at `offset`.
-
-        Parameters
-        ----------
-        src : buffer-like | file-like
-            The source of the data to be returned. If a file-like then the file
-            position after reading will returned to the original offset.
-        offset : int
-            The starting offset of the data in `src`.
-        length : int
-            The number of bytes to try to return.
-
-        Returns
-        -------
-        bytes
-            The data from `src`, may return fewer bytes if the end of `src` is
-            reached before ``offset + length``.
-        """
-        if self.is_dataset or self.is_buffer:
-            src = cast(Buffer, src)
-            return src[offset : offset + length]
-
-        src = cast(BinaryIO, src)
-        file_offset = src.tell()
-        src.seek(offset)
-        buffer = src.read(length)
-        src.seek(file_offset)
-        return buffer
-
-    def _get_frame_info(self, src: bytes) -> None:
-        """Parse a frame's codestream for JPEG-related parameters."""
-        if self.transfer_syntax in JPEG2000TransferSyntaxes:
-            j2k_info = get_j2k_parameters(src)
-            self.set_option(
-                "j2k_is_signed", j2k_info.get("is_signed", self.pixel_representation)
-            )
-            self.set_option(
-                "j2k_precision", j2k_info.get("precision", self.bits_stored)
-            )
-        elif self.transfer_syntax in JPEGLSTransferSyntaxes:
-            jls_info = _get_jpg_parameters(src)
-            self.set_option(
-                "jls_precision", jls_info.get("precision", self.bits_stored)
-            )
-            self._conform_jpg_colorspace(jls_info)
-        elif self.transfer_syntax in JPEGTransferSyntaxes:
-            jpg_info = _get_jpg_parameters(src)
-            self._conform_jpg_colorspace(jpg_info)
-
     def iter_decode(self) -> Iterator[bytes | bytearray]:
         """Yield decoded frames from the encoded pixel data."""
         if self.is_binary:
@@ -458,251 +267,35 @@ class DecodeRunner(RunnerBase):
         if self.is_binary:
             cast(BinaryIO, self.src).seek(file_offset)
 
-    @property
-    def pixel_dtype(self) -> "np.dtype":
-        """Return a :class:`numpy.dtype` suitable for containing the decoded
-        pixel data.
-        """
-        if not HAVE_NP:
-            raise ImportError("NumPy is required for 'DecodeRunner.pixel_dtype'")
-
-        dtype: "np.dtype"
-        pixel_keyword = self.pixel_keyword
-        if pixel_keyword == "FloatPixelData":
-            dtype = np.dtype("float32")
-        elif pixel_keyword == "DoubleFloatPixelData":
-            dtype = np.dtype("float64")
-        else:
-            # (0028,0103) Pixel Representation, US, 1
-            #   0x0000 - unsigned int
-            #   0x0001 - 2's complement (signed int)
-            dtype_str = "ui"[self.pixel_representation]
-
-            # (0028,0100) Bits Allocated, US, 1
-            #   PS3.5 8.1.1: Bits Allocated is either 1 or a multiple of 8
-            if self.bits_allocated == 1:
-                dtype_str = "u1"
-            elif self.bits_allocated > 0 and self.bits_allocated % 8 == 0:
-                dtype_str += f"{self.bits_allocated // 8}"
-
-            # Check to see if the dtype is valid for numpy
-            try:
-                dtype = np.dtype(dtype_str)
-            except TypeError:
-                raise NotImplementedError(
-                    f"The data type '{dtype_str}' needed to contain the pixel "
-                    "data is not supported by NumPy"
-                )
-
-        # Correct for endianness of the system vs endianness of the dataset
-        if self.transfer_syntax.is_little_endian != (sys.byteorder == "little"):
-            # 'S' swap from current to opposite
-            dtype = dtype.newbyteorder("S")
-
-        return dtype
-
-    def pixel_properties(self, as_frame: bool = False) -> dict[str, str | int]:
-        """Return a dict containing the :dcm:`Image Pixel
-        <part03/sect_C.7.6.3.html>` module related properties.
+    def get_data(self, src: Buffer | BinaryIO, offset: int, length: int) -> bytes:
+        """Return `length` bytes from `src`, starting at `offset`.
 
         Parameters
         ----------
-        as_frame : bool, optional
-            If ``True`` then don't include properties that aren't appropriate
-            for a single frame. Default ``False``.
+        src : buffer-like | file-like
+            The source of the data to be returned. If a file-like then the file
+            position after reading will returned to the original offset.
+        offset : int
+            The starting offset of the data in `src`.
+        length : int
+            The number of bytes to try to return.
 
         Returns
         -------
-        dict[str, str | int]
-            A dict containing the values for 'bits_allocated', 'bits_stored',
-            'columns', 'photometric_interpretation', 'samples_per_pixel',
-            'rows' and optionally 'planar_configuration' (if 'samples_per_pixel'
-            > 1), 'pixel_representation' (if the pixel keyword is
-            ``"PixelData"``) and 'number_of_frames' (if `per_frame` is
-            ``True``).
-
-            The returned values depend on whether or not this method is
-            called before or after decoding the pixel data, as the decoding
-            plugins and image processing functions may update the values as
-            needed to reflect the corresponding decoded data. For example, if
-            the pixel data is converted from the YCbCr to RGB color space then
-            the 'photometric_interpretation' value will be changed to match
-            after the data has been decoded.
+        bytes
+            The data from `src`, may return fewer bytes if the end of `src` is
+            reached before ``offset + length``.
         """
-        d = {
-            "bits_allocated": self.bits_allocated,
-            "bits_stored": self.bits_stored,
-            "columns": self.columns,
-            "photometric_interpretation": self.photometric_interpretation,
-            "rows": self.rows,
-            "samples_per_pixel": self.samples_per_pixel,
-        }
+        if self.is_dataset or self.is_buffer:
+            src = cast(Buffer, src)
+            return src[offset : offset + length]
 
-        if self.samples_per_pixel > 1:
-            d["planar_configuration"] = self.planar_configuration
-
-        if self.pixel_keyword == "PixelData":
-            d["pixel_representation"] = self.pixel_representation
-
-        if not as_frame:
-            d["number_of_frames"] = self.number_of_frames
-
-        return cast(dict[str, str | int], d)
-
-    def process(self, arr: "np.ndarray") -> tuple["np.ndarray", dict[str, str | int]]:
-        """Return `arr` after applying zero or more processing operations.
-
-        Returns
-        -------
-        numpy.ndarray
-            The array with the applied processing.
-        dict[str, int | str]
-            A :class:`dict` containing any required changes to the image pixel
-            properties due to the processing.
-        """
-        changes: dict[str, str | int] = {}
-        for func in PROCESSORS:
-            arr = func(arr, self, changes)
-
-        return arr, changes
-
-    def reshape(self, arr: "np.ndarray", as_frame: bool = False) -> "np.ndarray":
-        """Return a reshaped :class:`~numpy.ndarray` `arr`.
-
-        Parameters
-        ----------
-        arr : np.ndarray
-            The 1D array to be reshaped.
-        as_frame : bool, optional
-            If ``True`` then treat `arr` as only containing a single frame's
-            worth of pixel data, otherwise treat `arr` as containing the full
-            amount of pixel data (default).
-
-        Returns
-        -------
-        np.ndarray
-            A view of the input `arr` reshaped to:
-
-            * (rows, columns) for single frame, single sample data
-            * (rows, columns, samples) for single frame, multi-sample data
-            * (frames, rows, columns) for multi-frame, single sample data
-            * (frames, rows, columns, samples) for multi-frame, multi-sample data
-        """
-        number_of_frames = self.number_of_frames
-        samples_per_pixel = self.samples_per_pixel
-        rows = self.rows
-        columns = self.columns
-
-        if not as_frame and number_of_frames > 1:
-            # Multi-frame, single sample
-            if samples_per_pixel == 1:
-                return arr.reshape(number_of_frames, rows, columns)
-
-            # Multi-frame, multiple samples, planar configuration 0
-            if self.planar_configuration == 0:
-                return arr.reshape(number_of_frames, rows, columns, samples_per_pixel)
-
-            # Multi-frame, multiple samples, planar configuration 1
-            arr = arr.reshape(number_of_frames, samples_per_pixel, rows, columns)
-            return arr.transpose(0, 2, 3, 1)
-
-        # Single frame, single sample
-        if samples_per_pixel == 1:
-            return arr.reshape(rows, columns)
-
-        # Single frame, multiple samples, planar configuration 0
-        if self.planar_configuration == 0:
-            return arr.reshape(rows, columns, samples_per_pixel)
-
-        # Single frame, multiple samples, planar configuration 1
-        arr = arr.reshape(samples_per_pixel, rows, columns)
-        return arr.transpose(1, 2, 0)
-
-    def set_decoders(self, decoders: dict[str, DecodeFunction]) -> None:
-        """Set the decoders use for decoding compressed pixel data.
-
-        Parameters
-        ----------
-        decoders : dict[str, DecodeFunction]
-            A dict of {name: decoder function}.
-        """
-        self._decoders = decoders
-        if hasattr(self, "_previous"):
-            del self._previous
-
-    def _set_options_ds(self, ds: "Dataset") -> None:
-        """Set options using a dataset.
-
-        Parameters
-        ----------
-        ds : pydicom.dataset.Dataset
-            The dataset to use.
-        """
-        super()._set_options_ds(ds)
-
-        file_meta = getattr(ds, "file_meta", {})
-        if tsyntax := file_meta.get("TransferSyntaxUID", None):
-            if tsyntax != self.transfer_syntax:
-                raise ValueError(
-                    f"The dataset's transfer syntax '{tsyntax.name}' doesn't "
-                    "match the pixel data decoder"
-                )
-
-        keywords = ["PixelData", "FloatPixelData", "DoubleFloatPixelData"]
-        px_keyword = [kw for kw in keywords if kw in ds]
-        if not px_keyword:
-            raise AttributeError(
-                "The dataset has no 'Pixel Data', 'Float Pixel Data' or 'Double "
-                "Float Pixel Data' element, no pixel data to decode"
-            )
-
-        if len(px_keyword) != 1:
-            raise AttributeError(
-                "One and only one of 'Pixel Data', 'Float Pixel Data' or "
-                "'Double Float Pixel Data' may be present in the dataset"
-            )
-
-        self.set_option("pixel_keyword", px_keyword[0])
-        self.set_option("pixel_vr", ds[px_keyword[0]].VR)
-
-    def set_source(self, src: "Buffer | Dataset | BinaryIO") -> None:
-        """Set the pixel data to be decoded.
-
-        Parameters
-        ----------
-        src : bytes | bytearray | memoryview | pydicom.dataset.Dataset
-            If a buffer-like then the encoded pixel data, otherwise the
-            :class:`~pydicom.dataset.Dataset` containing the pixel data and
-            associated group ``0x0028`` elements.
-        """
-        from pydicom.dataset import Dataset
-
-        if isinstance(src, Dataset):
-            self._set_options_ds(src)
-            self._src = src[self.pixel_keyword].value
-            self._src_type = "Dataset"
-        elif hasattr(src, "read"):
-            self._src = src
-            self._src_type = "BinaryIO"
-        else:
-            self._src = src
-            self._src_type = "Buffer"
-
-    @property
-    def src(self) -> Buffer | BinaryIO:
-        """Return the buffer-like or file-like containing the encoded pixel data."""
-        return self._src
-
-    def __str__(self) -> str:
-        """Return nice string output for the runner."""
-        s = [f"DecodeRunner for '{self.transfer_syntax.name}'"]
-        s.append("Options")
-        s.extend([f"  {name}: {value}" for name, value in self.options.items()])
-        if self._decoders:
-            s.append("Decoders")
-            s.extend([f"  {name}" for name in self._decoders])
-
-        return "\n".join(s)
+        src = cast(BinaryIO, src)
+        file_offset = src.tell()
+        src.seek(offset)
+        buffer = src.read(length)
+        src.seek(file_offset)
+        return buffer
 
     def _test_for(self, test: str) -> bool:
         """Return the result of `test` as :class:`bool`."""
@@ -740,11 +333,78 @@ class DecodeRunner(RunnerBase):
 
         raise ValueError(f"Unknown test '{test}'")
 
-    def validate(self) -> None:
-        """Validate the decoding options and source buffer (if any)."""
-        self._validate_options()
-        if self.is_dataset or self.is_buffer:
-            self._validate_buffer()
+    def set_source(self, src: "Buffer | Dataset | BinaryIO") -> None:
+        """Set the pixel data to be decoded.
+
+        Parameters
+        ----------
+        src : bytes | bytearray | memoryview | pydicom.dataset.Dataset
+            If a buffer-like then the encoded pixel data, otherwise the
+            :class:`~pydicom.dataset.Dataset` containing the pixel data and
+            associated group ``0x0028`` elements.
+        """
+        from pydicom.dataset import Dataset
+
+        if isinstance(src, Dataset):
+            self._set_options_ds(src)
+            self._src = src[self.pixel_keyword].value
+            self._src_type = "Dataset"
+        elif hasattr(src, "read"):
+            self._src = src
+            self._src_type = "BinaryIO"
+        else:
+            self._src = src
+            self._src_type = "Buffer"
+
+    def _set_options_ds(self, ds: "Dataset") -> None:
+        """Set options using a dataset.
+
+        Parameters
+        ----------
+        ds : pydicom.dataset.Dataset
+            The dataset to use.
+        """
+        super()._set_options_ds(ds)
+
+        file_meta = getattr(ds, "file_meta", {})
+        if tsyntax := file_meta.get("TransferSyntaxUID", None):
+            if tsyntax != self.transfer_syntax:
+                raise ValueError(
+                    f"The dataset's transfer syntax '{tsyntax.name}' doesn't "
+                    "match the pixel data decoder"
+                )
+
+        keywords = ["PixelData", "FloatPixelData", "DoubleFloatPixelData"]
+        px_keyword = [kw for kw in keywords if kw in ds]
+        if not px_keyword:
+            raise AttributeError(
+                "The dataset has no 'Pixel Data', 'Float Pixel Data' or 'Double "
+                "Float Pixel Data' element, no pixel data to decode"
+            )
+
+        if len(px_keyword) != 1:
+            raise AttributeError(
+                "One and only one of 'Pixel Data', 'Float Pixel Data' or "
+                "'Double Float Pixel Data' may be present in the dataset"
+            )
+
+        self.set_option("pixel_keyword", px_keyword[0])
+        self.set_option("pixel_vr", ds[px_keyword[0]].VR)
+
+    def _validate_options(self) -> None:
+        """Validate the supplied options to ensure they meet minimum requirements."""
+        super()._validate_options()
+
+        # The Extended Offset Table is optional
+        if self.extended_offsets and len(self.extended_offsets[0]) != len(
+            self.extended_offsets[1]
+        ):
+            warn_and_log(
+                "The number of items in (7FE0,0001) 'Extended Offset Table' and "
+                "(7FE0,0002) 'Extended Offset Table Lengths' don't match - the "
+                "extended offset table will be ignored"
+            )
+            self.del_option("extended_offsets")
 
     def _validate_buffer(self) -> None:
         """Validate the supplied buffer data."""
@@ -809,20 +469,360 @@ class DecodeRunner(RunnerBase):
                 "be removed"
             )
 
-    def _validate_options(self) -> None:
-        """Validate the supplied options to ensure they meet minimum requirements."""
-        super()._validate_options()
+    def _decode_frame(self, src: bytes) -> bytes | bytearray:
+        """Return a decoded frame of pixel data.
 
-        # The Extended Offset Table is optional
-        if self.extended_offsets and len(self.extended_offsets[0]) != len(
-            self.extended_offsets[1]
-        ):
+        Parameters
+        ----------
+        src : bytes
+            An encoded frame of pixel data to be passed to the decoding plugins.
+
+        Returns
+        -------
+        bytes | bytearray
+            The decoded frame.
+        """
+
+        # If self._previous is not set then this is the first frame being decoded
+        # If self._previous is set, then the previously successful decoder
+        #   has failed while decoding a frame and we are trying the other decoders
+        failure_messages = []
+        for name, func in self._decoders.items():
+            try:
+                # Attempt to decode the frame
+                frame = func(src, self)
+
+                # Decode success, if we were previously successful then
+                #   warn about the change to the new decoder
+                if hasattr(self, "_previous") and self._previous[1] != func:
+                    warn_and_log(
+                        f"The decoding plugin has changed from '{self._previous[0]}' "
+                        f"to '{name}' during the decoding process - you may get "
+                        f"inconsistent inter-frame results, consider passing "
+                        f"'decoding_plugin=\"{name}\"' instead"
+                    )
+
+                self._previous = (name, func)
+                return frame
+            except Exception as exc:
+                LOGGER.exception(exc)
+                failure_messages.append(f"{name}: {exc}")
+
+        messages = "\n  ".join(failure_messages)
+        raise RuntimeError(
+            "Unable to decode as exceptions were raised by all available "
+            f"plugins:\n  {messages}"
+        )
+
+    def process(self, arr: "np.ndarray") -> tuple["np.ndarray", dict[str, str | int]]:
+        """Return `arr` after applying zero or more processing operations.
+
+        Returns
+        -------
+        numpy.ndarray
+            The array with the applied processing.
+        dict[str, int | str]
+            A :class:`dict` containing any required changes to the image pixel
+            properties due to the processing.
+        """
+        changes: dict[str, str | int] = {}
+        for func in PROCESSORS:
+            arr = func(arr, self, changes)
+
+        return arr, changes
+
+    def set_decoders(self, decoders: dict[str, DecodeFunction]) -> None:
+        """Set the decoders use for decoding compressed pixel data.
+
+        Parameters
+        ----------
+        decoders : dict[str, DecodeFunction]
+            A dict of {name: decoder function}.
+        """
+        self._decoders = decoders
+        if hasattr(self, "_previous"):
+            del self._previous
+
+    def _conform_jpg_colorspace(self, info: dict[str, Any]) -> None:
+        """Conform the photometric interpretation to the JPEG/JPEG-LS codestream.
+
+        Parameters
+        ----------
+        info : dict[str, Any]
+            A dictionary containing JPEG/JPEG-LS codestream metadata.
+        """
+        if self.samples_per_pixel != 3:
+            return
+
+        pi = self.photometric_interpretation
+
+        # Check the component IDs for RGB or rgb (in ASCII)
+        has_rgb_ids = info.get("component_ids", None) in ([82, 71, 66], [114, 103, 98])
+        if has_rgb_ids and pi != PI.RGB:
+            self.set_option("photometric_interpretation", PI.RGB)
             warn_and_log(
-                "The number of items in (7FE0,0001) 'Extended Offset Table' and "
-                "(7FE0,0002) 'Extended Offset Table Lengths' don't match - the "
-                "extended offset table will be ignored"
+                f"The (0028,0004) 'Photometric Interpretation' value is '{pi}' "
+                "however the encoded image's codestream uses component IDs that "
+                "indicate it should be 'RGB'"
             )
-            self.del_option("extended_offsets")
+            return
+
+        # A JFIF APP marker means the decoded image should be YBR colour space
+        #   https://www.w3.org/Graphics/JPEG/jfif.pdf
+        cs = (
+            PI.YBR_FULL_422 if self.transfer_syntax == JPEGBaseline8Bit else PI.YBR_FULL
+        )
+        for marker in info.get("app", {}).values():
+            if marker.startswith(b"JFIF") and "YBR" not in pi:
+                self.set_option("photometric_interpretation", cs)
+                warn_and_log(
+                    "The (0028,0004) 'Photometric Interpretation' value is "
+                    f"'{pi}' however the encoded image's codestream contains a "
+                    f"JFIF APP marker which indicates it should be '{cs}'"
+                )
+                return
+
+    def __str__(self) -> str:
+        """Return nice string output for the runner."""
+        s = [f"DecodeRunner for '{self.transfer_syntax.name}'"]
+        s.append("Options")
+        s.extend([f"  {name}: {value}" for name, value in self.options.items()])
+        if self._decoders:
+            s.append("Decoders")
+            s.extend([f"  {name}" for name in self._decoders])
+
+        return "\n".join(s)
+
+    def decode(self, index: int) -> bytes | bytearray:
+        """Decode the frame of pixel data at `index`.
+
+        Parameters
+        ----------
+        index : int
+            The index of the frame to be decoded.
+
+        Returns
+        -------
+        bytes | bytearray
+            The decoded frame of pixel data.
+        """
+        # For encapsulated data `self.src` should not be memoryview to avoid
+        #   creating a duplicate object in memory by the encapsulation functions
+        src = get_frame(
+            self.src,
+            index,
+            number_of_frames=self.number_of_frames,
+            extended_offsets=self.extended_offsets,
+        )
+        self._get_frame_info(src)
+
+        return self._decode_frame(src)
+
+    def reshape(self, arr: "np.ndarray", as_frame: bool = False) -> "np.ndarray":
+        """Return a reshaped :class:`~numpy.ndarray` `arr`.
+
+        Parameters
+        ----------
+        arr : np.ndarray
+            The 1D array to be reshaped.
+        as_frame : bool, optional
+            If ``True`` then treat `arr` as only containing a single frame's
+            worth of pixel data, otherwise treat `arr` as containing the full
+            amount of pixel data (default).
+
+        Returns
+        -------
+        np.ndarray
+            A view of the input `arr` reshaped to:
+
+            * (rows, columns) for single frame, single sample data
+            * (rows, columns, samples) for single frame, multi-sample data
+            * (frames, rows, columns) for multi-frame, single sample data
+            * (frames, rows, columns, samples) for multi-frame, multi-sample data
+        """
+        number_of_frames = self.number_of_frames
+        samples_per_pixel = self.samples_per_pixel
+        rows = self.rows
+        columns = self.columns
+
+        if not as_frame and number_of_frames > 1:
+            # Multi-frame, single sample
+            if samples_per_pixel == 1:
+                return arr.reshape(number_of_frames, rows, columns)
+
+            # Multi-frame, multiple samples, planar configuration 0
+            if self.planar_configuration == 0:
+                return arr.reshape(number_of_frames, rows, columns, samples_per_pixel)
+
+            # Multi-frame, multiple samples, planar configuration 1
+            arr = arr.reshape(number_of_frames, samples_per_pixel, rows, columns)
+            return arr.transpose(0, 2, 3, 1)
+
+        # Single frame, single sample
+        if samples_per_pixel == 1:
+            return arr.reshape(rows, columns)
+
+        # Single frame, multiple samples, planar configuration 0
+        if self.planar_configuration == 0:
+            return arr.reshape(rows, columns, samples_per_pixel)
+
+        # Single frame, multiple samples, planar configuration 1
+        arr = arr.reshape(samples_per_pixel, rows, columns)
+        return arr.transpose(1, 2, 0)
+
+    @property
+    def src(self) -> Buffer | BinaryIO:
+        """Return the buffer-like or file-like containing the encoded pixel data."""
+        return self._src
+
+    def pixel_properties(self, as_frame: bool = False) -> dict[str, str | int]:
+        """Return a dict containing the :dcm:`Image Pixel
+        <part03/sect_C.7.6.3.html>` module related properties.
+
+        Parameters
+        ----------
+        as_frame : bool, optional
+            If ``True`` then don't include properties that aren't appropriate
+            for a single frame. Default ``False``.
+
+        Returns
+        -------
+        dict[str, str | int]
+            A dict containing the values for 'bits_allocated', 'bits_stored',
+            'columns', 'photometric_interpretation', 'samples_per_pixel',
+            'rows' and optionally 'planar_configuration' (if 'samples_per_pixel'
+            > 1), 'pixel_representation' (if the pixel keyword is
+            ``"PixelData"``) and 'number_of_frames' (if `per_frame` is
+            ``True``).
+
+            The returned values depend on whether or not this method is
+            called before or after decoding the pixel data, as the decoding
+            plugins and image processing functions may update the values as
+            needed to reflect the corresponding decoded data. For example, if
+            the pixel data is converted from the YCbCr to RGB color space then
+            the 'photometric_interpretation' value will be changed to match
+            after the data has been decoded.
+        """
+        d = {
+            "bits_allocated": self.bits_allocated,
+            "bits_stored": self.bits_stored,
+            "columns": self.columns,
+            "photometric_interpretation": self.photometric_interpretation,
+            "rows": self.rows,
+            "samples_per_pixel": self.samples_per_pixel,
+        }
+
+        if self.samples_per_pixel > 1:
+            d["planar_configuration"] = self.planar_configuration
+
+        if self.pixel_keyword == "PixelData":
+            d["pixel_representation"] = self.pixel_representation
+
+        if not as_frame:
+            d["number_of_frames"] = self.number_of_frames
+
+        return cast(dict[str, str | int], d)
+
+    def __init__(self, tsyntax: UID) -> None:
+        """Create a new runner for decoding data encoded as `tsyntax`.
+
+        Parameters
+        ----------
+        tsyntax : pydicom.uid.UID
+            The transfer syntax UID corresponding to the pixel data to be
+            decoded.
+        """
+        self._src: Buffer | BinaryIO
+        self._src_type: str
+        self._opts: DecodeOptions = {
+            "transfer_syntax_uid": tsyntax,
+            "as_rgb": True,
+            "allow_excess_frames": True,
+        }
+        self._undeletable = ("transfer_syntax_uid", "pixel_keyword")
+        self._decoders: dict[str, DecodeFunction] = {}
+        self._previous: tuple[str, DecodeFunction]
+
+        if self.transfer_syntax.is_encapsulated:
+            self.set_option("pixel_keyword", "PixelData")
+        else:
+            self.set_option("view_only", False)
+
+        if self.transfer_syntax in JPEG2000TransferSyntaxes:
+            self.set_option("apply_j2k_sign_correction", True)
+        elif self.transfer_syntax in JPEGLSTransferSyntaxes:
+            self.set_option("apply_jls_sign_correction", True)
+        else:
+            self.set_option("correct_unused_bits", True)
+
+    def validate(self) -> None:
+        """Validate the decoding options and source buffer (if any)."""
+        self._validate_options()
+        if self.is_dataset or self.is_buffer:
+            self._validate_buffer()
+
+    def _get_frame_info(self, src: bytes) -> None:
+        """Parse a frame's codestream for JPEG-related parameters."""
+        if self.transfer_syntax in JPEG2000TransferSyntaxes:
+            j2k_info = get_j2k_parameters(src)
+            self.set_option(
+                "j2k_is_signed", j2k_info.get("is_signed", self.pixel_representation)
+            )
+            self.set_option(
+                "j2k_precision", j2k_info.get("precision", self.bits_stored)
+            )
+        elif self.transfer_syntax in JPEGLSTransferSyntaxes:
+            jls_info = _get_jpg_parameters(src)
+            self.set_option(
+                "jls_precision", jls_info.get("precision", self.bits_stored)
+            )
+            self._conform_jpg_colorspace(jls_info)
+        elif self.transfer_syntax in JPEGTransferSyntaxes:
+            jpg_info = _get_jpg_parameters(src)
+            self._conform_jpg_colorspace(jpg_info)
+
+    @property
+    def pixel_dtype(self) -> "np.dtype":
+        """Return a :class:`numpy.dtype` suitable for containing the decoded
+        pixel data.
+        """
+        if not HAVE_NP:
+            raise ImportError("NumPy is required for 'DecodeRunner.pixel_dtype'")
+
+        dtype: "np.dtype"
+        pixel_keyword = self.pixel_keyword
+        if pixel_keyword == "FloatPixelData":
+            dtype = np.dtype("float32")
+        elif pixel_keyword == "DoubleFloatPixelData":
+            dtype = np.dtype("float64")
+        else:
+            # (0028,0103) Pixel Representation, US, 1
+            #   0x0000 - unsigned int
+            #   0x0001 - 2's complement (signed int)
+            dtype_str = "ui"[self.pixel_representation]
+
+            # (0028,0100) Bits Allocated, US, 1
+            #   PS3.5 8.1.1: Bits Allocated is either 1 or a multiple of 8
+            if self.bits_allocated == 1:
+                dtype_str = "u1"
+            elif self.bits_allocated > 0 and self.bits_allocated % 8 == 0:
+                dtype_str += f"{self.bits_allocated // 8}"
+
+            # Check to see if the dtype is valid for numpy
+            try:
+                dtype = np.dtype(dtype_str)
+            except TypeError:
+                raise NotImplementedError(
+                    f"The data type '{dtype_str}' needed to contain the pixel "
+                    "data is not supported by NumPy"
+                )
+
+        # Correct for endianness of the system vs endianness of the dataset
+        if self.transfer_syntax.is_little_endian != (sys.byteorder == "little"):
+            # 'S' swap from current to opposite
+            dtype = dtype.newbyteorder("S")
+
+        return dtype
 
 
 class Decoder(CoderBase):
