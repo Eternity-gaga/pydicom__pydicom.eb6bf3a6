@@ -851,15 +851,6 @@ def encapsulate(
         output.extend(pack("<I", 0))
 
     bot_offsets = [0]
-    for ii, frame in enumerate(frames):
-        # `itemised_length` is the total length of each itemised frame
-        itemised_length = 0
-        for item in itemize_frame(frame, fragments_per_frame):
-            itemised_length += len(item)
-            output.extend(item)
-
-        # Update the list of frame offsets
-        bot_offsets.append(bot_offsets[ii] + itemised_length)
 
     if has_bot:
         # Go back and write the frame offsets - don't need the last offset
