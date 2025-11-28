@@ -775,11 +775,6 @@ class DT(_DateTimeBase, datetime.datetime):
                 cls, *val.timetuple()[:6], val.microsecond, val.tzinfo
             )
 
-        try:
-            return super().__new__(cls, *args, **kwargs)
-        except Exception as exc:
-            raise ValueError(f"Unable to convert '{val}' to 'DT' object") from exc
-
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         """Create a new **DT** element value."""
         val = args[0]
