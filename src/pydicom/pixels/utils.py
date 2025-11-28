@@ -1488,29 +1488,12 @@ def pixel_dtype(ds: "Dataset", as_float: bool = False) -> "np.dtype":
     else:
         is_little_endian = ds.original_encoding[1]
 
-    if is_little_endian is None:
-        raise AttributeError(
-            "Unable to determine the endianness of the dataset, please set "
-            "an appropriate Transfer Syntax UID in "
-            f"'{type(ds).__name__}.file_meta'"
-        )
-
     if not as_float:
         # (0028,0103) Pixel Representation, US, 1
         #   Data representation of the pixel samples
         #   0x0000 - unsigned int
         #   0x0001 - 2's complement (signed int)
         pixel_repr = cast(int, ds.PixelRepresentation)
-        if pixel_repr == 0:
-            dtype_str = "uint"
-        elif pixel_repr == 1:
-            dtype_str = "int"
-        else:
-            raise ValueError(
-                "Unable to determine the data type to use to contain the "
-                f"Pixel Data as a value of '{pixel_repr}' for '(0028,0103) "
-                "Pixel Representation' is invalid"
-            )
     else:
         dtype_str = "float"
 
