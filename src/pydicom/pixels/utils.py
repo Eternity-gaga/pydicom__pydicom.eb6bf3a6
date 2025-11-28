@@ -1086,14 +1086,6 @@ def iter_pixels(
                 "has no (0002,0010) 'Transfer Syntax UID' element"
             )
 
-        try:
-            decoder = get_decoder(tsyntax)
-        except NotImplementedError:
-            raise NotImplementedError(
-                "Unable to decode the pixel data as a (0002,0010) 'Transfer Syntax "
-                f"UID' value of '{tsyntax.name}' is not supported"
-            )
-
         opts = as_pixel_options(ds, **kwargs)
         iterator = decoder.iter_array(
             ds,
