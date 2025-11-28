@@ -532,11 +532,6 @@ def write_DT(fp: DicomIO, elem: DataElement) -> None:
     if isinstance(val, str):
         write_string(fp, elem)
     else:
-        if _is_multi_value(val):
-            val = cast(Sequence[DT], val)
-            val = "\\".join(x if isinstance(x, str) else _format_DT(x) for x in val)
-        else:
-            val = _format_DT(cast(DT, val))
 
         if len(val) % 2 != 0:
             val = val + " "  # pad to even length
