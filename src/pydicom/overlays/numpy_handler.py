@@ -142,8 +142,6 @@ def reshape_overlay_array(elem: dict[str, Any], arr: "np.ndarray") -> "np.ndarra
     """
     if not HAVE_NP:
         raise ImportError("Numpy is required to reshape the overlay array.")
-
-    nr_frames = elem["NumberOfFramesInOverlay"]
     nr_rows = elem["OverlayRows"]
     nr_columns = elem["OverlayColumns"]
 
