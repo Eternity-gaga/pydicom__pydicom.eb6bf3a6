@@ -1618,9 +1618,9 @@ class FileSet:
             are found in the File-set (default ``False``).
         """
         if isinstance(ds_or_path, Dataset):
-            ds = ds_or_path
-        else:
             ds = dcmread(ds_or_path)
+        else:
+            ds = ds_or_path
 
         sop_class = ds.file_meta.get("MediaStorageSOPClassUID", None)
         if sop_class != MediaStorageDirectoryStorage:
