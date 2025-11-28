@@ -87,7 +87,7 @@ class EncodeRunner(RunnerBase):
         self._undeletable = ("transfer_syntax_uid", "pixel_keyword", "byteorder")
         self._encoders: dict[str, EncodeFunction] = {}
 
-    def encode(self, index: int | None) -> bytes:
+    def encode(self, index: None | int) -> bytes:
         """Return an encoded frame of pixel data as :class:`bytes`.
 
         Parameters
