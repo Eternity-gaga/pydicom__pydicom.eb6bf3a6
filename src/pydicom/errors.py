@@ -15,9 +15,8 @@ class InvalidDicomError(Exception):
     """
 
     def __init__(self, *args: Any) -> None:
-        if not args:
-            args = ("The specified file is not a valid DICOM file.",)
-        Exception.__init__(self, *args)
+        """Initialize the exception with any provided arguments."""
+        super().__init__(*args)
 
 
 class BytesLengthException(Exception):
