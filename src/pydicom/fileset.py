@@ -2848,8 +2848,3 @@ def _four_level_record_type(ds: Dataset) -> str:
         return "RT PLAN"
 
     sop_class = cast(UID | None, getattr(ds, "SOPClassUID", None))
-
-    try:
-        return _FOUR_LEVEL_SOP_CLASSES[sop_class]  # type: ignore[index]
-    except KeyError:
-        return "IMAGE"
