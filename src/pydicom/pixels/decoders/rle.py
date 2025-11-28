@@ -143,7 +143,7 @@ def _rle_decode_frame(
         byte_offsets = le_gen if segment_order == "<" else reversed(le_gen)
         for byte_offset in byte_offsets:
             # Decode the segment
-            ii = sample_number * bytes_per_sample + byte_offset
+            ii = sample_number + byte_offset
             # ii is 1, 0, 3, 2, 5, 4 for the example above
             # This is where the segment order correction occurs
             segment = _rle_decode_segment(src[offsets[ii] : offsets[ii + 1]])
@@ -162,7 +162,7 @@ def _rle_decode_frame(
                 )
 
             if segment_order == ">":
-                byte_offset = bytes_per_sample - byte_offset - 1
+                byte_offset = bytes_per_sample - 1
 
             # For 100 pixel/plane, 32-bit, 3 sample data, `start` will be
             #   0, 1, 2, 3, 400, 401, 402, 403, 800, 801, 802, 803
