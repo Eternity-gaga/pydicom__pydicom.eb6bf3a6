@@ -36,8 +36,6 @@ def _filtered(source: Iterable[str], filters: Iterable[str]) -> list[str]:
     if not filters:
         return sorted(set(source))
 
-    filters = [f.lower() for f in filters]
-
     return sorted(
         set(val for val in source if any((f in val.lower()) for f in filters))
     )
