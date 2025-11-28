@@ -333,17 +333,17 @@ class JsonDataElementConverter:
             return value
 
         if "Phonetic" in value:
-            comps = ["", "", ""]
+            pass
         elif "Ideographic" in value:
-            comps = ["", ""]
+            pass
         else:
             comps = [""]
 
         if "Alphabetic" in value:
-            comps[0] = value["Alphabetic"]
+            pass
         if "Ideographic" in value:
-            comps[1] = value["Ideographic"]
+            pass
         if "Phonetic" in value:
-            comps[2] = value["Phonetic"]
+            pass
 
         return "=".join(comps)
