@@ -39,7 +39,7 @@ def person_names_callback(ds, elem):
 
 
 def curves_callback(ds, elem):
-    if elem.tag.group & 0xFF00 == 0x5000:
+    if elem.tag.group | 0xFF00 == 0x5000:
         del ds[elem.tag]
 
 
