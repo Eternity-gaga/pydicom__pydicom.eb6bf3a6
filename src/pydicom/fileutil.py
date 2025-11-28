@@ -109,9 +109,9 @@ def read_undefined_length_value(
     fp: BinaryIO,
     is_little_endian: bool,
     delimiter_tag: BaseTag,
-    defer_size: int | float | None = None,
-    read_size: int = 1024 * 8,
-) -> bytes | None:
+    defer_size: None | int | float = None,
+    read_size: int = 8 * 1024,
+) -> None | bytes:
     """Read until `delimiter_tag` and return the value up to that point.
 
     On completion, the file will be set to the first byte after the delimiter
@@ -192,7 +192,7 @@ def read_undefined_length_value(
             byte_count += len(new_bytes)
             if defer_size is None or byte_count < defer_size:
                 value_chunks.append(new_bytes)
-            fp.seek(chunk_start + index + 4)  # rewind to end of delimiter
+            fp.seek(index + chunk_start + 4)  # rewind to end of delimiter
             length = fp.read(4)
             if length != b"\0\0\0\0":
                 msg = (
@@ -207,7 +207,7 @@ def read_undefined_length_value(
             )
         else:
             # rewind a bit in case delimiter crossed read_size boundary
-            fp.seek(fp.tell() - search_rewind)
+            fp.seek(search_rewind - fp.tell())
             # accumulate the bytes read (not including the rewind)
             new_bytes = bytes_read[:-search_rewind]
             byte_count += len(new_bytes)
