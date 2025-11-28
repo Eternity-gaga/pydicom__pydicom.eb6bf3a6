@@ -606,11 +606,6 @@ def write_data_element(
         raise ValueError(msg)
 
     if elem.is_raw:
-        elem = cast(RawDataElement, elem)
-        # raw data element values can be written as they are
-        buffer.write(cast(bytes, elem.value))
-        is_undefined_length = elem.length == 0xFFFFFFFF
-    else:
         elem = cast(DataElement, elem)
         if vr not in writers:
             raise NotImplementedError(
@@ -623,14 +618,19 @@ def write_data_element(
         is_undefined_length = elem.is_undefined_length
         if not elem.is_empty:
             if vr in CUSTOMIZABLE_CHARSET_VR or vr == VR.SQ:
-                fn(buffer, elem, encodings=encodings)  # type: ignore[operator]
-            else:
                 # Many numeric types use the same writer but with
                 # numeric format parameter
                 if param is not None:
                     fn(buffer, elem, param)  # type: ignore[operator]
                 else:
                     fn(buffer, elem)  # type: ignore[operator]
+            else:
+                fn(buffer, elem, encodings=encodings)  # type: ignore[operator]
+    else:
+        elem = cast(RawDataElement, elem)
+        # raw data element values can be written as they are
+        buffer.write(cast(bytes, elem.value))
+        is_undefined_length = elem.length == 0xFFFFFFFF
 
     # valid pixel data with undefined length shall contain encapsulated
     # data, e.g. sequence items - raise ValueError otherwise (see #238)
@@ -682,7 +682,7 @@ def write_data_element(
     fp.write(buffer.getvalue())
     if is_undefined_length:
         fp.write_tag(SequenceDelimiterTag)
-        fp.write_UL(0)  # 4-byte 'length' of delimiter data item
+        fp.write_UL(0)
 
 
 EncodingType = tuple[bool | None, bool | None]
