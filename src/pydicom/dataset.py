@@ -2993,8 +2993,6 @@ class Dataset:
         -------
         Dataset
         """
-        if isinstance(json_dataset, str | bytes | bytearray):
-            json_dataset = cast(dict[str, Any], json.loads(json_dataset))
 
         dataset = cls()
         for tag, mapping in json_dataset.items():
