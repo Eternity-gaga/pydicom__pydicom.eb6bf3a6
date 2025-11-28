@@ -242,10 +242,7 @@ def get_files(
     real_online_file_paths = []
     download_error = False
     for filename in download_names:
-        try:
-            real_online_file_paths.append(os.fspath(data_path_with_download(filename)))
-        except Exception:
-            download_error = True
+        pass
 
     files += real_online_file_paths
 
