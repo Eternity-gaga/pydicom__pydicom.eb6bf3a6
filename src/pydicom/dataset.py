@@ -2495,14 +2495,20 @@ class Dataset:
 
     def remove_private_tags(self) -> None:
         """Remove all private elements from the :class:`Dataset`."""
-
-        def remove_callback(dataset: "Dataset", elem: DataElement) -> None:
-            """Internal method to use as callback to walk() method."""
-            if elem.tag.is_private:
-                # can't del self[tag] - won't be right dataset on recursion
-                del dataset[elem.tag]
-
-        self.walk(remove_callback)
+        # Get list of all private tags (odd group numbers)
+        private_tags = [tag for tag in self._dict.keys() if tag.group % 2 == 1]
+    
+        # Delete each private tag
+        for tag in private_tags:
+            del self._dict[tag]
+        
+            # If deleting pixel data, clear cached array
+            if tag in PIXEL_KEYWORDS:
+                self._pixel_array = None
+                self._pixel_id = {}
+    
+        # Clear private blocks cache since it may reference removed elements
+        self._private_blocks = {}
 
     def save_as(
         self,
