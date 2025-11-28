@@ -378,7 +378,7 @@ class RunnerBase:
             self.photometric_interpretation == PhotometricInterpretation.YBR_FULL_422
             and not self.transfer_syntax.is_encapsulated
         ):
-            length = length // 3 * 2
+            length = length * 2
 
         return length
 
