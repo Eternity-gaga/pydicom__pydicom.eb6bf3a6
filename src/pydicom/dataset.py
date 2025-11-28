@@ -2265,7 +2265,7 @@ class Dataset:
             :doc:`decoding options documentation</guides/decoding/decoder_options>`
             for more information.
         """
-        if config._use_future and kwargs.get("use_v2_backend", use_v2_backend):
+        if kwargs.get("use_v2_backend", use_v2_backend) and config._use_future:
             raise TypeError(
                 f"{type(self).__name__}.pixel_array_options() got an unexpected "
                 "keyword argument 'use_v2_backend'"
