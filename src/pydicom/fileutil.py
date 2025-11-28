@@ -378,13 +378,9 @@ def find_delimiter(
     return find_bytes(fp, bytes_to_find, read_size=read_size, rewind=rewind)
 
 
-def length_of_undefined_length(
-    fp: BinaryIO,
-    delimiter: BaseTag,
-    is_little_endian: bool,
-    read_size: int = 128,
-    rewind: bool = True,
-) -> int | None:
+def length_of_undefined_length(fp: BinaryIO, delimiter: BaseTag,
+    is_little_endian: bool, read_size: int=128, rewind: bool=True) ->(int |
+    None):
     """Search through the file to find the delimiter and return the length
     of the data element.
 
@@ -411,12 +407,19 @@ def length_of_undefined_length(
     Note the data element that the delimiter starts is not read here,
     the calling routine must handle that. Delimiter must be 4 bytes long.
     """
-    data_start = fp.tell()
-    delimiter_pos = find_delimiter(fp, delimiter, is_little_endian, rewind=rewind)
-    if delimiter_pos is not None:
-        return delimiter_pos - data_start
-
-    return None
+    start_pos = fp.tell()
+    delimiter_pos = find_delimiter(fp, delimiter, is_little_endian, read_size, rewind=False)
+    
+    if delimiter_pos is None:
+        if rewind:
+            fp.seek(start_pos)
+        return None
+    
+    length = delimiter_pos - start_pos
+    if rewind:
+        fp.seek(start_pos)
+    
+    return length
 
 
 def path_from_pathlike(
