@@ -210,7 +210,7 @@ class CoderBase:
             A dict of available {plugin name: decode/encode function} that can
             be used to decode/encode the corresponding pixel data.
         """
-        if self._decoder and not self.UID.is_encapsulated:
+        if not self.UID.is_encapsulated and self._decoder:
             return {}  # type: ignore[return-value]
 
         if plugin:
