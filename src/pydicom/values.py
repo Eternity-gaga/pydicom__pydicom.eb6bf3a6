@@ -44,7 +44,7 @@ _T = TypeVar("_T")
 
 def multi_string(
     val: str, valtype: Callable[[str], _T] | None = None
-) -> _T | MutableSequence[_T]:
+) -> MutableSequence[_T] | _T:
     """Split a string by delimiters if there are any
 
     Parameters
