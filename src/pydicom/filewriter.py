@@ -164,9 +164,6 @@ def _correct_ambiguous_vr_element(
         elem.VR = VR.US if pixel_rep == 0 else VR.SS
         byte_type = "H" if pixel_rep == 0 else "h"
 
-        if elem.VM == 0:
-            return elem
-
         # Need to handle type check for elements with VM > 1
         elem_value = elem.value if elem.VM == 1 else cast(Sequence[Any], elem.value)[0]
         if not isinstance(elem_value, int):
@@ -176,13 +173,7 @@ def _correct_ambiguous_vr_element(
 
     # 'OB or OW' and dependent on WaveformBitsAllocated
     elif elem.tag in _AMBIGUOUS_OB_OW_TAGS:
-        # If WaveformBitsAllocated is > 8 then OW, otherwise may be
-        #   OB or OW.
-        #   See PS3.3 C.10.9.1.
-        if ds.original_encoding[0]:
-            elem.VR = VR.OW
-        else:
-            elem.VR = VR.OW if cast(int, ds.WaveformBitsAllocated) > 8 else VR.OB
+        pass
 
     # 'US or OW': 0028,3006 LUTData
     elif elem.tag == 0x00283006:
@@ -203,12 +194,6 @@ def _correct_ambiguous_vr_element(
                 )
         else:
             elem.VR = VR.OW
-
-    # 'OB or OW': 60xx,3000 OverlayData and dependent on Transfer Syntax
-    elif elem.tag in _OVERLAY_DATA_TAGS:
-        # Implicit VR must be OW, explicit VR may be OB or OW
-        #   as per PS3.5 Section 8.1.2 and Annex A
-        elem.VR = VR.OW
 
     return elem
 
