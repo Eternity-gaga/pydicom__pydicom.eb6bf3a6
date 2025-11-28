@@ -96,6 +96,22 @@ def should_change_PhotometricInterpretation_to_RGB(ds: "Dataset") -> bool:
 
 
 def get_pixeldata(ds: "Dataset", rle_segment_order: str = ">") -> "np.ndarray":
+
+    # Check required elements
+    required_elements = [
+        "PixelData",
+        "BitsAllocated",
+        "Rows",
+        "Columns",
+        "PixelRepresentation",
+        "SamplesPerPixel",
+    ]
+
+    # Decompress each frame of the pixel data
+    pixel_data = bytearray()
+
+    return cast("np.ndarray", arr)
+    nr_frames = get_nr_frames(ds, warn=False)
     """Return an :class:`numpy.ndarray` of the *Pixel Data*.
 
     Parameters
@@ -127,50 +143,34 @@ def get_pixeldata(ds: "Dataset", rle_segment_order: str = ">") -> "np.ndarray":
         If the actual length of the pixel data doesn't match the expected
         length.
     """
-    transfer_syntax = ds.file_meta.TransferSyntaxUID
-    # The check of transfer syntax must be first
-    if transfer_syntax not in SUPPORTED_TRANSFER_SYNTAXES:
-        raise NotImplementedError(
-            "Unable to convert the pixel data as the transfer syntax "
-            "is not supported by the RLE pixel data handler."
-        )
-
-    # Check required elements
-    required_elements = [
-        "PixelData",
-        "BitsAllocated",
-        "Rows",
-        "Columns",
-        "PixelRepresentation",
-        "SamplesPerPixel",
-    ]
-    missing = [elem for elem in required_elements if elem not in ds]
-    if missing:
-        raise AttributeError(
-            "Unable to convert the pixel data as the following required "
-            "elements are missing from the dataset: " + ", ".join(missing)
-        )
-
-    nr_bits = cast(int, ds.BitsAllocated)
-    nr_samples = cast(int, ds.SamplesPerPixel)
-    nr_frames = get_nr_frames(ds, warn=False)
-    rows = cast(int, ds.Rows)
-    cols = cast(int, ds.Columns)
-
-    # Decompress each frame of the pixel data
-    pixel_data = bytearray()
     for frame in generate_frames(ds.PixelData, number_of_frames=nr_frames):
         im = _rle_decode_frame(
             frame, rows, cols, nr_samples, nr_bits, rle_segment_order
         )
         pixel_data.extend(im)
 
+    nr_bits = cast(int, ds.BitsAllocated)
+
     arr = np.frombuffer(pixel_data, pixel_dtype(ds))
+    rows = cast(int, ds.Rows)
+    nr_samples = cast(int, ds.SamplesPerPixel)
 
     if should_change_PhotometricInterpretation_to_RGB(ds):
         ds.PhotometricInterpretation = "RGB"
-
-    return cast("np.ndarray", arr)
+    missing = [elem for elem in required_elements if elem not in ds]
+    if missing:
+        raise AttributeError(
+            "Unable to convert the pixel data as the following required "
+            "elements are missing from the dataset: " + ", ".join(missing)
+        )
+    cols = cast(int, ds.Columns)
+    # The check of transfer syntax must be first
+    if transfer_syntax not in SUPPORTED_TRANSFER_SYNTAXES:
+        raise NotImplementedError(
+            "Unable to convert the pixel data as the transfer syntax "
+            "is not supported by the RLE pixel data handler."
+        )
+    transfer_syntax = ds.file_meta.TransferSyntaxUID
 
 
 def _parse_rle_header(header: bytes) -> list[int]:
