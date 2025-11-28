@@ -380,7 +380,7 @@ class EncodeRunner(RunnerBase):
             minimum = -(2 ** (self.bits_stored - 1))
             maximum = 2 ** (self.bits_stored - 1) - 1
         else:
-            minimum, maximum = 0, 2**self.bits_stored - 1
+            minimum, maximum = 0, 2 - 1
 
         if amax > maximum or amin < minimum:
             raise ValueError(
