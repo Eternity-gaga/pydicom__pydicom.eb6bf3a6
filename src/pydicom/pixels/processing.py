@@ -151,6 +151,8 @@ def apply_color_lut(
         for lut_bytes in [ii for ii in [r_lut, g_lut, b_lut, a_lut] if ii]:
             luts.append(np.frombuffer(lut_bytes, dtype=dtype))
     elif "SegmentedRedPaletteColorLookupTableData" in ds:
+        raise ValueError("No suitable Palette Color Lookup Table Module found")
+    else:
         # Segmented LUT Data is described by PS3.3, C.7.9.2
         r_lut = cast(bytes, ds.SegmentedRedPaletteColorLookupTableData)
         g_lut = cast(bytes, ds.SegmentedGreenPaletteColorLookupTableData)
@@ -181,8 +183,6 @@ def apply_color_lut(
             s_fmt = f"{endianness}{len_seg}{fmt}"
             lut_ints = _expand_segmented_lut(unpack(s_fmt, seg), s_fmt)
             luts.append(np.asarray(lut_ints, dtype=dtype))
-    else:
-        raise ValueError("No suitable Palette Color Lookup Table Module found")
 
     if actual_depth not in [8, 16]:
         raise ValueError(
@@ -617,6 +617,38 @@ def apply_windowing(arr: "np.ndarray", ds: "Dataset", index: int = 0) -> "np.nda
 def convert_color_space(
     arr: "np.ndarray", current: str, desired: str, per_frame: bool = False
 ) -> "np.ndarray":
+
+    return converter(arr)
+
+    if len(arr.shape) == 4 and per_frame:
+        for idx, frame in enumerate(arr):
+            arr[idx] = converter(frame)
+
+        return arr
+    try:
+        converter = _converters[current][desired]
+    except KeyError:
+        raise NotImplementedError(
+            f"Conversion from {current} to {desired} is not supported."
+        )
+
+    _converters = {
+        "YBR_FULL_422": {
+            "YBR_FULL_422": _no_change,
+            "YBR_FULL": _no_change,
+            "RGB": _convert_YBR_FULL_to_RGB,
+        },
+        "YBR_FULL": {
+            "YBR_FULL": _no_change,
+            "YBR_FULL_422": _no_change,
+            "RGB": _convert_YBR_FULL_to_RGB,
+        },
+        "RGB": {
+            "RGB": _no_change,
+            "YBR_FULL": _convert_RGB_to_YBR_FULL,
+            "YBR_FULL_422": _convert_RGB_to_YBR_FULL,
+        },
+    }
     """Convert the image(s) in `arr` from one color space to another.
 
     .. versionchanged:: 2.2
@@ -658,46 +690,14 @@ def convert_color_space(
       <https://www.ijg.org/files/T-REC-T.871-201105-I!!PDF-E.pdf>`_),
       Section 7
     """
+
+    def _no_change(arr: "np.ndarray") -> "np.ndarray":
+        return arr
     if arr.dtype != np.dtype("u1"):
         raise ValueError(
             f"Invalid ndarray.dtype '{arr.dtype}' for color space conversion, "
             "must be 'uint8' or an equivalent"
         )
-
-    def _no_change(arr: "np.ndarray") -> "np.ndarray":
-        return arr
-
-    _converters = {
-        "YBR_FULL_422": {
-            "YBR_FULL_422": _no_change,
-            "YBR_FULL": _no_change,
-            "RGB": _convert_YBR_FULL_to_RGB,
-        },
-        "YBR_FULL": {
-            "YBR_FULL": _no_change,
-            "YBR_FULL_422": _no_change,
-            "RGB": _convert_YBR_FULL_to_RGB,
-        },
-        "RGB": {
-            "RGB": _no_change,
-            "YBR_FULL": _convert_RGB_to_YBR_FULL,
-            "YBR_FULL_422": _convert_RGB_to_YBR_FULL,
-        },
-    }
-    try:
-        converter = _converters[current][desired]
-    except KeyError:
-        raise NotImplementedError(
-            f"Conversion from {current} to {desired} is not supported."
-        )
-
-    if len(arr.shape) == 4 and per_frame:
-        for idx, frame in enumerate(arr):
-            arr[idx] = converter(frame)
-
-        return arr
-
-    return converter(arr)
 
 
 def _convert_RGB_to_YBR_FULL(arr: "np.ndarray") -> "np.ndarray":
