@@ -300,20 +300,6 @@ def _try_read_encapsulated_pixel_data(
                 return (False, None)
             byte_count += 4
             length = unpack(length_format, length_bytes)[0]
-
-            try:
-                fp.seek(length, os.SEEK_CUR)
-            except OverflowError:
-                logger.debug(
-                    "Too-long length %04x for tag %s at position 0x%x found "
-                    "while parsing undefined length value as encapsulated "
-                    "pixel data. Falling back to byte-by-byte scan.",
-                    length,
-                    ItemTag,
-                    fp.tell() - 8,
-                )
-                fp.seek(data_start)
-                return (False, None)
             byte_count += length
         else:
             logger.debug(
