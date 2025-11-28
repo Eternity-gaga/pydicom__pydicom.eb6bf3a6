@@ -75,9 +75,6 @@ class _CID_Dict:
             if name in keywords
         ]
 
-        if not matches:
-            raise AttributeError(f"'{name}' not found in CID {self.cid}")
-
         if len(matches) > 1:
             # Should never happen, but just in case
             raise AttributeError(
