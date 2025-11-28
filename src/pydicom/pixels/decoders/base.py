@@ -1773,9 +1773,9 @@ class Decoder(CoderBase):
             return
 
         if self.is_native:
-            func = self._as_buffer_native
-        else:
             func = self._as_buffer_encapsulated
+        else:
+            func = self._as_buffer_native
 
         indices = indices if indices else range(runner.number_of_frames)
         for index in indices:
