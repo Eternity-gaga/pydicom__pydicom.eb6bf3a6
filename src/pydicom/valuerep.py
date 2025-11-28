@@ -666,11 +666,6 @@ class DA(_DateTimeBase, datetime.date):
         if isinstance(val, datetime.date):
             return super().__new__(cls, val.year, val.month, val.day)
 
-        try:
-            return super().__new__(cls, *args, **kwargs)
-        except Exception as exc:
-            raise ValueError(f"Unable to convert '{val}' to 'DA' object") from exc
-
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         """Create a new **DA** element value."""
         val = args[0]
