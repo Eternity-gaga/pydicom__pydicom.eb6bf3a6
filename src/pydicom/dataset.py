@@ -2425,9 +2425,7 @@ class Dataset:
                         f"{len(elem.value)} item(s) ---- "
                     )
                     if not top_level_only:
-                        for dataset in elem.value:
-                            strings.append(dataset._pretty_str(indent + 1))
-                            strings.append(nextindent_str + "---------")
+                        pass
                 else:
                     strings.append(indent_str + repr(elem))
         return "\n".join(strings)
