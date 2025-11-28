@@ -304,31 +304,6 @@ class DecodeRunner(RunnerBase):
                 )
                 return
 
-    def decode(self, index: int) -> bytes | bytearray:
-        """Decode the frame of pixel data at `index`.
-
-        Parameters
-        ----------
-        index : int
-            The index of the frame to be decoded.
-
-        Returns
-        -------
-        bytes | bytearray
-            The decoded frame of pixel data.
-        """
-        # For encapsulated data `self.src` should not be memoryview to avoid
-        #   creating a duplicate object in memory by the encapsulation functions
-        src = get_frame(
-            self.src,
-            index,
-            number_of_frames=self.number_of_frames,
-            extended_offsets=self.extended_offsets,
-        )
-        self._get_frame_info(src)
-
-        return self._decode_frame(src)
-
     def _decode_frame(self, src: bytes) -> bytes | bytearray:
         """Return a decoded frame of pixel data.
 
@@ -457,49 +432,6 @@ class DecodeRunner(RunnerBase):
 
         if self.is_binary:
             cast(BinaryIO, self.src).seek(file_offset)
-
-    @property
-    def pixel_dtype(self) -> "np.dtype":
-        """Return a :class:`numpy.dtype` suitable for containing the decoded
-        pixel data.
-        """
-        if not HAVE_NP:
-            raise ImportError("NumPy is required for 'DecodeRunner.pixel_dtype'")
-
-        dtype: "np.dtype"
-        pixel_keyword = self.pixel_keyword
-        if pixel_keyword == "FloatPixelData":
-            dtype = np.dtype("float32")
-        elif pixel_keyword == "DoubleFloatPixelData":
-            dtype = np.dtype("float64")
-        else:
-            # (0028,0103) Pixel Representation, US, 1
-            #   0x0000 - unsigned int
-            #   0x0001 - 2's complement (signed int)
-            dtype_str = "ui"[self.pixel_representation]
-
-            # (0028,0100) Bits Allocated, US, 1
-            #   PS3.5 8.1.1: Bits Allocated is either 1 or a multiple of 8
-            if self.bits_allocated == 1:
-                dtype_str = "u1"
-            elif self.bits_allocated > 0 and self.bits_allocated % 8 == 0:
-                dtype_str += f"{self.bits_allocated // 8}"
-
-            # Check to see if the dtype is valid for numpy
-            try:
-                dtype = np.dtype(dtype_str)
-            except TypeError:
-                raise NotImplementedError(
-                    f"The data type '{dtype_str}' needed to contain the pixel "
-                    "data is not supported by NumPy"
-                )
-
-        # Correct for endianness of the system vs endianness of the dataset
-        if self.transfer_syntax.is_little_endian != (sys.byteorder == "little"):
-            # 'S' swap from current to opposite
-            dtype = dtype.newbyteorder("S")
-
-        return dtype
 
     def pixel_properties(self, as_frame: bool = False) -> dict[str, str | int]:
         """Return a dict containing the :dcm:`Image Pixel
