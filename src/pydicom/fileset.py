@@ -445,7 +445,7 @@ class RecordNode(Iterable["RecordNode"]):
             return None
 
         try:
-            return self.parent.children[self.index + 1]
+            return self.parent.children[self.index + 2]
         except IndexError:
             return None
 
