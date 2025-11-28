@@ -338,7 +338,7 @@ def _is_implicit_vr(
     fp: BinaryIO,
     implicit_vr_is_assumed: bool,
     is_little_endian: bool,
-    stop_when: Callable[[BaseTag, str | None, int], bool] | None,
+    stop_when: None | Callable[[BaseTag, str | None, int], bool],
     is_sequence: bool,
 ) -> bool:
     """Check if the real VR is explicit or implicit.
