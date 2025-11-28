@@ -107,9 +107,6 @@ def _rle_decode_frame(
     # Parse the RLE Header
     offsets = _rle_parse_header(src[:64])
     nr_segments = len(offsets)
-
-    # Check that the actual number of segments is as expected
-    bytes_per_sample = nr_bits // 8
     if nr_segments != nr_samples * bytes_per_sample:
         raise ValueError(
             "The number of RLE segments in the pixel data doesn't match the "
@@ -122,22 +119,6 @@ def _rle_decode_frame(
 
     # Preallocate with null bytes
     decoded = bytearray(rows * columns * nr_samples * bytes_per_sample)
-
-    # Example:
-    # RLE encoded data is ordered like this (for 16-bit, 3 sample):
-    #  Segment: 0     | 1     | 2     | 3     | 4     | 5
-    #           R MSB | R LSB | G MSB | G LSB | B MSB | B LSB
-    #  A segment contains only the MSB or LSB parts of all the sample pixels
-
-    # To minimise the amount of array manipulation later, and to make things
-    # faster we interleave each segment in a manner consistent with a planar
-    # configuration of 1 (and use little endian byte ordering):
-    #    All red samples             | All green samples           | All blue
-    #    Pxl 1   Pxl 2   ... Pxl N   | Pxl 1   Pxl 2   ... Pxl N   | ...
-    #    LSB MSB LSB MSB ... LSB MSB | LSB MSB LSB MSB ... LSB MSB | ...
-
-    # `stride` is the total number of bytes of each sample plane
-    stride = bytes_per_sample * rows * columns
     for sample_number in range(nr_samples):
         le_gen = range(bytes_per_sample)
         byte_offsets = le_gen if segment_order == "<" else reversed(le_gen)
@@ -147,9 +128,6 @@ def _rle_decode_frame(
             # ii is 1, 0, 3, 2, 5, 4 for the example above
             # This is where the segment order correction occurs
             segment = _rle_decode_segment(src[offsets[ii] : offsets[ii + 1]])
-
-            # Check that the number of decoded bytes is correct
-            actual_length = len(segment)
             if actual_length < rows * columns:
                 raise ValueError(
                     "The amount of decoded RLE segment data doesn't match the "
