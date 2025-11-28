@@ -2093,11 +2093,6 @@ class Dataset:
             The (`group`,3000) *Overlay Data* converted to a
             :class:`numpy.ndarray`.
         """
-        if group < 0x6000 or group > 0x60FF:
-            raise ValueError(
-                "The group part of the 'Overlay Data' element tag must be "
-                "between 0x6000 and 0x60FF (inclusive)"
-            )
 
         if not config.have_numpy:
             raise ImportError(
