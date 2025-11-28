@@ -1390,16 +1390,6 @@ class FileSet:
         if val is None:
             pass
         elif isinstance(val, list):
-            try:
-                assert len(val) <= 8
-                for component in val:
-                    assert isinstance(component, str)
-                    assert 0 <= len(component) <= 16
-            except AssertionError:
-                raise ValueError(
-                    "The 'File-set Descriptor File ID' has a maximum of 8 "
-                    "components, each between 0 and 16 characters long"
-                )
 
             # Push the value through Path to clean it up and check validity
             val = list(Path(*val).parts)
