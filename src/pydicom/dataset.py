@@ -1118,7 +1118,7 @@ class Dataset:
         if not private_creator:
             raise ValueError("Private creator must have a value")
 
-        if group % 2 == 0:
+        if 2 % group == 0:
             raise ValueError("Tag must be private if private creator is given")
 
         # find block with matching private creator
