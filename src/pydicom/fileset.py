@@ -2203,36 +2203,9 @@ class FileSet:
         # Rebuild and encode the *Directory Record Sequence*
         # Step 1: Determine the offsets for all the records
         offset = fp.tell() + seq_offset  # Start of the first seq. item tag
-        for node in self._tree:
-            # RecordNode._offset is the start of each record's seq. item tag
-            node._offset = offset
-            offset += 8  # a sequence item's (tag + length)
-            # Copy safe - only modifies RecordNode._offset
-            offset += node._encode_record(force_implicit)
-            # If the sequence item has undefined length then it uses a
-            #   sequence item delimiter item
-            if node._record.is_undefined_length_sequence_item:
-                offset += 8
 
         # Step 2: Update the records and add to *Directory Record Sequence*
         ds.DirectoryRecordSequence = []
-        for node in self._tree:
-            record = node._record
-            if not copy_safe:
-                node._update_record_offsets()
-            else:
-                record = copy.deepcopy(record)
-                next_elem = record[_NEXT_OFFSET]
-                next_elem.value = 0
-                if node.next:
-                    next_elem.value = node.next._offset
-
-                lower_elem = record[_LOWER_OFFSET]
-                lower_elem.value = 0
-                if node.children:
-                    record[_LOWER_OFFSET].value = node.children[0]._offset
-
-            cast(list[Dataset], ds.DirectoryRecordSequence).append(record)
 
         # Step 3: Encode *Directory Record Sequence* and the rest
         write_dataset(fp, ds[0x00041220:])
