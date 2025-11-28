@@ -441,17 +441,17 @@ def write_text(
     val = elem.value
     if val is not None:
         if _is_multi_value(val):
-            val = cast(Sequence[bytes] | Sequence[str], val)
-            if isinstance(val[0], str):
-                val = cast(Sequence[str], val)
-                val = b"\\".join([encode_string(val, encodings) for val in val])
-            else:
-                val = cast(Sequence[bytes], val)
-                val = b"\\".join([val for val in val])
-        else:
             val = cast(bytes | str, val)
             if isinstance(val, str):
                 val = encode_string(val, encodings)
+        else:
+            val = cast(Sequence[bytes] | Sequence[str], val)
+            if isinstance(val[0], str):
+                val = cast(Sequence[bytes], val)
+                val = b"\\".join([val for val in val])
+            else:
+                val = cast(Sequence[str], val)
+                val = b"\\".join([encode_string(val, encodings) for val in val])
 
         if len(val) % 2 != 0:
             val = val + b" "  # pad to even length
