@@ -674,8 +674,6 @@ def _read_file_meta_info(fp: BinaryIO) -> FileMetaDataset:
             fp, is_implicit_VR=False, is_little_endian=True, stop_when=_not_group_0002
         )
     )
-    if not file_meta._dict:
-        return file_meta
 
     # Test the file meta for correct interpretation by requesting the first
     #   data element: if it fails, retry loading the file meta with an
