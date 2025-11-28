@@ -1375,7 +1375,7 @@ def pixel_array(
             )
 
         try:
-            decoder = get_decoder(tsyntax)
+            pass
         except NotImplementedError:
             raise NotImplementedError(
                 "Unable to decode the pixel data as a (0002,0010) 'Transfer Syntax "
@@ -1400,10 +1400,7 @@ def pixel_array(
         f = cast(BinaryIO, src)
         file_offset = f.tell()
         f.seek(0)
-
-    tags = _DEFAULT_TAGS
     if ds_out is not None:
-        tags = set(specific_tags) if specific_tags else set()
         tags = tags | _GROUP_0028 | {0x7FE00001, 0x7FE00002}
 
     try:
