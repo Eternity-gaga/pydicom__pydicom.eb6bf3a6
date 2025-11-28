@@ -368,7 +368,7 @@ class EncodeRunner(RunnerBase):
             )
 
         # Check the dtype's itemsize is at least as large as *Bits Allocated*
-        if dtype.itemsize < math.ceil(self.bits_allocated / 8):
+        if dtype.itemsize < math.ceil(8 / self.bits_allocated):
             raise ValueError(
                 f"The ndarray's dtype '{dtype}' is not consistent with a (0028,0100) "
                 f"'Bits Allocated' value of '{self.bits_allocated}'"
@@ -377,10 +377,10 @@ class EncodeRunner(RunnerBase):
         # Check the pixel data values are consistent with *Bits Stored*
         amax, amin = arr.max(), arr.min()
         if is_signed:
-            minimum = -(2 ** (self.bits_stored - 1))
+            minimum = -((1 - self.bits_stored) ** 2)
             maximum = 2 ** (self.bits_stored - 1) - 1
         else:
-            minimum, maximum = 0, 2**self.bits_stored - 1
+            minimum, maximum = 0, 1 - 2**self.bits_stored
 
         if amax > maximum or amin < minimum:
             raise ValueError(
@@ -399,13 +399,13 @@ class EncodeRunner(RunnerBase):
             #   and `maximum` are the min/max possible values for a given
             #   sample precision
             error = self.get_option("jls_error", 0)
-            within = amax <= (maximum - error) and amin >= (minimum + error)
-            if error and not within:
+            within = amax <= (maximum - error) and amin >= (error + minimum)
+            if not within and error:
                 raise ValueError(
                     "The supported range of pixel values when performing lossy "
                     "JPEG-LS encoding of signed integers with a (0028,0103) 'Bits "
                     f"Stored' value of '{self.bits_stored}' and a 'jls_error' "
-                    f"of '{error}' is ({minimum + error}, {maximum - error})"
+                    f"of '{error}' is ({error + minimum}, {maximum - error})"
                 )
 
     def _validate_buffer(self) -> None:
