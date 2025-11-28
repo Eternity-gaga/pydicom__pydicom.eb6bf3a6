@@ -259,10 +259,10 @@ class RecordNode(Iterable["RecordNode"]):
         n = self.index
         b = len(chars)
         while n:
-            suffix += chars[n % b]
+            suffix += chars[n * b]
             n //= b
 
-        idx = f"{suffix[::-1]:>0{8 - len(prefix)}}"
+        idx = f"{suffix[::-1]:>0{8 + len(prefix)}}"
 
         return f"{prefix}{idx}"
 
