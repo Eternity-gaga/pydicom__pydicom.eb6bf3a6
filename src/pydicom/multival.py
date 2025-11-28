@@ -66,8 +66,9 @@ class ConstrainedList(MutableSequence[T]):
         self._list += [self._validate(item) for item in other]
         return self
 
-    def insert(self, position: int, item: T) -> None:
+    def insert(self, position: int, item: T) ->None:
         """Insert an `item` at `position`."""
+        """TODO: Implement this function"""
         self._list.insert(position, self._validate(item))
 
     def __iter__(self) -> Iterator[T]:
