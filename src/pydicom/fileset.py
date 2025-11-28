@@ -936,7 +936,7 @@ class FileInstance:
         return cast(UID, self.ReferencedSOPClassUIDInFile)
 
     @property
-    def SOPInstanceUID(self) -> UID:
+    def SOPInstanceUID(self) ->UID:
         """Return the *SOP Instance UID* of the referenced instance."""
         return cast(UID, self.ReferencedSOPInstanceUIDInFile)
 
