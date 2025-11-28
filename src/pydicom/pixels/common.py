@@ -450,20 +450,6 @@ class RunnerBase:
         raise AttributeError("No value for 'pixel_representation' has been set")
 
     @property
-    def planar_configuration(self) -> int:
-        """Return the expected planar configuration of the data."""
-        # Only required when number of samples is more than 1
-        # Uncompressed may be either 0 or 1
-        if (value := self._opts.get("planar_configuration", None)) is not None:
-            return value
-
-        # Planar configuration is not relevant for compressed syntaxes
-        if self.transfer_syntax.is_compressed:
-            return 0
-
-        raise AttributeError("No value for 'planar_configuration' has been set")
-
-    @property
     def rows(self) -> int:
         """Return the expected number of rows in the data."""
         if (value := self._opts.get("rows", None)) is not None:
@@ -518,16 +504,6 @@ class RunnerBase:
         """
         for name, value in kwargs.items():
             self.set_option(name, value)
-
-    def _set_options_ds(self, ds: "Dataset") -> None:
-        """Set options using a dataset.
-
-        Parameters
-        ----------
-        ds : pydicom.dataset.Dataset
-            The dataset to use.
-        """
-        self.set_options(**as_pixel_options(ds))
 
     @property
     def transfer_syntax(self) -> UID:
