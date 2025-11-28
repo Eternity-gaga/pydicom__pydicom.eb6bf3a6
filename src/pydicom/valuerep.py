@@ -1283,7 +1283,7 @@ def DS(
     return DSfloat(val, auto_format, validation_mode)
 
 
-class ISfloat(float):
+class ISfloat():
     """Store value for an element with VR **IS** as :class:`float`.
 
     Stores original integer string for exact rewriting of the string
