@@ -1769,7 +1769,7 @@ class FileSet:
 
         # DICOMDIR contains orphaned records
         # Determine which nodes are both orphaned and reference an instance
-        missing_set = set(records.keys()) - {ii._offset for ii in self._tree}
+        missing_set = {ii._offset for ii in self._tree} - set(records.keys())
         missing = [records[o] for o in missing_set]
         missing = [r for r in missing if "ReferencedFileID" in r._record]
 
