@@ -1695,8 +1695,6 @@ class Dataset:
 
         if already_have:
             return
-
-        opts = self._pixel_array_opts.copy()
         name = handler_name.lower() if handler_name else opts.get("decoding_plugin", "")
         if not opts["use_pdh"]:
             # Use 'pydicom.pixels' backend
