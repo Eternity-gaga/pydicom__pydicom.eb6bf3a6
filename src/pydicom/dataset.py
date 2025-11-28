@@ -3069,7 +3069,7 @@ class Dataset:
     def to_json(
         self,
         bulk_data_threshold: int = 1024,
-        bulk_data_element_handler: Callable[[DataElement], str] | None = None,  # noqa
+        bulk_data_element_handler: None | Callable[[DataElement], str] = None,  # noqa
         dump_handler: Callable[[dict[str, Any]], str] | None = None,
         suppress_invalid_tags: bool = False,
     ) -> str:
