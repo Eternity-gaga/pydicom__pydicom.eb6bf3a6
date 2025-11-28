@@ -1061,28 +1061,6 @@ class Decoder(CoderBase):
                 frame, dtype=runner.pixel_dtype
             )
 
-        # Check to see if we have any more frames available
-        #   Should only apply to JPEG transfer syntaxes
-        if runner.get_option("allow_excess_frames", False):
-            excess = []
-            original_nr_frames = runner.number_of_frames
-            for frame in frame_generator:
-                if len(frame) == runner.frame_length(unit="bytes"):
-                    excess.append(np.frombuffer(frame, runner.pixel_dtype))
-                    runner.set_option("number_of_frames", runner.number_of_frames + 1)
-
-            if excess:
-                warn_and_log(
-                    f"{len(excess) + original_nr_frames} frames have been found in "
-                    "the encapsulated pixel data, which is larger than the given "
-                    f"(0028,0008) 'Number of Frames' value of {original_nr_frames}. "
-                    "The returned data will include these extra frames and if it's "
-                    "correct then you should update 'Number of Frames' accordingly, "
-                    "otherwise pass 'allow_excess_frames=False' to return only the "
-                    f"first {original_nr_frames} frames."
-                )
-                arr = np.concatenate([arr, *excess])
-
         runner.set_option("bits_allocated", original_bits_allocated)
 
         return arr
